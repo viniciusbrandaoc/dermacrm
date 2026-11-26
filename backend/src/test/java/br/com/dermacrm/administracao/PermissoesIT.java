@@ -37,7 +37,7 @@ class PermissoesIT {
             return modelo.replace("{unidade}", c.unidadeId().toString()).replace("{sala}", c.salaId().toString())
                     .replace("{equipamento}", c.equipamentoId().toString())
                     .replace("{parametro}", "agenda.duracao-padrao-minutos")
-                    .replace("{usuario}", c.usuario(RECEPCAO).id().toString());
+                    .replace("{usuario}", c.alvo().id().toString());
         }
 
         String padrao() {
@@ -179,7 +179,7 @@ class PermissoesIT {
             return clinica.unidadeId().toString();
         }
         if (c.corpo() == USUARIO_EDITAR) {
-            return clinica.usuario(RECEPCAO).email();
+            return clinica.alvo().email();
         }
         return java.util.UUID.randomUUID().toString().substring(0, 8);
     }

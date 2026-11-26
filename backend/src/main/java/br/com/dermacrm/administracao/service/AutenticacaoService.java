@@ -104,18 +104,19 @@ public class AutenticacaoService {
     public Resultado entrar(String emailInformado, String senha) {
         return depoisDoCommit(sistema.comoSistema(() -> semDesfazer(() -> {
             Instant agora = relogio.instant();
-            Optional<Usuario> talvez = usuarios.findByEmailIgnoreCase(emailInformado.trim());
+            Optional<Usuario> talvez = usuarios.buscarParaLogin(emailInformado.trim());
             if (talvez.isEmpty() || talvez.get().getSenhaHash() == null || !talvez.get().isAtivo()) {
                 senhas.matches(senha, hashFicticio); // mesmo custo de tempo: não revela se o email existe
                 throw credenciaisInvalidas();
             }
             Usuario u = talvez.get();
+            boolean senhaCerta = senhas.matches(senha, u.getSenhaHash());
+            // Conta bloqueada responde igual a senha errada: não revela que o email existe.
             if (u.bloqueado(agora)) {
-                throw new Erros.ContaBloqueada();
+                throw credenciaisInvalidas();
             }
-            if (!senhas.matches(senha, u.getSenhaHash())) {
-                u.registrarFalha(agora);
-                log.warn("Falha de login para {}", Mascara.email(u.getEmail()));
+            if (!senhaCerta) {
+                falhar(u, agora);
                 throw credenciaisInvalidas();
             }
             if (!u.exigeTotp()) {
@@ -142,16 +143,17 @@ public class AutenticacaoService {
             if (idUsuario == null) {
                 throw new Erros.NaoAutenticado("desafio-invalido", "Sessão de login expirada. Entre de novo.");
             }
-            Usuario u = usuarios.findById(UUID.fromString(idUsuario)).orElseThrow(this::credenciaisInvalidas);
+            Usuario u = usuarios.buscarPorIdParaLogin(UUID.fromString(idUsuario)).orElseThrow(
+                    this::credenciaisInvalidas);
             if (u.bloqueado(agora)) {
                 redis.delete(chave);
-                throw new Erros.ContaBloqueada();
+                throw credenciaisInvalidas();
             }
             OptionalLong passo = u.getTotpSegredoCifrado() == null
                     ? OptionalLong.empty()
                     : Totp.verificar(cifrador.decifrar(u.getTotpSegredoCifrado()), codigo, agora);
             if (passo.isEmpty() || !u.aceitarPassoTotp(passo.getAsLong())) {
-                u.registrarFalha(agora);
+                falhar(u, agora);
                 throw new Erros.NaoAutenticado("codigo-invalido", "Código inválido.");
             }
             redis.delete(chave);
@@ -273,6 +275,16 @@ public class AutenticacaoService {
             throw e;
         }
         return (Resultado) r;
+    }
+
+    /** Conta a falha; se ela bloqueou a conta agora, avisa o dono por email. */
+    private void falhar(Usuario u, Instant agora) {
+        log.warn("Falha de login para {}", Mascara.email(u.getEmail()));
+        if (u.registrarFalha(agora)) {
+            email.enviar(u.getEmail(), "DermaCRM: acesso bloqueado temporariamente", "Olá, " + u.getNome()
+                    + ".\n\nHouve 5 tentativas de acesso sem sucesso na sua conta e ela ficou bloqueada por 15 minutos."
+                    + "\nSe não foi você, troque sua senha em " + props.urlFrontend() + "/esqueci-senha.");
+        }
     }
 
     private Resultado sessaoNova(Usuario u, Instant agora) {

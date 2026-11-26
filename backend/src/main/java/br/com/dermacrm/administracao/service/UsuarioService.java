@@ -6,6 +6,7 @@ import br.com.dermacrm.administracao.repository.RefreshTokenRepository;
 import br.com.dermacrm.administracao.repository.UsuarioRepository;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
 import br.com.dermacrm.compartilhado.seguranca.Perfil;
+import br.com.dermacrm.compartilhado.seguranca.RevogacaoDeTokens;
 import br.com.dermacrm.compartilhado.seguranca.UsuarioAtual;
 import br.com.dermacrm.compartilhado.web.Erros;
 import java.time.Clock;
@@ -25,14 +26,16 @@ public class UsuarioService {
     private final AutenticacaoService autenticacao;
     private final OperacaoDeSistema sistema;
     private final Clock relogio;
+    private final RevogacaoDeTokens revogacao;
 
     UsuarioService(UsuarioRepository usuarios, RefreshTokenRepository refreshTokens, AutenticacaoService autenticacao,
-            OperacaoDeSistema sistema, Clock relogio) {
+            OperacaoDeSistema sistema, Clock relogio, RevogacaoDeTokens revogacao) {
         this.usuarios = usuarios;
         this.refreshTokens = refreshTokens;
         this.autenticacao = autenticacao;
         this.sistema = sistema;
         this.relogio = relogio;
+        this.revogacao = revogacao;
     }
 
     @Transactional(readOnly = true)
@@ -67,9 +70,12 @@ public class UsuarioService {
                     "Você não pode desativar a própria conta nem tirar seu perfil de administrador.");
         }
         exigirEmailLivre(email, id);
+        boolean perdeuAcesso = !ativo || !perfis.containsAll(u.getPerfis());
         u.atualizar(nome, email, perfis, profissional, ativo);
-        if (!ativo) {
+        if (perdeuAcesso) {
+            // Perdeu perfil ou foi desativado: derruba as sessões e os tokens já emitidos na hora.
             refreshTokens.revogarDoUsuario(id, relogio.instant());
+            revogacao.revogarUsuario(id);
         }
         return u;
     }
@@ -78,6 +84,7 @@ public class UsuarioService {
     public void redefinirTotp(UUID id) {
         obter(id).redefinirTotp();
         refreshTokens.revogarDoUsuario(id, relogio.instant());
+        revogacao.revogarUsuario(id);
     }
 
     public void reenviarConvite(UUID id) {

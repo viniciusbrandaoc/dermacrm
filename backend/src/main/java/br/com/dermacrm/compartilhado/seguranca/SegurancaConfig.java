@@ -32,6 +32,8 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -61,8 +63,9 @@ public class SegurancaConfig {
                 .signatureAlgorithm(SignatureAlgorithm.RS256)
                 .build();
         OAuth2TokenValidator<Jwt> naoRevogado = jwt -> jwt.getId() != null && !revogacao.revogado(jwt.getId())
-                ? OAuth2TokenValidatorResult.success()
-                : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Token revogado", null));
+                && !revogacao.usuarioRevogadoDepoisDe(jwt.getSubject(), jwt.getIssuedAt())
+                        ? OAuth2TokenValidatorResult.success()
+                        : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Token revogado", null));
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(PropriedadesDeSeguranca.EMISSOR), naoRevogado));
         return decoder;
@@ -92,18 +95,27 @@ public class SegurancaConfig {
         JwtAuthenticationConverter conversor = new JwtAuthenticationConverter();
         conversor.setJwtGrantedAuthoritiesConverter(SegurancaConfig::autoridades);
 
+        // Nas rotas de autenticação o Bearer é ignorado: um token vencido não pode impedir o refresh.
+        DefaultBearerTokenResolver padrao = new DefaultBearerTokenResolver();
+        BearerTokenResolver resolvedor = req -> req.getRequestURI().startsWith("/api/v1/auth/") && !req
+                .getRequestURI().equals("/api/v1/auth/eu") ? null : padrao.resolve(req);
+
         http.csrf(c -> c.disable()) // API sem sessão; o cookie de refresh é SameSite=Strict e só vale em /api/v1/auth
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a.requestMatchers("/actuator/health/**", "/v3/api-docs/**",
-                        "/swagger-ui/**", "/swagger-ui.html", "/api/v1/sistema/**")
+                .authorizeHttpRequests(a -> a
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/v3/api-docs/**",
+                                "/swagger-ui/**", "/swagger-ui.html", "/api/v1/sistema/**")
                         .permitAll()
+                        .requestMatchers("/actuator/**")
+                        .denyAll() // métricas saem pela porta de gestão na fase 9
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/totp",
                                 "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/auth/senha/esqueci",
                                 "/api/v1/auth/senha/redefinir")
                         .permitAll()
                         .anyRequest()
                         .authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor))
+                .oauth2ResourceServer(o -> o.bearerTokenResolver(resolvedor)
+                        .jwt(j -> j.jwtAuthenticationConverter(conversor))
                         .authenticationEntryPoint((req, res, e) -> escrever(res, json, HttpStatus.UNAUTHORIZED,
                                 "nao-autenticado", "Faça login para continuar."))
                         .accessDeniedHandler((req, res, e) -> escrever(res, json, HttpStatus.FORBIDDEN,

@@ -70,6 +70,22 @@ class AuditoriaIT {
         assertThat(daClinicaB).hasStatusOk().bodyJson().extractingPath("$.total").isEqualTo(0);
     }
 
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Test
+    void logAcessoNaoPodeSerAlteradoNemApagadoNemPorSql() {
+        ClinicaDeTeste c = cenario.novaClinica();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(decoder.decode(c.token(
+                DERMATOLOGISTA))));
+        registro.registrar("prontuario", UUID.randomUUID(), UUID.randomUUID(), AcaoDeAcesso.LEITURA);
+        SecurityContextHolder.clearContext();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
+                "update log_acesso set ip = 'x' where clinica_id = ?", c.id())).hasMessageContaining("imutável");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
+                "delete from log_acesso where clinica_id = ?", c.id())).hasMessageContaining("imutável");
+    }
+
     @Test
     void alteracaoDeUsuarioGeraRevisaoComQuemAlterou() {
         ClinicaDeTeste c = cenario.novaClinica();

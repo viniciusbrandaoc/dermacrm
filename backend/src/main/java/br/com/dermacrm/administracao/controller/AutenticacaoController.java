@@ -15,12 +15,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,9 +43,11 @@ public class AutenticacaoController {
     private final UsuarioService usuarios;
     private final AdministracaoMapper mapper;
     private final PropriedadesDeSeguranca props;
+    private final JwtDecoder decoder;
 
     AutenticacaoController(AutenticacaoService autenticacao, UsuarioService usuarios, AdministracaoMapper mapper,
-            PropriedadesDeSeguranca props) {
+            PropriedadesDeSeguranca props, JwtDecoder decoder) {
+        this.decoder = decoder;
         this.autenticacao = autenticacao;
         this.usuarios = usuarios;
         this.mapper = mapper;
@@ -79,7 +83,8 @@ public class AutenticacaoController {
     @SecurityRequirements
     @Operation(summary = "Encerra a sessão: revoga o refresh e o token de acesso")
     public ResponseEntity<Void> sair(@CookieValue(name = COOKIE, required = false) String refresh,
-            @AuthenticationPrincipal Jwt jwt) {
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao) {
+        Jwt jwt = tokenValido(autorizacao);
         autenticacao.sair(refresh, jwt == null ? null : jwt.getId(), jwt == null ? null : jwt.getExpiresAt());
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO)).build();
     }
@@ -107,6 +112,18 @@ public class AutenticacaoController {
     @Operation(summary = "Usuário logado, perfis e permissões")
     public UsuarioLogadoDto usuarioLogado() {
         return mapper.usuarioLogado(autenticacao.usuarioLogado(usuarios.atual()));
+    }
+
+    /** No logout, um token vencido ou inválido não impede encerrar a sessão do refresh. */
+    private Jwt tokenValido(String autorizacao) {
+        if (autorizacao == null || !autorizacao.startsWith("Bearer ")) {
+            return null;
+        }
+        try {
+            return decoder.decode(autorizacao.substring(7));
+        } catch (JwtException e) {
+            return null;
+        }
     }
 
     private ResponseEntity<LoginResponse> responder(Resultado r) {

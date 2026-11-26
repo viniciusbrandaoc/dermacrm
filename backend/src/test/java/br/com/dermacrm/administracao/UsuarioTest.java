@@ -17,10 +17,10 @@ class UsuarioTest {
     void bloqueiaNaQuintaFalhaPorQuinzeMinutos() {
         Usuario u = new Usuario("Teste", "Teste@Exemplo.com ", Set.of(Perfil.RECEPCAO), null);
         for (int i = 0; i < 4; i++) {
-            u.registrarFalha(agora);
+            assertThat(u.registrarFalha(agora)).isFalse();
         }
         assertThat(u.bloqueado(agora)).isFalse();
-        u.registrarFalha(agora);
+        assertThat(u.registrarFalha(agora)).as("a quinta bloqueia").isTrue();
         assertThat(u.bloqueado(agora)).isTrue();
         assertThat(u.bloqueado(agora.plus(Usuario.TEMPO_BLOQUEIO))).isFalse();
         assertThat(u.getEmail()).isEqualTo("teste@exemplo.com");
@@ -40,6 +40,15 @@ class UsuarioTest {
         assertThat(new Usuario("D", "d@e.com", Set.of(Perfil.DERMATOLOGISTA), null).exigeTotp()).isTrue();
         assertThat(new Usuario("R", "r@e.com", Set.of(Perfil.RECEPCAO, Perfil.FINANCEIRO), null).exigeTotp())
                 .isFalse();
+    }
+
+    @Test
+    void quemJaAtivouTotpContinuaUsandoMesmoSemPerfilMedico() {
+        Usuario u = new Usuario("D", "d@e.com", Set.of(Perfil.DERMATOLOGISTA), null);
+        u.prepararTotp("cifrado");
+        u.ativarTotp();
+        u.atualizar("D", "d@e.com", Set.of(Perfil.RECEPCAO), null, true);
+        assertThat(u.exigeTotp()).isTrue();
     }
 
     @Test

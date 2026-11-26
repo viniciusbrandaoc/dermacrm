@@ -53,5 +53,33 @@ class ArquiteturaTest {
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage("org.springframework.jdbc..", "jakarta.persistence..")
-            .because("controller recebe e devolve DTO, nunca entidade nem SQL");
+            .because("controller não fala SQL nem usa API de persistência; entidade só passa pelo mapper MapStruct");
+
+    @ArchTest
+    static final ArchRule serviceNaoConheceController = noClasses()
+            .that()
+            .resideInAPackage("..service..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..controller..")
+            .because("o service não conhece HTTP nem DTO de borda");
+
+    @ArchTest
+    static final ArchRule dominioNaoConheceServiceNemRepository = noClasses()
+            .that()
+            .resideInAPackage("..domain..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage("..service..", "..repository..")
+            .because("o domínio é o centro: as outras camadas dependem dele, nunca o contrário")
+            .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule repositorySoNoService = noClasses()
+            .that()
+            .resideOutsideOfPackages("..service..", "..repository..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..repository..")
+            .because("acesso a dados passa sempre pelo service (regras e transação)");
 }

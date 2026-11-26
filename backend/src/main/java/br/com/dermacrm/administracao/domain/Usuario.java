@@ -99,13 +99,15 @@ public class Usuario extends EntidadeDaClinica {
         return bloqueadoAte != null && agora.isBefore(bloqueadoAte);
     }
 
-    /** Conta uma falha (senha ou código errado). Na quinta, bloqueia por 15 minutos. */
-    public void registrarFalha(Instant agora) {
+    /** Conta uma falha (senha ou código errado). Na quinta, bloqueia por 15 minutos e devolve true. */
+    public boolean registrarFalha(Instant agora) {
         falhasLogin++;
         if (falhasLogin >= MAXIMO_FALHAS) {
             bloqueadoAte = agora.plus(TEMPO_BLOQUEIO);
             falhasLogin = 0;
+            return true;
         }
+        return false;
     }
 
     public void registrarSucesso() {
@@ -113,8 +115,9 @@ public class Usuario extends EntidadeDaClinica {
         bloqueadoAte = null;
     }
 
+    /** Médico e administrador sempre; e quem já ativou o TOTP continua usando, mesmo mudando de perfil. */
     public boolean exigeTotp() {
-        return perfis.stream().anyMatch(Perfil::exigeTotp);
+        return totpAtivo || perfis.stream().anyMatch(Perfil::exigeTotp);
     }
 
     public void definirSenha(String hash) {

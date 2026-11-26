@@ -32,3 +32,25 @@ O documento fixa o quê (JWT RS256 de 15 min, refresh de 7 dias em cookie HttpOn
 * Isolamento entre clínicas coberto por teste (`IsolamentoEntreClinicasIT`) e por construção.
 * Chaves do JWT e da cifra são obrigatórias fora dos perfis `local`, `demo` e `test`: a aplicação não sobe sem elas. Nos três perfis as chaves de teste ficam no repositório e servem só para dados fictícios.
 * Cache de salas e profissionais (seção 7.2) fica para a fase 2, sobre DTOs da API pública do módulo, porque entidade JPA não deve ir para o Redis.
+
+## Revisão de segurança (2026-11-26)
+O `revisor-seguranca` deu **aprovado com ressalvas**, sem achado crítico. Corrigido na própria fase, cada um com teste:
+
+| Achado | Gravidade | Correção | Teste |
+|---|---|---|---|
+| Bearer vencido derrubava o refresh e o logout | alto | rotas de `/api/v1/auth/` ignoram o Bearer; o logout decodifica por conta própria e só revoga se for válido | `AutenticacaoIT.bearerVencidoNaoImpedeRenovarNemSair` |
+| Perfil demo com chaves e senhas públicas poderia subir numa staging | alto | `GuardaDePerfisLocais`: local e demo se recusam a subir com `DERMACRM_AMBIENTE` de homologação ou produção | `GuardaDePerfisLocaisTest` |
+| 423 revelava que o email existe | médio | conta bloqueada responde igual a senha errada; o dono recebe email avisando o bloqueio | `AutenticacaoIT.cincoFalhasBloqueiamAContaSemRevelarQueOEmailExiste` |
+| Dois refresh simultâneos geravam duas sessões | médio | lock pessimista no refresh e no link de senha | `AutenticacaoIT.doisRefreshSimultaneosComOMesmoCookieGeramUmaSessaoSo` |
+| Tentativas paralelas perdiam a contagem de falhas | médio | lock pessimista no usuário durante o login | coberto pelo mesmo caminho do bloqueio |
+| IP do proxy no lugar do IP do cliente | médio | `server.forward-headers-strategy: native` (proxies da rede interna) | revisar na fase 9 com o ALB |
+| `/actuator/prometheus` e Swagger abertos | médio | actuator fechado na API (fora a saúde); Swagger só em local, demo e test | `AutenticacaoIT.metricasDoActuatorNaoFicamExpostasNaApi` |
+| Token valia 15 min depois de desativar ou rebaixar | médio | revogação por usuário no Redis, conferida no decoder | `AutenticacaoIT.usuarioRebaixadoPerdeOTokenNaHora` |
+| Quem perde o perfil médico deixava de usar TOTP | baixo | TOTP continua exigido para quem já ativou | `UsuarioTest.quemJaAtivouTotpContinuaUsandoMesmoSemPerfilMedico` |
+| `log_acesso` imutável só no Hibernate | baixo | trigger no banco (migration V3) | `AuditoriaIT.logAcessoNaoPodeSerAlteradoNemApagadoNemPorSql` |
+
+Riscos aceitos por ora, para decidir ou tratar depois:
+* Administrador recebe 409 `email-em-uso` para email de outra clínica (enumeração restrita a administradores). Decisão do dono.
+* `esqueci-senha` tem tempo de resposta diferente quando o email existe (grava e envia na hora). Envio assíncrono entra com o módulo de notificações (fase 5).
+* Refresh por cookie protegido só por SameSite=Strict; conferir o cabeçalho Origin entra com a configuração de CORS por ambiente (fase 9).
+* Sem teto absoluto de sessão: cada refresh renova 7 dias. Avaliar teto (ex.: 30 dias) na fase 8.

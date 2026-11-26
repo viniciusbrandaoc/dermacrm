@@ -37,7 +37,7 @@ public class Cenario {
     public record Usuarios(UUID id, String email, String token) {
     }
 
-    public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId,
+    public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, Usuarios alvo,
             Map<Perfil, Usuarios> usuarios) {
         public String token(Perfil p) {
             return usuarios.get(p).token();
@@ -100,7 +100,14 @@ public class Cenario {
                 String token = emissor.emitir(usuario.getId(), clinicaId, email, Set.of(p)).valor();
                 mapa.put(p, new Usuarios(usuario.getId(), email, token));
             }
-            return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), mapa);
+            // Usuário só para ser alterado nos testes, sem token em uso.
+            String emailAlvo = "alvo-" + curto() + "@teste.dermacrm.local";
+            Usuario alvo = new Usuario("Usuário Alvo", emailAlvo, Set.of(Perfil.RECEPCAO), null);
+            alvo.paraClinica(clinicaId);
+            alvo.definirSenha(hash);
+            usuarios.save(alvo);
+            return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), new Usuarios(alvo.getId(), emailAlvo,
+                    null), mapa);
         });
     }
 

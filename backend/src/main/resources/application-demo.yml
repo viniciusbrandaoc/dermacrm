@@ -6,3 +6,9 @@ dermacrm:
     gerar-chaves-se-ausentes: true
     chave-cifra: ${CHAVE_CIFRA:vvgQye/cfUkZFQ1EREj3eyN9ZoBzOOWC544gRyzzPf4=}
     chave-hash: ${CHAVE_HASH:bdyhHkFt4O0rWN0lTqCYqj1gv6UqDs4Q6QOzfnNJBEA=}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

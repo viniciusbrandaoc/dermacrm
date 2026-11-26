@@ -65,13 +65,64 @@ class AutenticacaoIT {
     }
 
     @Test
-    void cincoFalhasBloqueiamAContaMesmoComASenhaCerta() {
+    void cincoFalhasBloqueiamAContaSemRevelarQueOEmailExiste() {
         String email = c.usuario(FINANCEIRO).email();
         for (int i = 0; i < 5; i++) {
             assertThat(login(email, "SenhaErrada999")).hasStatus(401);
         }
-        assertThat(login(email, Cenario.SENHA)).hasStatus(423).bodyJson().extractingPath("$.codigo").isEqualTo(
-                "conta-bloqueada");
+        var bloqueada = login(email, Cenario.SENHA);
+        assertThat(bloqueada).as("mesma resposta de senha errada").hasStatus(401).bodyJson().extractingPath(
+                "$.codigo").isEqualTo("credenciais-invalidas");
+        assertThat(EmailCapturado.ultimoPara(email).assunto()).contains("bloqueado");
+    }
+
+    @Test
+    void bearerVencidoNaoImpedeRenovarNemSair() {
+        var r = login(c.usuario(RECEPCAO).email(), Cenario.SENHA);
+        Cookie cookie = cookieDe(r);
+        var renovado = mvc.post().uri("/api/v1/auth/refresh").header("Authorization", "Bearer token.vencido.x")
+                .cookie(cookie).exchange();
+        assertThat(renovado).hasStatusOk();
+        Cookie novo = cookieDe(renovado);
+        assertThat(mvc.post().uri("/api/v1/auth/logout").header("Authorization", "Bearer lixo").cookie(novo))
+                .hasStatus(204);
+        assertThat(refresh(novo)).as("logout revogou o refresh mesmo com Bearer inválido").hasStatus(401);
+    }
+
+    @Test
+    void doisRefreshSimultaneosComOMesmoCookieGeramUmaSessaoSo() throws Exception {
+        Cookie cookie = cookieDe(login(c.usuario(ENFERMAGEM).email(), Cenario.SENHA));
+        var pronto = new java.util.concurrent.CountDownLatch(1);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        java.util.concurrent.Callable<Integer> tarefa = () -> {
+            pronto.await();
+            return refresh(cookie).getResponse().getStatus();
+        };
+        var a = pool.submit(tarefa);
+        var b = pool.submit(tarefa);
+        pronto.countDown();
+        java.util.List<Integer> status = java.util.List.of(a.get(), b.get());
+        pool.shutdown();
+        assertThat(status).containsExactlyInAnyOrder(200, 401);
+    }
+
+    @Test
+    void usuarioRebaixadoPerdeOTokenNaHora() {
+        String token = JsonPath.read(corpo(login(c.usuario(FINANCEIRO).email(), Cenario.SENHA)), "$.tokenAcesso");
+        assertThat(eu(token)).hasStatusOk();
+        var r = mvc.put().uri("/api/v1/usuarios/" + c.usuario(FINANCEIRO).id()).header("Authorization", "Bearer "
+                + c.token(ADMINISTRADOR)).contentType(MediaType.APPLICATION_JSON).content("{\"nome\":\"Rebaixado\","
+                        + "\"email\":\"" + c.usuario(FINANCEIRO).email() + "\",\"perfis\":[\"RECEPCAO\"]}")
+                .exchange();
+        assertThat(r).hasStatusOk();
+        assertThat(eu(token)).as("token emitido antes da troca de perfil").hasStatus(401);
+    }
+
+    @Test
+    void metricasDoActuatorNaoFicamExpostasNaApi() {
+        assertThat(mvc.get().uri("/actuator/prometheus").header("Authorization", "Bearer " + c.token(ADMINISTRADOR)))
+                .hasStatus(403);
+        assertThat(mvc.get().uri("/actuator/health/liveness")).hasStatusOk();
     }
 
     @Test
