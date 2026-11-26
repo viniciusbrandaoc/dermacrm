@@ -1,0 +1,22 @@
+package br.com.dermacrm.administracao.repository;
+
+import br.com.dermacrm.administracao.domain.RefreshToken;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
+
+    Optional<RefreshToken> findByHash(String hash);
+
+    @Modifying
+    @Query("update RefreshToken r set r.revogadoEm = :agora where r.familiaId = :familia and r.revogadoEm is null")
+    int revogarFamilia(UUID familia, Instant agora);
+
+    @Modifying
+    @Query("update RefreshToken r set r.revogadoEm = :agora where r.usuarioId = :usuario and r.revogadoEm is null")
+    int revogarDoUsuario(UUID usuario, Instant agora);
+}
