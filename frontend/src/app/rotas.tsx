@@ -4,6 +4,7 @@ import { PaginaInicial } from '@/app/PaginaInicial';
 import { RotaProtegida } from '@/app/RotaProtegida';
 import { PaginaAuditoria } from '@/features/admin/PaginaAuditoria';
 import { PaginaClinica } from '@/features/admin/PaginaClinica';
+import { PaginaAgenda } from '@/features/agenda/PaginaAgenda';
 import { PaginaEquipamentos } from '@/features/admin/PaginaEquipamentos';
 import { PaginaParametros } from '@/features/admin/PaginaParametros';
 import { PaginaSalas } from '@/features/admin/PaginaSalas';
@@ -27,6 +28,14 @@ export const definicaoDeRotas: RouteObject[] = [
     ),
     children: [
       { index: true, element: <PaginaInicial /> },
+      {
+        path: 'agenda',
+        element: (
+          <RotaProtegida permissao="AGENDA_LER">
+            <PaginaAgenda />
+          </RotaProtegida>
+        ),
+      },
       {
         path: 'pacientes',
         element: (

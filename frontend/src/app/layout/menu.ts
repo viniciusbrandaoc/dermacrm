@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarDays,
   Contact,
   DoorOpen,
   Home,
@@ -16,6 +17,7 @@ export type ItemDoMenu = { para: string; rotulo: string; icone: typeof Home; per
 /** Itens do menu e a permissão que cada um exige (só experiência: quem decide é a API). */
 export const ITENS_DO_MENU: ItemDoMenu[] = [
   { para: '/', rotulo: 'Início', icone: Home },
+  { para: '/agenda', rotulo: 'Agenda', icone: CalendarDays, permissao: 'AGENDA_LER' },
   { para: '/pacientes', rotulo: 'Pacientes', icone: Contact, permissao: 'PACIENTE_LER' },
   { para: '/admin/clinica', rotulo: 'Clínica', icone: Stethoscope, permissao: 'CLINICA_EDITAR' },
   { para: '/admin/unidades', rotulo: 'Unidades', icone: Building2, permissao: 'ESTRUTURA_EDITAR' },
