@@ -1,4 +1,88 @@
-import { createBrowserRouter } from 'react-router';
-import { PaginaInicial } from './PaginaInicial';
+import { createBrowserRouter, type RouteObject } from 'react-router';
+import { Shell } from '@/app/layout/Shell';
+import { PaginaInicial } from '@/app/PaginaInicial';
+import { RotaProtegida } from '@/app/RotaProtegida';
+import { PaginaAuditoria } from '@/features/admin/PaginaAuditoria';
+import { PaginaClinica } from '@/features/admin/PaginaClinica';
+import { PaginaEquipamentos } from '@/features/admin/PaginaEquipamentos';
+import { PaginaParametros } from '@/features/admin/PaginaParametros';
+import { PaginaSalas } from '@/features/admin/PaginaSalas';
+import { PaginaUnidades } from '@/features/admin/PaginaUnidades';
+import { PaginaUsuarios } from '@/features/admin/PaginaUsuarios';
+import { PaginaEntrar } from '@/features/auth/PaginaEntrar';
+import { PaginaEsqueciSenha, PaginaRedefinirSenha } from '@/features/auth/PaginasSenha';
 
-export const rotas = createBrowserRouter([{ path: '/', element: <PaginaInicial /> }]);
+export const definicaoDeRotas: RouteObject[] = [
+  { path: '/entrar', element: <PaginaEntrar /> },
+  { path: '/esqueci-senha', element: <PaginaEsqueciSenha /> },
+  { path: '/redefinir-senha', element: <PaginaRedefinirSenha /> },
+  {
+    path: '/',
+    element: (
+      <RotaProtegida>
+        <Shell />
+      </RotaProtegida>
+    ),
+    children: [
+      { index: true, element: <PaginaInicial /> },
+      {
+        path: 'admin/clinica',
+        element: (
+          <RotaProtegida permissao="CLINICA_EDITAR">
+            <PaginaClinica />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'admin/unidades',
+        element: (
+          <RotaProtegida permissao="ESTRUTURA_EDITAR">
+            <PaginaUnidades />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'admin/salas',
+        element: (
+          <RotaProtegida permissao="ESTRUTURA_EDITAR">
+            <PaginaSalas />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'admin/equipamentos',
+        element: (
+          <RotaProtegida permissao="ESTRUTURA_EDITAR">
+            <PaginaEquipamentos />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'admin/usuarios',
+        element: (
+          <RotaProtegida permissao="USUARIO_LER">
+            <PaginaUsuarios />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'admin/parametros',
+        element: (
+          <RotaProtegida permissao="PARAMETRO_LER">
+            <PaginaParametros />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'admin/auditoria',
+        element: (
+          <RotaProtegida permissao="AUDITORIA_LER">
+            <PaginaAuditoria />
+          </RotaProtegida>
+        ),
+      },
+    ],
+  },
+];
+
+export const criarRoteador = () => createBrowserRouter(definicaoDeRotas);

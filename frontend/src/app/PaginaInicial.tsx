@@ -1,20 +1,28 @@
+import { nomeDoPerfil } from '@/lib/rotulos';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatusDoSistema } from '@/features/sistema/StatusDoSistema';
+import { useSessao } from '@/stores/sessao';
 
 export function PaginaInicial() {
+  const usuario = useSessao((s) => s.usuario);
   return (
-    <main className="mx-auto flex min-h-svh max-w-xl items-center p-6">
-      <Card className="w-full">
+    <section className="max-w-3xl space-y-4">
+      <h1 className="text-2xl font-semibold">Olá, {usuario?.nome?.split(' ')[0]}</h1>
+      <Card>
         <CardHeader>
           <CardTitle>
-            <h1 className="text-2xl">DermaCRM</h1>
+            <h2>{usuario?.clinicaNome}</h2>
           </CardTitle>
-          <CardDescription>CRM médico para clínicas dermatológicas.</CardDescription>
+          <CardDescription>Você entrou como {usuario?.perfis?.map(nomeDoPerfil).join(', ')}.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-2 text-sm">
+          <p>
+            Pacientes, agenda e prontuário chegam nas próximas fases. Use o menu para o que o seu perfil já
+            permite.
+          </p>
           <StatusDoSistema />
         </CardContent>
       </Card>
-    </main>
+    </section>
   );
 }
