@@ -6,5 +6,10 @@ export async function semViolacoesWcag(page: Page) {
   const resultado = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
-  expect(resultado.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  // Mostra a regra e os elementos: a falha já diz o que corrigir.
+  const violacoes = resultado.violations.map(
+    (v) =>
+      `${v.id} (${page.url()}): ${v.nodes.map((n) => `${n.target.join(' ')} -> ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`).join(' | ')}`,
+  );
+  expect(violacoes).toEqual([]);
 }

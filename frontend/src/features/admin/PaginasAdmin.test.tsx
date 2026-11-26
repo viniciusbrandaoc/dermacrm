@@ -176,7 +176,7 @@ describe('telas de administração', () => {
     renderizar(<PaginaUsuarios />);
     expect(await screen.findByText('Convite pendente')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reenviar convite para Bruno' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Redefinir segundo fator de Ana' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Redefinir 2FA de Ana' }));
     await userEvent.click(screen.getByRole('button', { name: 'Novo usuário' }));
     const dialogo = within(await screen.findByRole('dialog'));
     await userEvent.type(dialogo.getByLabelText('Nome'), 'Carla');

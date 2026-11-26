@@ -36,7 +36,7 @@ test('administrador entra com TOTP, vê as telas de administração e cria uma s
   const nome = `Sala E2E ${Date.now()}`;
   await dialogo.getByLabel('Nome').fill(nome);
   await dialogo.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByRole('cell', { name: nome })).toBeVisible();
+  await expect(page.getByRole('cell', { name: nome, exact: true })).toBeVisible();
 
   for (const [link, titulo] of [
     ['Usuários', 'Usuários'],

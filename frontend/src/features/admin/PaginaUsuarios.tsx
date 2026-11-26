@@ -106,7 +106,7 @@ export function PaginaUsuarios() {
                             variant="ghost"
                             size="sm"
                             onClick={() => u.id && totp.mutate({ path: { id: u.id } })}
-                            aria-label={`Redefinir segundo fator de ${u.nome}`}
+                            aria-label={`Redefinir 2FA de ${u.nome}`}
                           >
                             Redefinir 2FA
                           </Button>
