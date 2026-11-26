@@ -34,11 +34,18 @@ class PermissoesIT {
 
     record Caso(HttpMethod metodo, String modelo, String corpo, Set<Perfil> permitidos) {
         String uri(ClinicaDeTeste c) {
-            return modelo.replace("{unidade}", c.unidadeId().toString()).replace("{sala}", c.salaId().toString())
+            return preencher(modelo, c);
+        }
+
+        String preencher(String texto, ClinicaDeTeste c) {
+            return texto.replace("{unidade}", c.unidadeId().toString()).replace("{sala}", c.salaId().toString())
                     .replace("{equipamento}", c.equipamentoId().toString())
                     .replace("{parametro}", "agenda.duracao-padrao-minutos")
                     .replace("{paciente}", c.pacienteId().toString())
                     .replace("{cep}", "70390000")
+                    .replace("{agendamento}", c.agendamentoId().toString())
+                    .replace("{profissional}", c.usuario(DERMATOLOGISTA).id().toString())
+                    .replace("{sala}", c.salaId().toString())
                     .replace("{usuario}", c.alvo().id().toString());
         }
 
@@ -51,6 +58,10 @@ class PermissoesIT {
     static final Set<Perfil> ADMIN = EnumSet.of(ADMINISTRADOR);
     static final Set<Perfil> LE_PACIENTE = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO, FINANCEIRO);
     static final Set<Perfil> EDITA_PACIENTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
+    static final Set<Perfil> LE_AGENDA = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
+    static final Set<Perfil> EDITA_AGENDA = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
+    static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
+    static final String ALTERAR_AGENDAMENTO = "{\"versao\":0,\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2031-01-06T13:00:00Z\",\"fim\":\"2031-01-06T13:30:00Z\"}";
     static final String PACIENTE = "{\"nome\":\"Paciente X\",\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\",\"telefone\":\"(61) 99999-1111\"}";
 
     static final String UNIDADE = "{\"nome\":\"Unidade X%s\",\"endereco\":{}}";
@@ -90,7 +101,15 @@ class PermissoesIT {
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}", null, LE_PACIENTE),
                 new Caso(HttpMethod.POST, "/api/v1/pacientes", PACIENTE, EDITA_PACIENTE),
                 new Caso(HttpMethod.PUT, "/api/v1/pacientes/{paciente}", PACIENTE, EDITA_PACIENTE),
-                new Caso(HttpMethod.GET, "/api/v1/cep/{cep}", null, EDITA_PACIENTE));
+                new Caso(HttpMethod.GET, "/api/v1/cep/{cep}", null, EDITA_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/agendamentos?inicio=2031-01-05T00:00:00Z&fim=2031-01-12T00:00:00Z",
+                        null, LE_AGENDA),
+                new Caso(HttpMethod.GET, "/api/v1/agendamentos/{agendamento}", null, LE_AGENDA),
+                new Caso(HttpMethod.POST, "/api/v1/agendamentos", AGENDAMENTO, EDITA_AGENDA),
+                new Caso(HttpMethod.PUT, "/api/v1/agendamentos/{agendamento}", ALTERAR_AGENDAMENTO, EDITA_AGENDA),
+                new Caso(HttpMethod.POST, "/api/v1/agendamentos/{agendamento}/status", "{\"status\":\"CONFIRMADO\"}",
+                        EDITA_AGENDA),
+                new Caso(HttpMethod.GET, "/api/v1/agenda/recursos", null, LE_AGENDA));
     }
 
     /** Endpoints abertos de propósito (sem token). */
@@ -174,6 +193,9 @@ class PermissoesIT {
                         ? c.corpo().formatted(valorDoCorpo(c))
                         : c
                                 .corpo();
+        if (corpo != null) {
+            corpo = c.preencher(corpo, clinica);
+        }
         var req = mvc.method(c.metodo()).uri(c.uri(clinica));
         if (token != null) {
             req = req.header("Authorization", "Bearer " + token);

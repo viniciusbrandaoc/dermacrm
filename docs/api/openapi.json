@@ -1,6 +1,118 @@
 {
   "components" : {
     "schemas" : {
+      "AgendamentoDto" : {
+        "properties" : {
+          "equipamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "equipamentoNome" : {
+            "type" : "string"
+          },
+          "fim" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "inicio" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motivoCancelamento" : {
+            "type" : "string"
+          },
+          "observacoes" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          },
+          "pacienteTelefone" : {
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalNome" : {
+            "type" : "string"
+          },
+          "proximos" : {
+            "items" : {
+              "enum" : [ "AGENDADO", "CONFIRMADO", "EM_ATENDIMENTO", "REALIZADO", "FALTOU", "CANCELADO" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "salaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "salaNome" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "AGENDADO", "CONFIRMADO", "EM_ATENDIMENTO", "REALIZADO", "FALTOU", "CANCELADO" ],
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTA", "RETORNO", "PROCEDIMENTO" ],
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AlterarAgendamentoRequest" : {
+        "properties" : {
+          "equipamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fim" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "inicio" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "observacoes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "salaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTA", "RETORNO", "PROCEDIMENTO" ],
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "fim", "inicio", "profissionalId", "salaId", "tipo", "versao" ],
+        "type" : "object"
+      },
       "ClinicaDto" : {
         "properties" : {
           "cnpj" : {
@@ -223,6 +335,21 @@
         },
         "type" : "object"
       },
+      "ItemDto" : {
+        "properties" : {
+          "detalhe" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "LoginRequest" : {
         "properties" : {
           "email" : {
@@ -265,6 +392,60 @@
             "$ref" : "#/components/schemas/UsuarioLogadoDto"
           }
         },
+        "type" : "object"
+      },
+      "MudarStatusRequest" : {
+        "properties" : {
+          "motivo" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "AGENDADO", "CONFIRMADO", "EM_ATENDIMENTO", "REALIZADO", "FALTOU", "CANCELADO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
+        "type" : "object"
+      },
+      "NovoAgendamentoRequest" : {
+        "properties" : {
+          "equipamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fim" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "inicio" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "observacoes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "salaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTA", "RETORNO", "PROCEDIMENTO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "fim", "inicio", "pacienteId", "profissionalId", "salaId", "tipo" ],
         "type" : "object"
       },
       "PacienteDto" : {
@@ -599,6 +780,29 @@
         },
         "type" : "object"
       },
+      "RecursosDaAgendaDto" : {
+        "properties" : {
+          "equipamentos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemDto"
+            },
+            "type" : "array"
+          },
+          "profissionais" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemDto"
+            },
+            "type" : "array"
+          },
+          "salas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemDto"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "RedefinirSenhaRequest" : {
         "properties" : {
           "novaSenha" : {
@@ -878,6 +1082,217 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/agenda/recursos" : {
+      "get" : {
+        "operationId" : "recursosDaAgenda",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecursosDaAgendaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Profissionais, salas e equipamentos ativos para a agenda",
+        "tags" : [ "Agenda" ]
+      }
+    },
+    "/api/v1/agendamentos" : {
+      "get" : {
+        "operationId" : "listarAgendamentos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "inicio",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fim",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "profissionalId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "salaId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "equipamentoId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgendamentoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Agendamentos do período, por profissional, sala ou equipamento",
+        "tags" : [ "Agenda" ]
+      },
+      "post" : {
+        "operationId" : "criarAgendamento",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NovoAgendamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Agenda consulta, retorno ou procedimento",
+        "tags" : [ "Agenda" ]
+      }
+    },
+    "/api/v1/agendamentos/{id}" : {
+      "get" : {
+        "operationId" : "obterAgendamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Detalhe de um agendamento",
+        "tags" : [ "Agenda" ]
+      },
+      "put" : {
+        "operationId" : "alterarAgendamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AlterarAgendamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remarca ou altera (exige a versão lida, contra edição simultânea)",
+        "tags" : [ "Agenda" ]
+      }
+    },
+    "/api/v1/agendamentos/{id}/status" : {
+      "post" : {
+        "operationId" : "mudarStatusAgendamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MudarStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Confirma, inicia, conclui, registra falta ou cancela",
+        "tags" : [ "Agenda" ]
+      }
+    },
     "/api/v1/auditoria/acessos" : {
       "get" : {
         "operationId" : "listarAcessos",
