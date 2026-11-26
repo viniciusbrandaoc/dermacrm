@@ -82,6 +82,18 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
   default-produces-media-type: application/json
+  paths-to-match: /api/**
 
 dermacrm:
   versao: ${DERMACRM_VERSAO:dev}
+  email:
+    remetente: ${EMAIL_REMETENTE:nao-responda@dermacrm.local}
+  seguranca:
+    # Sem padrão fora dos perfis local, demo e test: a aplicação não sobe sem estas variáveis.
+    jwt-chave-privada: ${JWT_CHAVE_PRIVADA:}
+    jwt-chave-publica: ${JWT_CHAVE_PUBLICA:}
+    gerar-chaves-se-ausentes: false
+    chave-cifra: ${CHAVE_CIFRA:}
+    chave-hash: ${CHAVE_HASH:}
+    cookie-seguro: true
+    url-frontend: ${URL_FRONTEND:http://localhost:5173}

@@ -8,6 +8,8 @@ paths = [
   # Senhas locais do compose (padrões de máquina local, nunca usadas fora dela).
   '''infra/docker/docker-compose\.yml''',
   '''backend/src/main/resources/application-local\.yml''',
+  # Chaves públicas da demonstração (só dados fictícios).
+  '''backend/src/main/resources/application-demo\.yml''',
   # Chaves geradas só para testes automatizados.
   '''backend/src/test/resources/.*''',
 ]

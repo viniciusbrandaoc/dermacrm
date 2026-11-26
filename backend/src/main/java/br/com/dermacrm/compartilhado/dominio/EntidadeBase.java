@@ -29,7 +29,7 @@ public abstract class EntidadeBase {
 
     @Version
     @Column(nullable = false)
-    private long versao;
+    private Long versao;
 
     @PrePersist
     void aoCriar() {
@@ -41,6 +41,11 @@ public abstract class EntidadeBase {
     @PreUpdate
     void aoAtualizar() {
         atualizadoEm = Instant.now();
+    }
+
+    /** Só para dados de demonstração com id fixo. */
+    protected void definirId(UUID id) {
+        this.id = id;
     }
 
     public UUID getId() {
@@ -55,7 +60,8 @@ public abstract class EntidadeBase {
         return atualizadoEm;
     }
 
-    public long getVersao() {
+    /** Nula até a primeira gravação: é assim que o Spring Data sabe que a entidade é nova. */
+    public Long getVersao() {
         return versao;
     }
 
