@@ -1,0 +1,11 @@
+# Perfil dos testes automatizados. Chaves fixas só de teste.
+dermacrm:
+  seguranca:
+    gerar-chaves-se-ausentes: true
+    chave-cifra: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
+    chave-hash: HxwdGhsYGRYXFBUSExAREA8ODQwLCgkIBwYFBAMCAQA=
+    cookie-seguro: true
+spring:
+  mail:
+    host: localhost
+    port: 3025
