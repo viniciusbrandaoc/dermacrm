@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.function.Supplier;
 import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.data.redis.autoconfigure.DataRedisConnectionDetails;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -38,15 +39,21 @@ public class LimiteDeRequisicoes extends OncePerRequestFilter implements Disposa
         }
     }
 
-    static final Regra LOGIN = new Regra("login", 10, Duration.ofMinutes(1));
     static final Regra SENHA = new Regra("senha", 5, Duration.ofMinutes(15));
     static final Regra GERAL = new Regra("api", 300, Duration.ofMinutes(1));
 
     private final RedisClient cliente;
     private final ProxyManager<byte[]> buckets;
     private final JsonMapper json;
+    private final Regra login;
 
-    LimiteDeRequisicoes(DataRedisConnectionDetails redis, JsonMapper json) {
+    /**
+     * O teto de login é 10 por minuto por IP; só o e2e do CI sobe um valor maior, porque todos os
+     * navegadores do Playwright saem do mesmo IP.
+     */
+    LimiteDeRequisicoes(DataRedisConnectionDetails redis, JsonMapper json,
+            @Value("${dermacrm.seguranca.limite-login-por-minuto:10}") long limiteLogin) {
+        this.login = new Regra("login", limiteLogin, Duration.ofMinutes(1));
         RedisURI.Builder uri = RedisURI.builder().withHost(redis.getStandalone().getHost()).withPort(redis
                 .getStandalone().getPort());
         if (redis.getPassword() != null && !redis.getPassword().isBlank()) {
@@ -86,13 +93,13 @@ public class LimiteDeRequisicoes extends OncePerRequestFilter implements Disposa
                 "limite-excedido", "Muitas requisições. Aguarde e tente de novo."));
     }
 
-    static Regra regraPara(HttpServletRequest req) {
+    Regra regraPara(HttpServletRequest req) {
         String uri = req.getRequestURI();
         if (uri.startsWith("/api/v1/auth/senha/")) {
             return SENHA;
         }
         if (uri.equals("/api/v1/auth/login") || uri.equals("/api/v1/auth/totp")) {
-            return LOGIN;
+            return login;
         }
         return GERAL;
     }
