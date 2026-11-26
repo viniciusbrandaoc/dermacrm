@@ -17,6 +17,9 @@ import br.com.dermacrm.compartilhado.seguranca.Cifrador;
 import br.com.dermacrm.compartilhado.seguranca.EmissorDeToken;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
 import br.com.dermacrm.compartilhado.seguranca.Perfil;
+import br.com.dermacrm.pacientes.domain.Paciente;
+import br.com.dermacrm.pacientes.domain.Sexo;
+import br.com.dermacrm.pacientes.repository.PacienteRepository;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
@@ -37,7 +40,8 @@ public class Cenario {
     public record Usuarios(UUID id, String email, String token) {
     }
 
-    public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, Usuarios alvo,
+    public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, UUID pacienteId,
+            Usuarios alvo,
             Map<Perfil, Usuarios> usuarios) {
         public String token(Perfil p) {
             return usuarios.get(p).token();
@@ -54,12 +58,14 @@ public class Cenario {
     private final SalaRepository salas;
     private final UsuarioRepository usuarios;
     private final EquipamentoRepository equipamentos;
+    private final PacienteRepository pacientes;
     private final EmissorDeToken emissor;
     private final PasswordEncoder senhas;
     private final Cifrador cifrador;
 
     Cenario(OperacaoDeSistema sistema, ClinicaRepository clinicas, UnidadeRepository unidades, SalaRepository salas,
-            UsuarioRepository usuarios, EquipamentoRepository equipamentos, EmissorDeToken emissor,
+            UsuarioRepository usuarios, EquipamentoRepository equipamentos, PacienteRepository pacientes,
+            EmissorDeToken emissor,
             PasswordEncoder senhas, Cifrador cifrador) {
         this.sistema = sistema;
         this.clinicas = clinicas;
@@ -67,6 +73,7 @@ public class Cenario {
         this.salas = salas;
         this.usuarios = usuarios;
         this.equipamentos = equipamentos;
+        this.pacientes = pacientes;
         this.emissor = emissor;
         this.senhas = senhas;
         this.cifrador = cifrador;
@@ -106,8 +113,17 @@ public class Cenario {
             alvo.paraClinica(clinicaId);
             alvo.definirSenha(hash);
             usuarios.save(alvo);
-            return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), new Usuarios(alvo.getId(), emailAlvo,
-                    null), mapa);
+            Paciente paciente = new Paciente(new Paciente.Dados("Paciente Fictício " + curto(), null,
+                    java.time.LocalDate.of(1990, 5, 10), Sexo.FEMININO, "(61) 99999-0000", null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, true, false, true), null, null,
+                    java.time.Instant
+                            .now());
+            paciente.paraClinica(clinicaId);
+            pacientes.save(paciente);
+            return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), paciente.getId(),
+                    new Usuarios(alvo.getId(), emailAlvo,
+                            null),
+                    mapa);
         });
     }
 

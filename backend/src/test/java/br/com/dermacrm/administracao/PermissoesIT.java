@@ -37,6 +37,8 @@ class PermissoesIT {
             return modelo.replace("{unidade}", c.unidadeId().toString()).replace("{sala}", c.salaId().toString())
                     .replace("{equipamento}", c.equipamentoId().toString())
                     .replace("{parametro}", "agenda.duracao-padrao-minutos")
+                    .replace("{paciente}", c.pacienteId().toString())
+                    .replace("{cep}", "70390000")
                     .replace("{usuario}", c.alvo().id().toString());
         }
 
@@ -47,6 +49,9 @@ class PermissoesIT {
 
     static final Set<Perfil> TODOS = EnumSet.allOf(Perfil.class);
     static final Set<Perfil> ADMIN = EnumSet.of(ADMINISTRADOR);
+    static final Set<Perfil> LE_PACIENTE = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO, FINANCEIRO);
+    static final Set<Perfil> EDITA_PACIENTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
+    static final String PACIENTE = "{\"nome\":\"Paciente X\",\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\",\"telefone\":\"(61) 99999-1111\"}";
 
     static final String UNIDADE = "{\"nome\":\"Unidade X%s\",\"endereco\":{}}";
     static final String SALA = "{\"unidadeId\":\"%s\",\"nome\":\"Sala X\",\"tipo\":\"CONSULTORIO\"}";
@@ -80,7 +85,12 @@ class PermissoesIT {
                 new Caso(HttpMethod.POST, "/api/v1/usuarios/{usuario}/totp/redefinir", null, ADMIN),
                 new Caso(HttpMethod.POST, "/api/v1/usuarios/{usuario}/convite", null, ADMIN),
                 new Caso(HttpMethod.GET, "/api/v1/perfis", null, ADMIN),
-                new Caso(HttpMethod.GET, "/api/v1/auditoria/acessos", null, ADMIN));
+                new Caso(HttpMethod.GET, "/api/v1/auditoria/acessos", null, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes", null, LE_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}", null, LE_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes", PACIENTE, EDITA_PACIENTE),
+                new Caso(HttpMethod.PUT, "/api/v1/pacientes/{paciente}", PACIENTE, EDITA_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/cep/{cep}", null, EDITA_PACIENTE));
     }
 
     /** Endpoints abertos de propósito (sem token). */
