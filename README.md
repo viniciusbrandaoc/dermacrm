@@ -31,7 +31,20 @@ Para desligar: `make down`.
 
 ### Credenciais
 
-As senhas acima valem só para a máquina local e a demo; são os padrões do `infra/docker/docker-compose.yml`. Para trocar, crie um `.env` na raiz com as mesmas variáveis (veja a seção Variáveis). Usuários de login da demo chegam com o seed da fase 1.
+As senhas acima valem só para a máquina local e a demo; são os padrões do `infra/docker/docker-compose.yml`. Para trocar, crie um `.env` na raiz com as mesmas variáveis (veja a seção Variáveis).
+
+Usuários da demo (perfil `demo`, dados 100% fictícios). Senha de todos: `DermaDemo2026`.
+
+| Perfil | Email | Segundo fator |
+|---|---|---|
+| Administrador | `admin@demo.dermacrm.local` | sim |
+| Dermatologista | `helena@demo.dermacrm.local` (e `rafael@...`) | sim |
+| Enfermagem | `enfermagem@demo.dermacrm.local` | não |
+| Recepção | `recepcao@demo.dermacrm.local` | não |
+| Financeiro | `financeiro@demo.dermacrm.local` | não |
+| Administrador de outra clínica (para ver o isolamento) | `admin@vizinha.dermacrm.local` | sim |
+
+Para quem tem segundo fator, cadastre no app autenticador (Google Authenticator, Authy, 1Password) a chave **`JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`** (conta "DermaCRM demo"). Essa chave só existe na demo. Emails de recuperação de senha e de convite chegam no Mailpit (http://localhost:8025).
 
 ## Desenvolver
 
@@ -56,6 +69,9 @@ make           # lista todos os comandos
 | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET` | `http://localhost:9000`, `dermacrm`, `dermacrm_local`, `dermacrm-arquivos` | S3 local |
 | `MAIL_HOST`, `MAIL_PORT` | `localhost`, `1025` | Mailpit |
 | `API_PORTA`, `WEB_PORTA` e demais `*_PORTA` | 8080, 5173... | Portas do host no compose |
+| `JWT_CHAVE_PRIVADA`, `JWT_CHAVE_PUBLICA` | geradas na subida (só local, demo e teste) | Assinatura RS256 do token de acesso |
+| `CHAVE_CIFRA`, `CHAVE_HASH` | chaves de demo (só local, demo e teste) | AES-256-GCM e HMAC de busca (Base64 de 32 bytes) |
+| `URL_FRONTEND` | `http://localhost:5173` | Base dos links enviados por email |
 
 Em produção nada disso tem padrão: tudo vem do AWS Secrets Manager (seção 6.3 do documento).
 

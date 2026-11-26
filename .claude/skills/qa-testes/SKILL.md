@@ -38,3 +38,8 @@ Fábricas em `src/test/java/.../Fabrica*.java` e o seed do perfil `demo`. Nomes,
 
 ## Pronto
 Lint, tipos, testes e build verdes (`/verificar`), CI verde, e o critério "Pronto quando" da fase coberto por teste automatizado.
+
+## Armadilhas já pegas (erro repetido vira regra aqui)
+* `MockHttpServletResponse.getContentAsString(...)` lança `UnsupportedEncodingException`: declare `throws Exception` no método de teste. Pego duas vezes pelo compilador (fases 0 e 1).
+* `@WithMockUser` não tem `Jwt`: `UsuarioAtual` fica vazio e o tenant vira NINGUEM. Para teste que lê ou grava dado, use o token do `Cenario`.
+* O limite de login (10 por minuto por IP) vale nos testes: use um IP próprio por teste com `.with(r -> { r.setRemoteAddr(ip); return r; })`.
