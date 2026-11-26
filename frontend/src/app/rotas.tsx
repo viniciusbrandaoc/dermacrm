@@ -10,6 +10,8 @@ import { PaginaSalas } from '@/features/admin/PaginaSalas';
 import { PaginaUnidades } from '@/features/admin/PaginaUnidades';
 import { PaginaUsuarios } from '@/features/admin/PaginaUsuarios';
 import { PaginaEntrar } from '@/features/auth/PaginaEntrar';
+import { PaginaPaciente } from '@/features/pacientes/PaginaPaciente';
+import { PaginaPacientes } from '@/features/pacientes/PaginaPacientes';
 import { PaginaEsqueciSenha, PaginaRedefinirSenha } from '@/features/auth/PaginasSenha';
 
 export const definicaoDeRotas: RouteObject[] = [
@@ -25,6 +27,22 @@ export const definicaoDeRotas: RouteObject[] = [
     ),
     children: [
       { index: true, element: <PaginaInicial /> },
+      {
+        path: 'pacientes',
+        element: (
+          <RotaProtegida permissao="PACIENTE_LER">
+            <PaginaPacientes />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'pacientes/:id',
+        element: (
+          <RotaProtegida permissao="PACIENTE_LER">
+            <PaginaPaciente />
+          </RotaProtegida>
+        ),
+      },
       {
         path: 'admin/clinica',
         element: (
