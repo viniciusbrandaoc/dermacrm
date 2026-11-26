@@ -1,0 +1,15 @@
+# Perfil só para a máquina local (make api). Os valores batem com os padrões do
+# infra/docker/docker-compose.yml e do .env.example. Nunca ative este perfil fora do local.
+spring:
+  datasource:
+    password: ${DB_PASSWORD:dermacrm_local}
+  data:
+    redis:
+      password: ${REDIS_PASSWORD:dermacrm_local}
+  rabbitmq:
+    password: ${RABBITMQ_PASSWORD:dermacrm_local}
+
+logging:
+  structured:
+    format:
+      console: logstash
