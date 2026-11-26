@@ -1,0 +1,36 @@
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!**/test/**/*.pem
+
+# Java / Maven
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+
+# IDE e SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Claude Code: configuração local de cada pessoa
+.claude/settings.local.json
+
+# Terraform
+infra/terraform/**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
