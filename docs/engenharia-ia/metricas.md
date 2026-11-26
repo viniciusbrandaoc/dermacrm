@@ -5,7 +5,8 @@ Uma linha por fase, preenchida durante o trabalho (comando `/registrar`). Tempos
 | Fase | Estimado | Real | Sessões | PRs | Retrabalho | Testes e arquitetura | Hooks | Guardas | Build e ambiente | Revisor seg. | Revisor arq. | CI | Tokens |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0 Harness e base | 3,0 h | 1,1 h | 1 | 1 | 12 | 7 | 2 | 1 | 7 | n/a | 4 (2 corrigidos) | pendente | n/d |
-| 1 Núcleo de acesso | 4,0 h | 1,2 h | 1 | 1 | 14 | 9 | 1 | 0 | 3 | 14 (10 corrigidos) | (junto da fase 0) | pendente | n/d |
+| 1 Núcleo de acesso | 4,0 h | 1,2 h | 1 | 1 | 14 | 9 | 1 | 0 | 3 | 14 (10 corrigidos) | (junto da fase 0) | verde (o e2e falhou 1 vez por limite do Maven Central) | n/d |
+| 2 Pacientes (parcial: só o cadastro) | 1,5 h | 0,9 h | 1 | 0 | 8 | 5 | 0 | 1 | 2 | n/a | n/a | pendente | n/d |
 
 ## Fase 0: o que cada sensor pegou
 
@@ -55,3 +56,19 @@ Como contar: cada item soma 1 na coluna do sensor que o pegou (Testes e arquitet
 | 18 | Revisor de arquitetura | Raiz do módulo sem API pública, enum de domínio no DTO, regras de camada faltando, imagens sem versão | Regras de ArchUnit e versões fixadas; os dois primeiros entram na fase 2 |
 
 Testes ao fim da fase 1: 192 no backend (cobertura de linhas 87%), 42 no frontend (93%), 10 cenários e2e com axe em desktop e tablet.
+
+## Fase 2 (parcial: cadastro de pacientes)
+
+| # | Sensor | O que pegou | Correção |
+|---|---|---|---|
+| 1 | `PacientesIT` | MapStruct usou o método auxiliar `mascarar(String)` em todos os campos texto: o paciente inteiro saía mascarado e o banco recusava a UF com 3 caracteres | Helper fora do mapper; armadilha na skill `backend-spring` |
+| 2 | `PermissoesIT` | 400 no lugar de 403: o Jackson 3 recusa `boolean` ausente num record | `Boolean` no DTO; armadilha na skill |
+| 3 | `PacientesIT` | Busca com acento falhava por codificação dupla da URL no teste | `.param()` no MockMvc |
+| 4 | Compilador e testes | Terceira vez que uma substituição de texto do agente não casou porque o hook já tinha reformatado a linha | Agora toda substituição confere a contagem |
+| 5 | CI (e2e) | Maven Central devolveu 429 ao baixar o Maven dentro do build Docker no runner | Jar compilado no runner com cache; imagem só copia (`Dockerfile.pronto`) |
+| 6 | docker compose | Interpolação na forma em linha do YAML quebrou o arquivo (pego antes de chegar ao CI) | Forma em bloco |
+| 7 | Playwright | CEP fictício não existe no ViaCEP real; seletores ambíguos ("Número" e "Número da carteirinha") | CEP real no e2e; `exact: true` |
+| 8 | Guarda global | Bloqueou um comando com `push` e `-f` (do docker compose) na mesma linha, lido como push forçado | Comandos separados |
+| 9 | Limite de requisições (produto) | Rodar o e2e duas vezes seguidas estourou o limite de 10 logins por minuto: o controle funcionando | Esperar a janela; registrado no plano B da demo |
+
+Testes com o cadastro de pacientes: 230 no backend, 54 no frontend, 12 cenários e2e com axe.
