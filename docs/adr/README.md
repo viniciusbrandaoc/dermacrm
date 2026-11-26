@@ -1,0 +1,14 @@
+# Decisões de arquitetura (ADR)
+
+ADR 001 a 003 vêm do documento de arquitetura (seção 10) e não mudam. As seguintes registram decisões tomadas durante a implementação, inclusive toda divergência do documento.
+
+| ADR | Título | Status | Diverge do documento? |
+|---|---|---|---|
+| [001](001-monolito-modular.md) | Monolito modular com Spring Boot | Aceito | Não |
+| [002](002-react-typescript.md) | React com TypeScript no frontend | Aceito | Não |
+| [003](003-postgresql-e-s3.md) | PostgreSQL para dados e S3 para fotos | Aceito | Não |
+| [004](004-outbox-com-spring-modulith.md) | Outbox pelo registro de eventos do Spring Modulith | Aceito | Não (detalha 5.3) |
+| [005](005-rustfs-no-lugar-do-minio.md) | RustFS no lugar do MinIO no ambiente local | Aceito | Sim (4.3, 9) |
+| [006](006-versoes-e-ferramentas.md) | Versões das bibliotecas e formatador | Aceito | Sim (detalhes de ferramenta) |
+
+Modelo: Contexto, Decisão, Alternativas, Consequências.
