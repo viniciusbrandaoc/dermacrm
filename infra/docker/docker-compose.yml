@@ -90,7 +90,9 @@ services:
     ports: ["${SMTP_PORTA:-1025}:1025", "${MAILPIT_PORTA:-8025}:8025"]
 
   api:
-    build: { context: ../../backend, dockerfile: ${API_DOCKERFILE:-Dockerfile} }
+    build:
+      context: ../../backend
+      dockerfile: ${API_DOCKERFILE:-Dockerfile}
     environment:
       <<: *credenciais
       DB_URL: jdbc:postgresql://postgres:5432/dermacrm
@@ -99,6 +101,7 @@ services:
       MAIL_HOST: mailpit
       S3_ENDPOINT: http://s3:9000
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+      DERMACRM_INTEGRACOES_VIACEP: ${VIACEP:-real}
     ports: ["${API_PORTA:-8080}:8080"]
     depends_on:
       postgres: { condition: service_healthy }
