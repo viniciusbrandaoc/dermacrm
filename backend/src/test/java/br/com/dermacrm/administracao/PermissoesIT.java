@@ -1,0 +1,186 @@
+package br.com.dermacrm.administracao;
+
+import static br.com.dermacrm.compartilhado.seguranca.Perfil.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import br.com.dermacrm.Cenario;
+import br.com.dermacrm.Cenario.ClinicaDeTeste;
+import br.com.dermacrm.TesteDeIntegracao;
+import br.com.dermacrm.compartilhado.seguranca.Perfil;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+/**
+ * Matriz de permissões: cada endpoint protegido × cada um dos cinco perfis, mais sem token. O teste
+ * {@link #todoEndpointDaApiEstaNaMatriz} obriga quem cria endpoint novo a acrescentar a linha aqui.
+ */
+@TesteDeIntegracao
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class PermissoesIT {
+
+    record Caso(HttpMethod metodo, String modelo, String corpo, Set<Perfil> permitidos) {
+        String uri(ClinicaDeTeste c) {
+            return modelo.replace("{unidade}", c.unidadeId().toString()).replace("{sala}", c.salaId().toString())
+                    .replace("{equipamento}", c.equipamentoId().toString())
+                    .replace("{parametro}", "agenda.duracao-padrao-minutos")
+                    .replace("{usuario}", c.usuario(RECEPCAO).id().toString());
+        }
+
+        String padrao() {
+            return metodo + " " + modelo.replaceAll("\\{[a-z]+\\}", "{id}").replaceAll("\\?.*", "");
+        }
+    }
+
+    static final Set<Perfil> TODOS = EnumSet.allOf(Perfil.class);
+    static final Set<Perfil> ADMIN = EnumSet.of(ADMINISTRADOR);
+
+    static final String UNIDADE = "{\"nome\":\"Unidade X%s\",\"endereco\":{}}";
+    static final String SALA = "{\"unidadeId\":\"%s\",\"nome\":\"Sala X\",\"tipo\":\"CONSULTORIO\"}";
+    static final String EQUIPAMENTO = "{\"unidadeId\":\"%s\",\"nome\":\"Laser\",\"tipo\":\"LASER\"}";
+    static final String USUARIO = "{\"nome\":\"Novo\",\"email\":\"novo-%s@teste.dermacrm.local\",\"perfis\":[\"RECEPCAO\"]}";
+    static final String USUARIO_EDITAR = "{\"nome\":\"Editado\",\"email\":\"%s\",\"perfis\":[\"RECEPCAO\"]}";
+
+    static List<Caso> casos() {
+        return List.of(new Caso(HttpMethod.GET, "/api/v1/auth/eu", null, TODOS),
+                new Caso(HttpMethod.GET, "/api/v1/clinica", null, TODOS),
+                new Caso(HttpMethod.PUT, "/api/v1/clinica", "{\"nome\":\"Clínica Editada\"}", ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/parametros", null, ADMIN),
+                new Caso(HttpMethod.PUT, "/api/v1/parametros/{parametro}", "{\"valor\":\"40\"}",
+                        ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/unidades", null, TODOS),
+                new Caso(HttpMethod.GET, "/api/v1/unidades/{unidade}", null, TODOS),
+                new Caso(HttpMethod.POST, "/api/v1/unidades", UNIDADE, ADMIN),
+                new Caso(HttpMethod.PUT, "/api/v1/unidades/{unidade}", UNIDADE, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/salas", null, TODOS),
+                new Caso(HttpMethod.GET, "/api/v1/salas/{sala}", null, TODOS),
+                new Caso(HttpMethod.POST, "/api/v1/salas", SALA, ADMIN),
+                new Caso(HttpMethod.PUT, "/api/v1/salas/{sala}", SALA, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/equipamentos", null, TODOS),
+                new Caso(HttpMethod.GET, "/api/v1/equipamentos/{equipamento}", null, TODOS),
+                new Caso(HttpMethod.POST, "/api/v1/equipamentos", EQUIPAMENTO, ADMIN),
+                new Caso(HttpMethod.PUT, "/api/v1/equipamentos/{equipamento}", EQUIPAMENTO, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/usuarios", null, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/usuarios/{usuario}", null, ADMIN),
+                new Caso(HttpMethod.POST, "/api/v1/usuarios", USUARIO, ADMIN),
+                new Caso(HttpMethod.PUT, "/api/v1/usuarios/{usuario}", USUARIO_EDITAR, ADMIN),
+                new Caso(HttpMethod.POST, "/api/v1/usuarios/{usuario}/totp/redefinir", null, ADMIN),
+                new Caso(HttpMethod.POST, "/api/v1/usuarios/{usuario}/convite", null, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/perfis", null, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/auditoria/acessos", null, ADMIN));
+    }
+
+    /** Endpoints abertos de propósito (sem token). */
+    static final Set<String> PUBLICOS = Set.of("GET /api/v1/sistema/info", "POST /api/v1/auth/login",
+            "POST /api/v1/auth/totp", "POST /api/v1/auth/refresh", "POST /api/v1/auth/logout",
+            "POST /api/v1/auth/senha/esqueci", "POST /api/v1/auth/senha/redefinir");
+
+    @Autowired
+    MockMvcTester mvc;
+
+    @Autowired
+    Cenario cenario;
+
+    @Autowired
+    @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+    RequestMappingHandlerMapping mapeamentos;
+
+    ClinicaDeTeste clinica;
+
+    @BeforeAll
+    void preparar() {
+        clinica = cenario.novaClinica();
+    }
+
+    static Stream<Arguments> perfilPorCaso() {
+        List<Arguments> lista = new ArrayList<>();
+        for (Caso c : casos()) {
+            for (Perfil p : Perfil.values()) {
+                lista.add(Arguments.of(c, p));
+            }
+        }
+        return lista.stream();
+    }
+
+    @ParameterizedTest(name = "{1} em {0}")
+    @MethodSource("perfilPorCaso")
+    void cadaPerfilSoFazOQuePode(Caso c, Perfil perfil) {
+        int status = chamar(c, clinica.token(perfil));
+        if (c.permitidos().contains(perfil)) {
+            // Permitido: passa pela autorização (pode haver 4xx de regra, como reenviar convite de quem já
+            // entrou).
+            assertThat(status).as("%s deveria poder %s", perfil, c.padrao()).isNotIn(401, 403, 404).isLessThan(500);
+        } else {
+            assertThat(status).as("%s não deveria poder %s", perfil, c.padrao()).isEqualTo(403);
+        }
+    }
+
+    @Test
+    void semTokenTudoDevolve401() {
+        for (Caso c : casos()) {
+            assertThat(chamar(c, null)).as(c.padrao()).isEqualTo(401);
+        }
+    }
+
+    @Test
+    void tokenAdulteradoDevolve401() {
+        String adulterado = clinica.token(ADMINISTRADOR).substring(0, 40) + "x" + clinica.token(ADMINISTRADOR)
+                .substring(41);
+        assertThat(chamar(casos().get(1), adulterado)).isEqualTo(401);
+    }
+
+    @Test
+    void todoEndpointDaApiEstaNaMatriz() {
+        Set<String> naMatriz = new java.util.HashSet<>();
+        casos().forEach(c -> naMatriz.add(c.padrao()));
+        List<String> faltando = mapeamentos.getHandlerMethods().keySet().stream()
+                .flatMap(info -> info.getPatternValues().stream().flatMap(p -> info.getMethodsCondition()
+                        .getMethods().stream().map(m -> m.name() + " " + p.replaceAll("\\{[a-zA-Z]+\\}", "{id}"))))
+                .filter(e -> e.contains(" /api/"))
+                .filter(e -> !PUBLICOS.contains(e))
+                .filter(e -> !naMatriz.contains(e))
+                .sorted()
+                .toList();
+        assertThat(faltando).as("Endpoints sem linha na matriz de permissões").isEmpty();
+    }
+
+    private int chamar(Caso c, String token) {
+        String corpo = c.corpo() == null
+                ? null
+                : c.corpo().contains("%s")
+                        ? c.corpo().formatted(valorDoCorpo(c))
+                        : c
+                                .corpo();
+        var req = mvc.method(c.metodo()).uri(c.uri(clinica));
+        if (token != null) {
+            req = req.header("Authorization", "Bearer " + token);
+        }
+        if (corpo != null) {
+            req = req.contentType(MediaType.APPLICATION_JSON).content(corpo);
+        }
+        return req.exchange().getResponse().getStatus();
+    }
+
+    private String valorDoCorpo(Caso c) {
+        if (c.corpo().contains("unidadeId")) {
+            return clinica.unidadeId().toString();
+        }
+        if (c.corpo() == USUARIO_EDITAR) {
+            return clinica.usuario(RECEPCAO).email();
+        }
+        return java.util.UUID.randomUUID().toString().substring(0, 8);
+    }
+}

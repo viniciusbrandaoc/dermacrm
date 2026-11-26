@@ -1,0 +1,110 @@
+package br.com.dermacrm;
+
+import br.com.dermacrm.administracao.domain.Clinica;
+import br.com.dermacrm.administracao.domain.Endereco;
+import br.com.dermacrm.administracao.domain.Equipamento;
+import br.com.dermacrm.administracao.domain.Sala;
+import br.com.dermacrm.administracao.domain.TipoEquipamento;
+import br.com.dermacrm.administracao.domain.TipoSala;
+import br.com.dermacrm.administracao.domain.Unidade;
+import br.com.dermacrm.administracao.domain.Usuario;
+import br.com.dermacrm.administracao.repository.ClinicaRepository;
+import br.com.dermacrm.administracao.repository.EquipamentoRepository;
+import br.com.dermacrm.administracao.repository.SalaRepository;
+import br.com.dermacrm.administracao.repository.UnidadeRepository;
+import br.com.dermacrm.administracao.repository.UsuarioRepository;
+import br.com.dermacrm.compartilhado.seguranca.Cifrador;
+import br.com.dermacrm.compartilhado.seguranca.EmissorDeToken;
+import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
+import br.com.dermacrm.compartilhado.seguranca.Perfil;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.boot.test.context.TestComponent;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+/**
+ * Monta dados fictícios para os testes: cada chamada cria uma clínica nova (isolada das outras) com
+ * uma unidade, uma sala e um usuário por perfil.
+ */
+@TestComponent
+public class Cenario {
+
+    public static final String SENHA = "SenhaDeTeste123";
+    public static final String SEGREDO_TOTP = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+
+    public record Usuarios(UUID id, String email, String token) {
+    }
+
+    public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId,
+            Map<Perfil, Usuarios> usuarios) {
+        public String token(Perfil p) {
+            return usuarios.get(p).token();
+        }
+
+        public Usuarios usuario(Perfil p) {
+            return usuarios.get(p);
+        }
+    }
+
+    private final OperacaoDeSistema sistema;
+    private final ClinicaRepository clinicas;
+    private final UnidadeRepository unidades;
+    private final SalaRepository salas;
+    private final UsuarioRepository usuarios;
+    private final EquipamentoRepository equipamentos;
+    private final EmissorDeToken emissor;
+    private final PasswordEncoder senhas;
+    private final Cifrador cifrador;
+
+    Cenario(OperacaoDeSistema sistema, ClinicaRepository clinicas, UnidadeRepository unidades, SalaRepository salas,
+            UsuarioRepository usuarios, EquipamentoRepository equipamentos, EmissorDeToken emissor,
+            PasswordEncoder senhas, Cifrador cifrador) {
+        this.sistema = sistema;
+        this.clinicas = clinicas;
+        this.unidades = unidades;
+        this.salas = salas;
+        this.usuarios = usuarios;
+        this.equipamentos = equipamentos;
+        this.emissor = emissor;
+        this.senhas = senhas;
+        this.cifrador = cifrador;
+    }
+
+    public ClinicaDeTeste novaClinica() {
+        UUID clinicaId = sistema.comoSistema(() -> clinicas.save(new Clinica("Clínica de Teste " + curto())).getId());
+        String hash = senhas.encode(SENHA);
+        return sistema.comoClinica(clinicaId, () -> {
+            Unidade u = new Unidade("Unidade " + curto(), null, new Endereco(null, null, null, null, null, null,
+                    null));
+            u.paraClinica(clinicaId);
+            unidades.save(u);
+            Sala s = new Sala(u.getId(), "Sala " + curto(), TipoSala.CONSULTORIO);
+            s.paraClinica(clinicaId);
+            salas.save(s);
+            Equipamento e = new Equipamento(u.getId(), "Laser " + curto(), TipoEquipamento.LASER, null);
+            e.paraClinica(clinicaId);
+            equipamentos.save(e);
+            Map<Perfil, Usuarios> mapa = new EnumMap<>(Perfil.class);
+            for (Perfil p : Perfil.values()) {
+                String email = p.name().toLowerCase() + "-" + curto() + "@teste.dermacrm.local";
+                Usuario usuario = new Usuario("Usuário " + p.name(), email, Set.of(p), null);
+                usuario.paraClinica(clinicaId);
+                usuario.definirSenha(hash);
+                if (p.exigeTotp()) {
+                    usuario.prepararTotp(cifrador.cifrar(SEGREDO_TOTP));
+                    usuario.ativarTotp();
+                }
+                usuarios.save(usuario);
+                String token = emissor.emitir(usuario.getId(), clinicaId, email, Set.of(p)).valor();
+                mapa.put(p, new Usuarios(usuario.getId(), email, token));
+            }
+            return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), mapa);
+        });
+    }
+
+    private static String curto() {
+        return UUID.randomUUID().toString().substring(0, 8);
+    }
+}

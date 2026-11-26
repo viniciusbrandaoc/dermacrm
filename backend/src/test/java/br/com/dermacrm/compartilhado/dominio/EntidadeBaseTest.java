@@ -20,7 +20,7 @@ class EntidadeBaseTest {
         assertThat(e.getCriadoEm()).isNotNull().isEqualTo(e.getAtualizadoEm());
         e.aoAtualizar();
         assertThat(e.getAtualizadoEm()).isAfterOrEqualTo(e.getCriadoEm());
-        assertThat(e.getVersao()).isZero();
+        assertThat(e.getVersao()).isNull();
     }
 
     @Test
