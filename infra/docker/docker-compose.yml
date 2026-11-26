@@ -90,7 +90,7 @@ services:
     ports: ["${SMTP_PORTA:-1025}:1025", "${MAILPIT_PORTA:-8025}:8025"]
 
   api:
-    build: { context: ../../backend }
+    build: { context: ../../backend, dockerfile: ${API_DOCKERFILE:-Dockerfile} }
     environment:
       <<: *credenciais
       DB_URL: jdbc:postgresql://postgres:5432/dermacrm
