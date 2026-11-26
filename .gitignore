@@ -34,3 +34,6 @@ infra/terraform/**/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Cliente gerado do contrato OpenAPI (regenerado em todo build)
+frontend/src/api/gerado/
