@@ -72,7 +72,9 @@ describe('pacientes', () => {
     expect(screen.getByText('1 paciente · página 1 de 1')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Buscar paciente'), 'maria');
     await waitFor(() =>
-      expect(chamadas.some((c) => `${c.url ?? ''}${JSON.stringify(c.params ?? {})}`.includes('maria'))).toBe(true),
+      expect(chamadas.some((c) => `${c.url ?? ''}${JSON.stringify(c.params ?? {})}`.includes('maria'))).toBe(
+        true,
+      ),
     );
   });
 

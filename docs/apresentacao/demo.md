@@ -10,16 +10,22 @@ Tudo com dados fictícios do seed. Credenciais no `README.md` (senha de todos: `
 
 ## Roteiro (3 minutos)
 1. **Rota protegida:** abrir http://localhost:5173/admin/usuarios sem login: vai para a tela de entrar.
-2. **Recepção:** entrar com `recepcao@demo.dermacrm.local`. Mostrar que o menu tem Início e Pacientes, sem administração. Digitar `/admin/usuarios` na barra: "Sem permissão" (e a API devolve 403).
+2. **Recepção:** entrar com `recepcao@demo.dermacrm.local`. Mostrar que o menu tem Início, Agenda e Pacientes, sem administração. Digitar `/admin/usuarios` na barra: "Sem permissão" (e a API devolve 403).
 3. **Pacientes:**
    * Lista com 40 pacientes fictícios, CPF mascarado na lista.
    * Buscar por nome (`Helena`), por telefone (`99999-1005`) e por CPF.
    * **Novo paciente:** nome, data de nascimento, CPF (mostra a máscara e a validação do dígito), telefone, CEP `01310100` e "Buscar CEP" (endereço preenchido pelo ViaCEP), fototipo, alergias, consentimento LGPD. Cadastrar.
    * Editar alergias e salvar: mostrar o "Registrado em" do consentimento.
    * Tentar cadastrar de novo com o mesmo CPF: "Já existe um paciente com este CPF".
-4. **Administrador com segundo fator:** sair, entrar com `admin@demo.dermacrm.local` e o código do app. Mostrar unidades, salas, o laser em Equipamentos, usuários com perfis e a trilha de auditoria.
-5. **Isolamento entre clínicas (opcional):** entrar com `admin@vizinha.dermacrm.local`: outra clínica, nada da primeira aparece.
-6. **CPF cifrado no banco (opcional, 20 s):**
+4. **Agenda:** menu Agenda. Semana com cores por status (legenda acima do calendário) e filtros por profissional, sala e equipamento.
+   * Clicar num horário livre: "Novo agendamento" já vem com o horário. Buscar a paciente, escolher profissional e sala, Agendar.
+   * Tentar outro agendamento no mesmo horário e profissional: "O profissional já tem atendimento neste horário." (quem barra é o banco, até em duas reservas simultâneas).
+   * Clicar no agendamento: Confirmar presença, Iniciar atendimento, Concluir. Só aparecem as ações que a regra permite.
+   * Arrastar um agendamento para outro horário: remarca e volta para "Agendado". Arrastar para cima de outro: volta sozinho e avisa o conflito.
+   * Cancelar com motivo e marcar "Mostrar cancelados".
+5. **Administrador com segundo fator:** sair, entrar com `admin@demo.dermacrm.local` e o código do app. Mostrar unidades, salas, o laser em Equipamentos, usuários com perfis e a trilha de auditoria.
+6. **Isolamento entre clínicas (opcional):** entrar com `admin@vizinha.dermacrm.local`: outra clínica, nada da primeira aparece.
+7. **CPF cifrado no banco (opcional, 20 s):**
    ```bash
    docker compose -f infra/docker/docker-compose.yml exec postgres \
      psql -U dermacrm -d dermacrm -c "select nome, cpf_cifrado, left(cpf_hash, 16) from paciente limit 3"

@@ -6,7 +6,7 @@ Uma linha por fase, preenchida durante o trabalho (comando `/registrar`). Tempos
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0 Harness e base | 3,0 h | 1,1 h | 1 | 1 | 12 | 7 | 2 | 1 | 7 | n/a | 4 (2 corrigidos) | pendente | n/d |
 | 1 Núcleo de acesso | 4,0 h | 1,2 h | 1 | 1 | 14 | 9 | 1 | 0 | 3 | 14 (10 corrigidos) | (junto da fase 0) | verde (o e2e falhou 1 vez por limite do Maven Central) | n/d |
-| 2 Pacientes (parcial: só o cadastro) | 1,5 h | 0,9 h | 1 | 0 | 8 | 5 | 0 | 1 | 2 | n/a | n/a | pendente | n/d |
+| 2 Pacientes e agenda (parcial: sem lembretes nem linha do tempo) | 3 h | 2 h | 1 | 1 | 15 | 9 | 1 | 1 | 4 | n/a | n/a | pendente | n/d |
 
 ## Fase 0: o que cada sensor pegou
 
@@ -72,3 +72,19 @@ Testes ao fim da fase 1: 192 no backend (cobertura de linhas 87%), 42 no fronten
 | 9 | Limite de requisições (produto) | Rodar o e2e duas vezes seguidas estourou o limite de 10 logins por minuto: o controle funcionando | Esperar a janela; registrado no plano B da demo |
 
 Testes com o cadastro de pacientes: 230 no backend, 54 no frontend, 12 cenários e2e com axe.
+
+## Fase 2, agenda: o que cada sensor pegou
+| # | Sensor | O que pegou | Correção |
+|---|---|---|---|
+| 1 | Compilador | Campo novo no `Cenario` sem o parâmetro no construtor (substituição de texto que só casou em parte) | Parâmetro no construtor |
+| 2 | Typecheck | FullCalendar 7 renomeou `slotLabelInterval` para `slotHeaderInterval` | Nome novo |
+| 3 | Vitest | O cliente gerado manda a query dentro da URL, não em `params`; a busca com atraso de 300 ms ainda não tinha saído | Simulador lê a query da URL; teste espera a busca |
+| 4 | axe (e2e) | Botão "Hoje" do FullCalendar com nome acessível "Esta semana" | `todayHint="Hoje"` |
+| 5 | axe (e2e) | Botão destrutivo do shadcn com contraste 4:1 | Variante sólida, contraste 4,8:1 |
+| 6 | axe (e2e) | Toast no meio da animação lido como contraste baixo | Verificador espera as animações finitas terminarem |
+| 7 | Playwright | Execução que falhou no meio deixou agendamento ocupando a sala do sábado | Horário sorteado e duração de 10 min, que o seed não usa |
+| 8 | Limite de requisições (produto) | A suíte e2e passou de 10 logins por minuto do mesmo IP | Teto configurável, padrão 10; só o e2e do CI sobe 60 |
+| 9 | CI do PR #3 | Prettier recusou `Pacientes.test.tsx` | Formatado |
+
+Testes com a agenda: 268 no backend (8 da agenda, inclusive 4 reservas simultâneas no mesmo horário com uma só aceita), 63 no frontend, 15 cenários e2e com axe.
+
