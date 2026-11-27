@@ -1,0 +1,13 @@
+# Regras padrão do gitleaks com exceções explícitas e justificadas.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores só de ambiente local e de teste, documentados no README"
+paths = [
+  # Senhas locais do compose (padrões de máquina local, nunca usadas fora dela).
+  '''infra/docker/docker-compose\.yml''',
+  '''backend/src/main/resources/application-local\.yml''',
+  # Chaves geradas só para testes automatizados.
+  '''backend/src/test/resources/.*''',
+]
