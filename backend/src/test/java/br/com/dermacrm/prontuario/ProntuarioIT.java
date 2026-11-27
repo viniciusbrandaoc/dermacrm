@@ -44,6 +44,9 @@ class ProntuarioIT {
     @Autowired
     ArmazenamentoDeArquivos arquivos;
 
+    @Autowired
+    br.com.dermacrm.compartilhado.seguranca.EmissorDeToken emissor;
+
     ClinicaDeTeste c;
 
     @BeforeEach
@@ -59,6 +62,7 @@ class ProntuarioIT {
         assertThat(r).bodyJson().extractingPath("$.evolucoes[0].hipoteseCid").isEqualTo("L70.0");
         assertThat(r).bodyJson().extractingPath("$.lesoes[0].regiao").isEqualTo("Tórax");
         assertThat(acessos("prontuario", "LEITURA")).isEqualTo(antes + 1);
+        assertThat(r).headers().hasValue("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");
         Integer doUsuario = jdbc.queryForObject("select count(*) from log_acesso where paciente_id = ? and"
                 + " usuario_id = ? and recurso = 'prontuario'", Integer.class, c.pacienteId(),
                 c.usuario(
@@ -76,7 +80,8 @@ class ProntuarioIT {
         String corpo = texto(r);
         assertThat((Object) JsonPath.read(corpo, "$.evolucoes")).isNull();
         assertThat((Object) JsonPath.read(corpo, "$.anamnese")).isNull();
-        assertThat(corpo).doesNotContain("Queixa de teste").contains("Nevo de teste");
+        assertThat(corpo).doesNotContain("Queixa de teste").as("descrição é texto livre do médico").doesNotContain(
+                "Nevo de teste").contains("Tórax");
         assertThat(acessos("prontuario", "LEITURA")).isEqualTo(1);
     }
 
@@ -178,11 +183,48 @@ class ProntuarioIT {
     }
 
     @Test
+    void agendamentoDeOutroPacienteDaMesmaClinicaERecusado() throws Exception {
+        var outro = mvc.post().uri("/api/v1/pacientes").header("Authorization", "Bearer " + c.token(RECEPCAO))
+                .contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"nome\":\"Outro Paciente\",\"dataNascimento\":\"1980-01-01\",\"sexo\":\"MASCULINO\","
+                                + "\"telefone\":\"(61) 98888-0000\"}")
+                .exchange();
+        String outroId = JsonPath.read(texto(outro), "$.id");
+        var ag = mvc.post().uri("/api/v1/agendamentos").header("Authorization", "Bearer " + c.token(RECEPCAO))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"pacienteId\":\"" + outroId
+                        + "\",\"profissionalId\":\"" + c.usuario(DERMATOLOGISTA).id() + "\",\"salaId\":\"" + c.salaId()
+                        + "\",\"tipo\":\"CONSULTA\",\"inicio\":\"2033-01-10T13:00:00Z\",\"fim\":\"2033-01-10T13:30:00Z\"}")
+                .exchange();
+        String agId = JsonPath.read(texto(ag), "$.id");
+        assertThat(post("/api/v1/pacientes/" + c.pacienteId() + "/evolucoes", DERMATOLOGISTA, "{\"agendamentoId\":\""
+                + agId + "\",\"queixa\":\"x\"}")).hasStatus(422).bodyJson().extractingPath("$.codigo").isEqualTo(
+                        "agendamento-invalido");
+    }
+
+    @Test
+    void outroDermatologistaNaoMexeNaEvolucaoAlheia() {
+        String colega = emissor.emitir(java.util.UUID.randomUUID(), c.id(), "colega@teste.dermacrm.local", java.util.Set
+                .of(DERMATOLOGISTA)).valor();
+        for (String uri : List.of("/api/v1/evolucoes/" + c.evolucaoId() + "/assinatura", "/api/v1/evolucoes/" + c
+                .evolucaoId() + "/invalidacao")) {
+            var r = mvc.post().uri(uri).header("Authorization", "Bearer " + colega).contentType(
+                    MediaType.APPLICATION_JSON).content("{\"motivo\":\"não é meu\"}").exchange();
+            assertThat(r).as(uri).hasStatus(422);
+        }
+        assertThat(mvc.put().uri("/api/v1/evolucoes/" + c.evolucaoId()).header("Authorization", "Bearer " + colega)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"versao\":0,\"queixa\":\"outra\"}").exchange())
+                .hasStatus(422);
+        assertThat(jdbc.queryForObject("select status from evolucao where id = ?", String.class, c.evolucaoId()))
+                .isEqualTo("RASCUNHO");
+    }
+
+    @Test
     void bancoRecusaApagarOuMudarEvolucaoAssinada() {
         assertThatThrownBy(() -> jdbc.update("delete from evolucao where id = ?", c.evolucaoId())).hasMessageContaining(
                 "não é apagado");
         assertThatThrownBy(() -> jdbc.update("delete from lesao where id = ?", c.lesaoId())).hasMessageContaining(
                 "não é apagado");
+        assertThatThrownBy(() -> jdbc.execute("truncate foto_clinica")).hasMessageContaining("não é apagado");
         jdbc.update("update evolucao set status = 'ASSINADA', assinada_em = now() where id = ?", c.evolucaoId());
         assertThatThrownBy(() -> jdbc.update("update evolucao set conduta = 'outra' where id = ?", c.evolucaoId()))
                 .hasMessageContaining("não pode ser alterada");

@@ -51,7 +51,7 @@ public class Lesao extends EntidadeDaClinica {
 
     private void mover(BigDecimal x, BigDecimal y) {
         if (fora(x) || fora(y)) {
-            throw new IllegalArgumentException("A posição precisa estar dentro da figura (0 a 100).");
+            throw new RegraDoProntuario("A posição precisa estar dentro da figura (0 a 100).");
         }
         this.posX = x;
         this.posY = y;

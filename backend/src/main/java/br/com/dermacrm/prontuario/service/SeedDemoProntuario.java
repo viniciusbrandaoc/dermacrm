@@ -85,7 +85,7 @@ class SeedDemoProntuario implements ApplicationRunner {
             });
         } catch (RuntimeException e) {
             // Sem S3 de pé a demo sobe do mesmo jeito; só fica sem as fotos de exemplo.
-            log.warn("Seed do prontuário não concluído: {}", e.getMessage());
+            log.warn("Seed do prontuário não concluído ({})", e.getClass().getSimpleName());
         }
     }
 

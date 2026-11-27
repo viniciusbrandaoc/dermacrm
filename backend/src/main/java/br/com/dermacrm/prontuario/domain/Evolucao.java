@@ -65,7 +65,7 @@ public class Evolucao extends EntidadeDaClinica {
     public void alterar(UUID quem, Conteudo conteudo) {
         exigirAutor(quem);
         if (status != StatusEvolucao.RASCUNHO) {
-            throw new IllegalStateException(
+            throw new RegraDoProntuario(
                     "Só o rascunho pode ser editado. Evolução assinada é invalidada com motivo.");
         }
         preencher(conteudo);
@@ -74,10 +74,10 @@ public class Evolucao extends EntidadeDaClinica {
     public void assinar(UUID quem) {
         exigirAutor(quem);
         if (status != StatusEvolucao.RASCUNHO) {
-            throw new IllegalStateException("Esta evolução já foi assinada ou invalidada.");
+            throw new RegraDoProntuario("Esta evolução já foi assinada ou invalidada.");
         }
         if (vazio(queixa) && vazio(exameFisico) && vazio(conduta) && vazio(hipoteseCid)) {
-            throw new IllegalStateException(
+            throw new RegraDoProntuario(
                     "Preencha ao menos a queixa, o exame, a hipótese ou a conduta antes de assinar.");
         }
         status = StatusEvolucao.ASSINADA;
@@ -87,10 +87,10 @@ public class Evolucao extends EntidadeDaClinica {
     public void invalidar(UUID quem, String motivo) {
         exigirAutor(quem);
         if (status == StatusEvolucao.INVALIDADA) {
-            throw new IllegalStateException("Esta evolução já foi invalidada.");
+            throw new RegraDoProntuario("Esta evolução já foi invalidada.");
         }
         if (vazio(motivo)) {
-            throw new IllegalArgumentException("Informe o motivo da invalidação.");
+            throw new RegraDoProntuario("Informe o motivo da invalidação.");
         }
         status = StatusEvolucao.INVALIDADA;
         invalidadaEm = Instant.now();
@@ -99,14 +99,14 @@ public class Evolucao extends EntidadeDaClinica {
 
     private void exigirAutor(UUID quem) {
         if (!profissionalId.equals(quem)) {
-            throw new IllegalStateException("Só quem registrou a evolução pode alterá-la, assiná-la ou invalidá-la.");
+            throw new RegraDoProntuario("Só quem registrou a evolução pode alterá-la, assiná-la ou invalidá-la.");
         }
     }
 
     private void preencher(Conteudo c) {
         String cid = vazio(c.hipoteseCid()) ? null : c.hipoteseCid().strip().toUpperCase();
         if (cid != null && !CID.matcher(cid).matches()) {
-            throw new IllegalArgumentException("CID 10 inválido. Use o formato L70 ou L70.0.");
+            throw new RegraDoProntuario("CID 10 inválido. Use o formato L70 ou L70.0.");
         }
         this.queixa = limpo(c.queixa());
         this.exameFisico = limpo(c.exameFisico());

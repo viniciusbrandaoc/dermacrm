@@ -26,7 +26,9 @@ import javax.imageio.stream.MemoryCacheImageOutputStream;
  */
 final class ProcessadorDeImagem {
 
-    static final long MAXIMO_DE_PIXELS = 60_000_000L;
+    static final long MAXIMO_DE_PIXELS = 25_000_000L;
+    /** No máximo duas fotos decodificadas ao mesmo tempo: cada uma ocupa até uns 300 MB de memória. */
+    private static final java.util.concurrent.Semaphore VAGAS = new java.util.concurrent.Semaphore(2, true);
     static final int LADO_DA_MINIATURA = 480;
     private static final Set<String> FORMATOS = Set.of("jpeg", "png");
 
@@ -44,6 +46,22 @@ final class ProcessadorDeImagem {
 
     static Processada processar(byte[] original) {
         conferirCabecalho(original);
+        try {
+            if (!VAGAS.tryAcquire(20, java.util.concurrent.TimeUnit.SECONDS)) {
+                throw new ImagemInvalida("Muitas fotos sendo processadas agora. Tente de novo em instantes.");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ImagemInvalida("Envio interrompido. Tente de novo.");
+        }
+        try {
+            return decodificar(original);
+        } finally {
+            VAGAS.release();
+        }
+    }
+
+    private static Processada decodificar(byte[] original) {
         BufferedImage lida;
         try {
             lida = ImageIO.read(new ByteArrayInputStream(original));
@@ -73,7 +91,7 @@ final class ProcessadorDeImagem {
                 leitor.setInput(in, true, true);
                 long pixels = (long) leitor.getWidth(0) * leitor.getHeight(0);
                 if (pixels <= 0 || pixels > MAXIMO_DE_PIXELS) {
-                    throw new ImagemInvalida("A imagem tem pixels demais. O limite é 60 megapixels.");
+                    throw new ImagemInvalida("A imagem tem pixels demais. O limite é 25 megapixels.");
                 }
             } finally {
                 leitor.dispose();

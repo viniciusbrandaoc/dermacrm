@@ -14,6 +14,7 @@ import br.com.dermacrm.prontuario.domain.CamposDaAnamnese;
 import br.com.dermacrm.prontuario.domain.Evolucao;
 import br.com.dermacrm.prontuario.domain.FotoClinica;
 import br.com.dermacrm.prontuario.domain.Lesao;
+import br.com.dermacrm.prontuario.domain.RegraDoProntuario;
 import br.com.dermacrm.prontuario.domain.SituacaoLesao;
 import br.com.dermacrm.prontuario.domain.TipoFoto;
 import br.com.dermacrm.prontuario.domain.Vista;
@@ -69,7 +70,11 @@ public class ProntuarioService {
         this.json = json;
     }
 
-    public record LesaoComFotos(Lesao lesao, long quantidadeDeFotos, LocalDate ultimaFoto) {
+    /** {@code semTexto} esconde a descrição da lesão na leitura limitada. */
+    public record LesaoComFotos(Lesao lesao, long quantidadeDeFotos, LocalDate ultimaFoto, boolean semTexto) {
+        public LesaoComFotos(Lesao lesao, long quantidadeDeFotos, LocalDate ultimaFoto) {
+            this(lesao, quantidadeDeFotos, ultimaFoto, false);
+        }
     }
 
     /** Anamnese e evoluções vêm nulas quando o acesso é limitado. */
@@ -77,7 +82,8 @@ public class ProntuarioService {
             List<Evolucao> evolucoes, List<LesaoComFotos> lesoes) {
     }
 
-    public record FotoComUrl(FotoClinica foto, String url, String urlMiniatura) {
+    /** {@code semTexto} esconde a observação da foto na leitura limitada. */
+    public record FotoComUrl(FotoClinica foto, String url, String urlMiniatura, boolean semTexto) {
     }
 
     @Transactional(readOnly = true)
@@ -93,7 +99,9 @@ public class ProntuarioService {
             return new LesaoComFotos(l, dela.size(), ultima);
         }).toList();
         if (limitado) {
-            return new Prontuario(paciente, true, null, null, null, marcadas);
+            // Leitura limitada: região, situação e fotos, sem o texto livre do médico (ADR 008).
+            return new Prontuario(paciente, true, null, null, null, marcadas.stream().map(m -> new LesaoComFotos(m
+                    .lesao(), m.quantidadeDeFotos(), m.ultimaFoto(), true)).toList());
         }
         var anamnese = anamneses.findByPacienteId(pacienteId);
         return new Prontuario(paciente, false, anamnese.map(a -> ler(a.getDados())).orElse(CamposDaAnamnese
@@ -193,8 +201,10 @@ public class ProntuarioService {
     public List<FotoComUrl> fotos(UUID lesaoId) {
         Lesao l = lesao(lesaoId);
         acessos.registrar("foto", lesaoId, l.getPacienteId(), AcaoDeAcesso.LEITURA);
+        boolean limitado = !UsuarioAtual.obrigatorio().permissoes().contains(Permissao.PRONTUARIO_LER);
         return fotos.findByLesaoIdOrderByTiradaEmAscCriadoEmAsc(lesaoId).stream().map(f -> new FotoComUrl(f,
-                arquivos.urlTemporaria(f.getChave()), arquivos.urlTemporaria(f.getChaveMiniatura()))).toList();
+                arquivos.urlTemporaria(f.getChave()), arquivos.urlTemporaria(f.getChaveMiniatura()), limitado))
+                .toList();
     }
 
     public FotoComUrl enviarFoto(UUID lesaoId, byte[] conteudo, TipoFoto tipo, LocalDate tiradaEm,
@@ -220,7 +230,7 @@ public class ProntuarioService {
                 UsuarioAtual.obrigatorio().id()));
         acessos.registrar("foto", f.getId(), l.getPacienteId(), AcaoDeAcesso.CRIACAO);
         return new FotoComUrl(f, arquivos.urlTemporaria(f.getChave()), arquivos.urlTemporaria(f
-                .getChaveMiniatura()));
+                .getChaveMiniatura()), false);
     }
 
     private DadosClinicos paciente(UUID id) {
@@ -244,7 +254,7 @@ public class ProntuarioService {
     private static <T> T regra(Supplier<T> acao) {
         try {
             return acao.get();
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (RegraDoProntuario e) {
             throw new Erros.RegraViolada("regra-do-prontuario", e.getMessage());
         }
     }

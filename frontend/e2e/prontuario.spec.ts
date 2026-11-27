@@ -23,7 +23,9 @@ test('dermatologista vê o mapa, compara fotos, registra e assina evolução', a
   // A miniatura vem do bucket privado pela URL assinada: a imagem precisa carregar de verdade.
   const miniatura = page.getByRole('img', { name: /Foto clínica de/ }).first();
   await expect(miniatura).toBeVisible();
-  await expect.poll(() => miniatura.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect
+    .poll(() => miniatura.evaluate((img) => (img as unknown as { naturalWidth: number }).naturalWidth))
+    .toBeGreaterThan(0);
   const datas = page.getByRole('checkbox', { name: /Clínica$/ });
   await datas.first().check();
   await datas.last().check();

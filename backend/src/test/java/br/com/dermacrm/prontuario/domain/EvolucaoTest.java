@@ -20,16 +20,16 @@ class EvolucaoTest {
     void cidENormalizadoEValidado() {
         assertThat(nova().getHipoteseCid()).isEqualTo("L81.1");
         assertThatThrownBy(() -> new Evolucao(UUID.randomUUID(), null, autor, new Evolucao.Conteudo("x", null,
-                "melasma", null, null, null))).isInstanceOf(IllegalArgumentException.class);
+                "melasma", null, null, null))).isInstanceOf(RegraDoProntuario.class);
     }
 
     @Test
     void soOAutorEditaAssinaOuInvalida() {
         Evolucao e = nova();
         var c = new Evolucao.Conteudo("Outra", null, null, null, null, null);
-        assertThatThrownBy(() -> e.alterar(outro, c)).isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> e.assinar(outro)).isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> e.invalidar(outro, "erro")).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> e.alterar(outro, c)).isInstanceOf(RegraDoProntuario.class);
+        assertThatThrownBy(() -> e.assinar(outro)).isInstanceOf(RegraDoProntuario.class);
+        assertThatThrownBy(() -> e.invalidar(outro, "erro")).isInstanceOf(RegraDoProntuario.class);
         e.alterar(autor, c);
         assertThat(e.getQueixa()).isEqualTo("Outra");
     }
@@ -41,24 +41,24 @@ class EvolucaoTest {
         assertThat(e.getStatus()).isEqualTo(StatusEvolucao.ASSINADA);
         assertThat(e.getAssinadaEm()).isNotNull();
         assertThatThrownBy(() -> e.alterar(autor, new Evolucao.Conteudo("x", null, null, null, null, null)))
-                .isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> e.assinar(autor)).isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> e.invalidar(autor, "  ")).isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(RegraDoProntuario.class);
+        assertThatThrownBy(() -> e.assinar(autor)).isInstanceOf(RegraDoProntuario.class);
+        assertThatThrownBy(() -> e.invalidar(autor, "  ")).isInstanceOf(RegraDoProntuario.class);
         e.invalidar(autor, "Paciente errado");
         assertThat(e.getStatus()).isEqualTo(StatusEvolucao.INVALIDADA);
-        assertThatThrownBy(() -> e.invalidar(autor, "de novo")).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> e.invalidar(autor, "de novo")).isInstanceOf(RegraDoProntuario.class);
     }
 
     @Test
     void naoAssinaEvolucaoVazia() {
         Evolucao e = new Evolucao(UUID.randomUUID(), null, autor, new Evolucao.Conteudo(null, " ", null, null, null,
                 "Só prescrição"));
-        assertThatThrownBy(() -> e.assinar(autor)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> e.assinar(autor)).isInstanceOf(RegraDoProntuario.class);
     }
 
     @Test
     void lesaoForaDaFiguraERecusada() {
         assertThatThrownBy(() -> new Lesao(UUID.randomUUID(), Vista.FRENTE, java.math.BigDecimal.valueOf(101),
-                java.math.BigDecimal.ONE, "Braço", null)).isInstanceOf(IllegalArgumentException.class);
+                java.math.BigDecimal.ONE, "Braço", null)).isInstanceOf(RegraDoProntuario.class);
     }
 }

@@ -194,13 +194,17 @@ public class ProntuarioController {
 
     private static LesaoDto lesao(LesaoComFotos c) {
         var l = c.lesao();
-        return new LesaoDto(l.getId(), l.getVista(), l.getPosX(), l.getPosY(), l.getRegiao(), l.getDescricao(), l
-                .getSituacao(), c.quantidadeDeFotos(), c.ultimaFoto(), l.getCriadoEm(), l.getVersao());
+        return new LesaoDto(l.getId(), l.getVista(), l.getPosX(), l.getPosY(), l.getRegiao(),
+                c.semTexto() ? null : l.getDescricao(), l
+                        .getSituacao(),
+                c.quantidadeDeFotos(), c.ultimaFoto(), l.getCriadoEm(), l.getVersao());
     }
 
     private static FotoDto foto(FotoComUrl f) {
         var d = f.foto();
-        return new FotoDto(d.getId(), d.getLesaoId(), d.getTipo(), d.getTiradaEm(), d.getObservacao(), d
-                .getLargura(), d.getAltura(), f.url(), f.urlMiniatura(), d.getCriadoEm());
+        return new FotoDto(d.getId(), d.getLesaoId(), d.getTipo(), d.getTiradaEm(),
+                f.semTexto() ? null : d.getObservacao(), d
+                        .getLargura(),
+                d.getAltura(), f.url(), f.urlMiniatura(), d.getCriadoEm());
     }
 }
