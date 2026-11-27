@@ -1,0 +1,45 @@
+package br.com.dermacrm.pacientes.service;
+
+import br.com.dermacrm.pacientes.PacientesApi;
+import br.com.dermacrm.pacientes.domain.Paciente;
+import br.com.dermacrm.pacientes.repository.PacienteRepository;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+class PacientesApiImpl implements PacientesApi {
+
+    private final PacienteRepository pacientes;
+
+    PacientesApiImpl(PacienteRepository pacientes) {
+        this.pacientes = pacientes;
+    }
+
+    @Override
+    public Optional<PacienteResumo> resumo(UUID id) {
+        return pacientes.findById(id).map(PacientesApiImpl::resumo);
+    }
+
+    @Override
+    public Map<UUID, PacienteResumo> resumos(Collection<UUID> ids) {
+        return pacientes.findAllById(ids).stream().collect(Collectors.toMap(Paciente::getId, PacientesApiImpl::resumo));
+    }
+
+    @Override
+    public List<PacienteResumo> ativos(int limite) {
+        return pacientes.buscar("", "", "", false, PageRequest.of(0, limite)).map(PacientesApiImpl::resumo).toList();
+    }
+
+    private static PacienteResumo resumo(Paciente p) {
+        return new PacienteResumo(p.getId(), p.getNomeSocial() != null ? p.getNomeSocial() : p.getNome(), p
+                .getTelefone(), p.isAtivo());
+    }
+}

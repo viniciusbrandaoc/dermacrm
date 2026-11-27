@@ -102,6 +102,7 @@ services:
       S3_ENDPOINT: http://s3:9000
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
       DERMACRM_INTEGRACOES_VIACEP: ${VIACEP:-real}
+      DERMACRM_SEGURANCA_LIMITE_LOGIN_POR_MINUTO: ${LIMITE_LOGIN:-10}
     ports: ["${API_PORTA:-8080}:8080"]
     depends_on:
       postgres: { condition: service_healthy }

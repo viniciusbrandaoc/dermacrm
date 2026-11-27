@@ -38,3 +38,16 @@ Decisões, erros do agente e como o harness foi ajustado depois de cada um. Quan
 **Decisões.** Filtro por clínica pelo `@TenantId` do Hibernate com negar por padrão, refresh no PostgreSQL só com hash, TOTP próprio, convite em vez de senha inicial (ADR 007). Biblioteca de TOTP removida por estar parada desde 2020. Cache de salas adiado para a fase 2 (entidade não vai para o Redis).
 
 **Harness.** Os agentes de `.claude/agents/` criados no meio da sessão não foram carregados: o Claude Code lê a pasta só ao iniciar. Os dois revisores rodaram como agentes de uso geral seguindo o arquivo de definição. Nas próximas sessões eles carregam sozinhos.
+
+## 2026-11-26, sessão 1, fase 2 (parcial)
+
+**Mudança de prioridade do dono:** apresentação no mesmo dia, "o CRUD tem que estar perfeito". A fase 2 foi cortada para o cadastro de pacientes completo (backend, tela, busca, CPF cifrado, CEP, consentimentos, seed de 40 fictícios, testes e e2e). Agenda, eventos e lembretes ficam para a próxima sessão. Junto, o material da apresentação (`docs/apresentacao/roteiro.md` e `demo.md`).
+
+**Erro repetido virou regra:** substituição de texto em arquivo que o hook já reformatou falhou pela terceira vez. Regra nova para o agente: toda substituição por script confere quantas trocas fez.
+
+## 2026-11-26, sessão 1, fase 2 (agenda)
+
+**Pedido do dono:** "faz a agenda agora". Entrou a agenda com regra de conflito no banco (constraint de exclusão com `tstzrange` por profissional, sala e equipamento), status com transições validadas no domínio, remarcação com versão otimista, eventos no Outbox e tela com FullCalendar 7 (semana e dia, filtros, novo agendamento, detalhe com ações e arrastar para remarcar). Ficaram de fora lembretes, lista de espera e linha do tempo.
+
+**Decisão:** o teto de login virou configuração (`dermacrm.seguranca.limite-login-por-minuto`, padrão 10). Só o e2e do CI sobe para 60, porque todos os navegadores do Playwright saem do mesmo IP.
+

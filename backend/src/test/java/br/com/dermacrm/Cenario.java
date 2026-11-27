@@ -13,10 +13,16 @@ import br.com.dermacrm.administracao.repository.EquipamentoRepository;
 import br.com.dermacrm.administracao.repository.SalaRepository;
 import br.com.dermacrm.administracao.repository.UnidadeRepository;
 import br.com.dermacrm.administracao.repository.UsuarioRepository;
+import br.com.dermacrm.agenda.domain.Agendamento;
+import br.com.dermacrm.agenda.domain.TipoAgendamento;
+import br.com.dermacrm.agenda.repository.AgendamentoRepository;
 import br.com.dermacrm.compartilhado.seguranca.Cifrador;
 import br.com.dermacrm.compartilhado.seguranca.EmissorDeToken;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
 import br.com.dermacrm.compartilhado.seguranca.Perfil;
+import br.com.dermacrm.pacientes.domain.Paciente;
+import br.com.dermacrm.pacientes.domain.Sexo;
+import br.com.dermacrm.pacientes.repository.PacienteRepository;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
@@ -37,7 +43,8 @@ public class Cenario {
     public record Usuarios(UUID id, String email, String token) {
     }
 
-    public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, Usuarios alvo,
+    public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, UUID pacienteId,
+            UUID agendamentoId, Usuarios alvo,
             Map<Perfil, Usuarios> usuarios) {
         public String token(Perfil p) {
             return usuarios.get(p).token();
@@ -54,12 +61,15 @@ public class Cenario {
     private final SalaRepository salas;
     private final UsuarioRepository usuarios;
     private final EquipamentoRepository equipamentos;
+    private final PacienteRepository pacientes;
+    private final AgendamentoRepository agendamentos;
     private final EmissorDeToken emissor;
     private final PasswordEncoder senhas;
     private final Cifrador cifrador;
 
     Cenario(OperacaoDeSistema sistema, ClinicaRepository clinicas, UnidadeRepository unidades, SalaRepository salas,
-            UsuarioRepository usuarios, EquipamentoRepository equipamentos, EmissorDeToken emissor,
+            UsuarioRepository usuarios, EquipamentoRepository equipamentos, PacienteRepository pacientes,
+            AgendamentoRepository agendamentos, EmissorDeToken emissor,
             PasswordEncoder senhas, Cifrador cifrador) {
         this.sistema = sistema;
         this.clinicas = clinicas;
@@ -67,6 +77,8 @@ public class Cenario {
         this.salas = salas;
         this.usuarios = usuarios;
         this.equipamentos = equipamentos;
+        this.pacientes = pacientes;
+        this.agendamentos = agendamentos;
         this.emissor = emissor;
         this.senhas = senhas;
         this.cifrador = cifrador;
@@ -106,8 +118,22 @@ public class Cenario {
             alvo.paraClinica(clinicaId);
             alvo.definirSenha(hash);
             usuarios.save(alvo);
-            return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), new Usuarios(alvo.getId(), emailAlvo,
-                    null), mapa);
+            Paciente paciente = new Paciente(new Paciente.Dados("Paciente Fictício " + curto(), null,
+                    java.time.LocalDate.of(1990, 5, 10), Sexo.FEMININO, "(61) 99999-0000", null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, true, false, true), null, null,
+                    java.time.Instant
+                            .now());
+            paciente.paraClinica(clinicaId);
+            pacientes.save(paciente);
+            java.time.Instant ref = java.time.Instant.parse("2031-01-06T13:00:00Z");
+            Agendamento ag = new Agendamento(paciente.getId(), mapa.get(Perfil.DERMATOLOGISTA).id(), s.getId(), null,
+                    TipoAgendamento.CONSULTA, ref, ref.plusSeconds(1800), null);
+            ag.paraClinica(clinicaId);
+            agendamentos.save(ag);
+            return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), paciente.getId(), ag.getId(),
+                    new Usuarios(alvo.getId(), emailAlvo,
+                            null),
+                    mapa);
         });
     }
 

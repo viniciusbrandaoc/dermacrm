@@ -47,3 +47,8 @@ Só catálogo, profissionais, salas, convênios (TTL 10 min, `@CacheEvict` na al
 
 ## Logs
 JSON estruturado (logstash) com `correlacaoId` no MDC. Nunca logar dado clínico; CPF, telefone e email só com `Mascara`.
+
+## Armadilhas já pegas
+* MapStruct usa qualquer método `default` com a assinatura certa para converter campos: um `String mascarar(String)` no mapper mascarou todos os campos texto. Helper de conversão fica fora do mapper ou com `@Named`.
+* Jackson 3 recusa campo primitivo ausente num record (`boolean` faltando no JSON vira 400). Nos DTOs de entrada use `Boolean` e trate nulo no mapper.
+* Validação do `@RequestBody` roda antes do `@PreAuthorize`: corpo inválido de quem não tem permissão devolve 400, não 403. A matriz de permissões usa corpo válido.
