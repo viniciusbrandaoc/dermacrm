@@ -16,6 +16,11 @@ logging:
 
 # Chaves só de desenvolvimento local (sem valor fora desta máquina).
 dermacrm:
+  arquivos:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    endpoint-publico: ${S3_ENDPOINT_PUBLICO:http://localhost:9000}
+    access-key: ${S3_ACCESS_KEY:dermacrm}
+    secret-key: ${S3_SECRET_KEY:dermacrm_local}
   seguranca:
     gerar-chaves-se-ausentes: true
     chave-cifra: ${CHAVE_CIFRA:w9gYXteNF/it1SeVPINDPH9ZcGEbbYiuTjSHdhdkxGI=}

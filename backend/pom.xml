@@ -26,6 +26,8 @@
     <mapstruct.version>1.6.3</mapstruct.version>
     <archunit.version>1.5.1</archunit.version>
     <bucket4j.version>8.23.0</bucket4j.version>
+    <awssdk.version>2.46.7</awssdk.version>
+    <metadata-extractor.version>2.19.0</metadata-extractor.version>
     <shedlock.version>7.12.0</shedlock.version>
     <jacoco.version>0.8.16</jacoco.version>
     <spotless.version>3.12.0</spotless.version>
@@ -39,6 +41,13 @@
         <groupId>org.springframework.modulith</groupId>
         <artifactId>spring-modulith-bom</artifactId>
         <version>${spring-modulith.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>software.amazon.awssdk</groupId>
+        <artifactId>bom</artifactId>
+        <version>${awssdk.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -133,6 +142,22 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+    </dependency>
+    <!-- Fotos clínicas: S3 (RustFS local) com URL assinada; orientação lida do EXIF antes de descartá-lo -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>software.amazon.awssdk</groupId>
+          <artifactId>netty-nio-client</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.drewnoakes</groupId>
+      <artifactId>metadata-extractor</artifactId>
+      <version>${metadata-extractor.version}</version>
     </dependency>
     <dependency>
       <groupId>com.bucket4j</groupId>
