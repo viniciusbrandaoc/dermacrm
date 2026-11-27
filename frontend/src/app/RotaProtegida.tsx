@@ -7,7 +7,14 @@ import { type Permissao, useSessao } from '@/stores/sessao';
  * Esconde a tela de quem não tem a permissão. Só melhora a experiência: quem decide o acesso é a
  * API, que devolve 403 de qualquer jeito.
  */
-export function RotaProtegida({ permissao, children }: { permissao?: Permissao; children: ReactNode }) {
+export function RotaProtegida({
+  permissao,
+  children,
+}: {
+  /** Uma permissão, ou várias quando basta ter qualquer uma delas. */
+  permissao?: Permissao | Permissao[];
+  children: ReactNode;
+}) {
   const estado = useSessao((s) => s.estado);
   const pode = useSessao((s) => s.pode);
   const local = useLocation();
@@ -19,7 +26,8 @@ export function RotaProtegida({ permissao, children }: { permissao?: Permissao; 
     );
   }
   if (estado === 'anonimo') return <Navigate to="/entrar" replace state={{ de: local.pathname }} />;
-  if (permissao && !pode(permissao)) {
+  const exigidas = permissao === undefined ? [] : Array.isArray(permissao) ? permissao : [permissao];
+  if (exigidas.length > 0 && !exigidas.some((p) => pode(p))) {
     return (
       <section className="p-6">
         <h1 className="text-xl font-semibold">Sem permissão</h1>
