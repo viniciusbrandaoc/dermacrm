@@ -101,6 +101,7 @@ export function PaginaPaciente() {
   const { id } = useParams();
   const novo = !id || id === 'novo';
   const consulta = useQuery({ ...obterPacienteOptions({ path: { id: id ?? '' } }), enabled: !novo });
+  const podeVerProntuario = useSessao((s) => s.pode('PRONTUARIO_LER') || s.pode('PRONTUARIO_LER_LIMITADO'));
   return (
     <section className="max-w-4xl">
       <Link
@@ -127,6 +128,11 @@ export function PaginaPaciente() {
             <h1 className="text-2xl font-semibold">{consulta.data.nomeSocial ?? consulta.data.nome}</h1>
             <Badge variant="outline">{consulta.data.idade} anos</Badge>
             {!consulta.data.ativo && <Badge variant="secondary">Inativo</Badge>}
+            {podeVerProntuario && (
+              <Button variant="outline" size="sm" className="ml-auto" asChild>
+                <Link to={`/pacientes/${id}/prontuario`}>Abrir prontuário</Link>
+              </Button>
+            )}
           </div>
           <FormularioPaciente paciente={consulta.data} />
         </>

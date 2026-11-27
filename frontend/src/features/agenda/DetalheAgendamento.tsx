@@ -24,6 +24,7 @@ export function DetalheAgendamento({
   const queryClient = useQueryClient();
   const podeEditar = useSessao((s) => s.pode('AGENDA_EDITAR'));
   const podeVerPaciente = useSessao((s) => s.pode('PACIENTE_LER'));
+  const podeVerProntuario = useSessao((s) => s.pode('PRONTUARIO_LER') || s.pode('PRONTUARIO_LER_LIMITADO'));
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState('');
   const mudar = useMutation({
@@ -88,6 +89,11 @@ export function DetalheAgendamento({
           </>
         )}
       </dl>
+      {podeVerProntuario && a.pacienteId && (
+        <Button size="sm" variant="outline" asChild>
+          <Link to={`/pacientes/${a.pacienteId}/prontuario`}>Abrir prontuário</Link>
+        </Button>
+      )}
       {podeEditar && (
         <div className="flex flex-wrap gap-2">
           {acoes.map((s) => (

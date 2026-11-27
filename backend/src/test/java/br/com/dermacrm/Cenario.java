@@ -23,6 +23,11 @@ import br.com.dermacrm.compartilhado.seguranca.Perfil;
 import br.com.dermacrm.pacientes.domain.Paciente;
 import br.com.dermacrm.pacientes.domain.Sexo;
 import br.com.dermacrm.pacientes.repository.PacienteRepository;
+import br.com.dermacrm.prontuario.domain.Evolucao;
+import br.com.dermacrm.prontuario.domain.Lesao;
+import br.com.dermacrm.prontuario.domain.Vista;
+import br.com.dermacrm.prontuario.repository.EvolucaoRepository;
+import br.com.dermacrm.prontuario.repository.LesaoRepository;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
@@ -44,7 +49,7 @@ public class Cenario {
     }
 
     public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, UUID pacienteId,
-            UUID agendamentoId, Usuarios alvo,
+            UUID agendamentoId, UUID lesaoId, UUID evolucaoId, Usuarios alvo,
             Map<Perfil, Usuarios> usuarios) {
         public String token(Perfil p) {
             return usuarios.get(p).token();
@@ -63,13 +68,16 @@ public class Cenario {
     private final EquipamentoRepository equipamentos;
     private final PacienteRepository pacientes;
     private final AgendamentoRepository agendamentos;
+    private final LesaoRepository lesoes;
+    private final EvolucaoRepository evolucoes;
     private final EmissorDeToken emissor;
     private final PasswordEncoder senhas;
     private final Cifrador cifrador;
 
     Cenario(OperacaoDeSistema sistema, ClinicaRepository clinicas, UnidadeRepository unidades, SalaRepository salas,
             UsuarioRepository usuarios, EquipamentoRepository equipamentos, PacienteRepository pacientes,
-            AgendamentoRepository agendamentos, EmissorDeToken emissor,
+            AgendamentoRepository agendamentos, LesaoRepository lesoes, EvolucaoRepository evolucoes,
+            EmissorDeToken emissor,
             PasswordEncoder senhas, Cifrador cifrador) {
         this.sistema = sistema;
         this.clinicas = clinicas;
@@ -79,6 +87,8 @@ public class Cenario {
         this.equipamentos = equipamentos;
         this.pacientes = pacientes;
         this.agendamentos = agendamentos;
+        this.lesoes = lesoes;
+        this.evolucoes = evolucoes;
         this.emissor = emissor;
         this.senhas = senhas;
         this.cifrador = cifrador;
@@ -130,7 +140,18 @@ public class Cenario {
                     TipoAgendamento.CONSULTA, ref, ref.plusSeconds(1800), null);
             ag.paraClinica(clinicaId);
             agendamentos.save(ag);
+            Lesao lesao = new Lesao(paciente.getId(), Vista.FRENTE, java.math.BigDecimal.valueOf(50),
+                    java.math.BigDecimal
+                            .valueOf(30),
+                    "Tórax", "Nevo de teste");
+            lesao.paraClinica(clinicaId);
+            lesoes.save(lesao);
+            Evolucao evolucao = new Evolucao(paciente.getId(), ag.getId(), mapa.get(Perfil.DERMATOLOGISTA).id(),
+                    new Evolucao.Conteudo("Queixa de teste", null, "L70.0", "Acne vulgar", null, null));
+            evolucao.paraClinica(clinicaId);
+            evolucoes.save(evolucao);
             return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), paciente.getId(), ag.getId(),
+                    lesao.getId(), evolucao.getId(),
                     new Usuarios(alvo.getId(), emailAlvo,
                             null),
                     mapa);

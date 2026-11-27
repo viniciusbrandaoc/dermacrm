@@ -46,6 +46,8 @@ class PermissoesIT {
                     .replace("{agendamento}", c.agendamentoId().toString())
                     .replace("{profissional}", c.usuario(DERMATOLOGISTA).id().toString())
                     .replace("{sala}", c.salaId().toString())
+                    .replace("{lesao}", c.lesaoId().toString())
+                    .replace("{evolucao}", c.evolucaoId().toString())
                     .replace("{usuario}", c.alvo().id().toString());
         }
 
@@ -60,6 +62,10 @@ class PermissoesIT {
     static final Set<Perfil> EDITA_PACIENTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
     static final Set<Perfil> LE_AGENDA = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
     static final Set<Perfil> EDITA_AGENDA = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
+    static final Set<Perfil> LE_PRONTUARIO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM);
+    static final Set<Perfil> EDITA_PRONTUARIO = EnumSet.of(DERMATOLOGISTA);
+    /** Corpo especial: o caso manda uma foto em multipart em vez de JSON. */
+    static final String FOTO = "<foto>";
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
     static final String ALTERAR_AGENDAMENTO = "{\"versao\":0,\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2031-01-06T13:00:00Z\",\"fim\":\"2031-01-06T13:30:00Z\"}";
     static final String PACIENTE = "{\"nome\":\"Paciente X\",\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\",\"telefone\":\"(61) 99999-1111\"}";
@@ -109,7 +115,23 @@ class PermissoesIT {
                 new Caso(HttpMethod.PUT, "/api/v1/agendamentos/{agendamento}", ALTERAR_AGENDAMENTO, EDITA_AGENDA),
                 new Caso(HttpMethod.POST, "/api/v1/agendamentos/{agendamento}/status", "{\"status\":\"CONFIRMADO\"}",
                         EDITA_AGENDA),
-                new Caso(HttpMethod.GET, "/api/v1/agenda/recursos", null, LE_AGENDA));
+                new Caso(HttpMethod.GET, "/api/v1/agenda/recursos", null, LE_AGENDA),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
+                new Caso(HttpMethod.PUT, "/api/v1/pacientes/{paciente}/anamnese", "{\"campos\":{}}",
+                        EDITA_PRONTUARIO),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/evolucoes", "{\"queixa\":\"x\"}",
+                        EDITA_PRONTUARIO),
+                new Caso(HttpMethod.PUT, "/api/v1/evolucoes/{evolucao}", "{\"versao\":0,\"queixa\":\"y\"}",
+                        EDITA_PRONTUARIO),
+                new Caso(HttpMethod.POST, "/api/v1/evolucoes/{evolucao}/assinatura", null, EDITA_PRONTUARIO),
+                new Caso(HttpMethod.POST, "/api/v1/evolucoes/{evolucao}/invalidacao", "{\"motivo\":\"teste\"}",
+                        EDITA_PRONTUARIO),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/lesoes",
+                        "{\"vista\":\"FRENTE\",\"x\":10,\"y\":10,\"regiao\":\"Face\"}", EDITA_PRONTUARIO),
+                new Caso(HttpMethod.PUT, "/api/v1/lesoes/{lesao}",
+                        "{\"versao\":0,\"regiao\":\"Face\",\"situacao\":\"RESOLVIDA\"}", EDITA_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/lesoes/{lesao}/fotos", null, LE_PRONTUARIO),
+                new Caso(HttpMethod.POST, "/api/v1/lesoes/{lesao}/fotos", FOTO, LE_PRONTUARIO));
     }
 
     /** Endpoints abertos de propósito (sem token). */
@@ -187,6 +209,17 @@ class PermissoesIT {
     }
 
     private int chamar(Caso c, String token) {
+        if (c.corpo() == FOTO) {
+            var foto = mvc.post().uri(c.uri(clinica)).multipart()
+                    .file(new org.springframework.mock.web.MockMultipartFile(
+                            "arquivo", "f.jpg", "image/jpeg", br.com.dermacrm.prontuario.ImagensDeTeste.jpeg(16, 16)))
+                    .param(
+                            "tipo", "CLINICA");
+            if (token != null) {
+                foto = foto.header("Authorization", "Bearer " + token);
+            }
+            return foto.exchange().getResponse().getStatus();
+        }
         String corpo = c.corpo() == null
                 ? null
                 : c.corpo().contains("%s")

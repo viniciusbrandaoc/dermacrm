@@ -7,6 +7,7 @@ Uma linha por fase, preenchida durante o trabalho (comando `/registrar`). Tempos
 | 0 Harness e base | 3,0 h | 1,1 h | 1 | 1 | 12 | 7 | 2 | 1 | 7 | n/a | 4 (2 corrigidos) | pendente | n/d |
 | 1 Núcleo de acesso | 4,0 h | 1,2 h | 1 | 1 | 14 | 9 | 1 | 0 | 3 | 14 (10 corrigidos) | (junto da fase 0) | verde (o e2e falhou 1 vez por limite do Maven Central) | n/d |
 | 2 Pacientes e agenda (parcial: sem lembretes nem linha do tempo) | 3 h | 2 h | 1 | 1 | 15 | 9 | 1 | 1 | 4 | n/a | n/a | pendente | n/d |
+| 3 Prontuário (sem PDFs nem laudos) | 3 h | 1,5 h | 1 | 1 | 2 | 1 | 1 | 0 | 0 | ver PR | n/a | pendente | n/d |
 
 ## Fase 0: o que cada sensor pegou
 
@@ -87,4 +88,12 @@ Testes com o cadastro de pacientes: 230 no backend, 54 no frontend, 12 cenários
 | 9 | CI do PR #3 | Prettier recusou `Pacientes.test.tsx` | Formatado |
 
 Testes com a agenda: 268 no backend (8 da agenda, inclusive 4 reservas simultâneas no mesmo horário com uma só aceita), 63 no frontend, 15 cenários e2e com axe.
+
+## Fase 3: o que cada sensor pegou
+| # | Sensor | O que pegou | Correção |
+|---|---|---|---|
+| 1 | Vitest | Dois `role="alert"` na tela (alergia e erro do envio): o teste precisava do escopo do formulário | `within` no formulário |
+| 2 | Hook de lint | Hook do React com nome fora do padrão (`usarDebounce`) | Renomeado (pego antes, na agenda) |
+
+Testes com o prontuário: 338 no backend (10 de integração do prontuário com S3 real em Testcontainers, matriz de permissões com 233 casos, 5 do processador de imagem), 72 no frontend, 18 cenários e2e com axe.
 

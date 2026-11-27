@@ -23,9 +23,17 @@ Tudo com dados fictícios do seed. Credenciais no `README.md` (senha de todos: `
    * Clicar no agendamento: Confirmar presença, Iniciar atendimento, Concluir. Só aparecem as ações que a regra permite.
    * Arrastar um agendamento para outro horário: remarca e volta para "Agendado". Arrastar para cima de outro: volta sozinho e avisa o conflito.
    * Cancelar com motivo e marcar "Mostrar cancelados".
-5. **Administrador com segundo fator:** sair, entrar com `admin@demo.dermacrm.local` e o código do app. Mostrar unidades, salas, o laser em Equipamentos, usuários com perfis e a trilha de auditoria.
-6. **Isolamento entre clínicas (opcional):** entrar com `admin@vizinha.dermacrm.local`: outra clínica, nada da primeira aparece.
-7. **CPF cifrado no banco (opcional, 20 s):**
+5. **Prontuário (dermatologista com segundo fator):** sair, entrar com `helena@demo.dermacrm.local` e o código do app. Pacientes, primeiro da lista, "Abrir prontuário".
+   * Alergias em destaque no topo; mapa corporal de frente e costas com as lesões marcadas.
+   * Lesão do dorso: seis fotos em três datas (sintéticas). Marcar a mais antiga e a mais recente: comparação lado a lado, a lesão cresceu.
+   * Enviar uma foto do celular: "Foto enviada sem metadados de localização" (o servidor recodifica a imagem e descarta o GPS antes de gravar; a URL da foto vale 5 minutos).
+   * Clicar no mapa para marcar uma lesão nova: a região vem sugerida pelo ponto clicado.
+   * Evoluções: "Nova evolução", CID `L81.1` completa "Cloasma (melasma)", Salvar rascunho, Assinar. Assinada não se edita; erro se corrige invalidando com motivo.
+   * Trilha: entrar como administrador em Auditoria e mostrar as leituras do prontuário.
+   * Enfermagem vê o mesmo prontuário em leitura limitada; recepção recebe "Sem permissão" (e a API, 403).
+6. **Administrador com segundo fator:** sair, entrar com `admin@demo.dermacrm.local` e o código do app. Mostrar unidades, salas, o laser em Equipamentos, usuários com perfis e a trilha de auditoria.
+7. **Isolamento entre clínicas (opcional):** entrar com `admin@vizinha.dermacrm.local`: outra clínica, nada da primeira aparece.
+8. **CPF cifrado no banco (opcional, 20 s):**
    ```bash
    docker compose -f infra/docker/docker-compose.yml exec postgres \
      psql -U dermacrm -d dermacrm -c "select nome, cpf_cifrado, left(cpf_hash, 16) from paciente limit 3"

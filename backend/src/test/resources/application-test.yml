@@ -1,5 +1,7 @@
 # Perfil dos testes automatizados. Chaves fixas só de teste.
 dermacrm:
+  arquivos:
+    criar-bucket: true
   seguranca:
     gerar-chaves-se-ausentes: true
     chave-cifra: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=

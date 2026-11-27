@@ -29,6 +29,16 @@ class PacientesApiImpl implements PacientesApi {
     }
 
     @Override
+    public Optional<DadosClinicos> dadosClinicos(UUID id) {
+        return pacientes.findById(id).map(p -> new DadosClinicos(p.getId(), p.getNomeSocial() != null
+                ? p
+                        .getNomeSocial()
+                : p.getNome(), p.getDataNascimento(), p.getSexo() == null ? null : p.getSexo().name(),
+                p.getFototipo() == null ? null : p.getFototipo().name(), p.getAlergias(), p.getConvenio(), p
+                        .isAtivo()));
+    }
+
+    @Override
     public Map<UUID, PacienteResumo> resumos(Collection<UUID> ids) {
         return pacientes.findAllById(ids).stream().collect(Collectors.toMap(Paciente::getId, PacientesApiImpl::resumo));
     }

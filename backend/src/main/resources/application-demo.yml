@@ -1,6 +1,8 @@
 # Perfil da demonstração: cria o seed fictício (clínica, unidades, salas, laser, um usuário por perfil).
 # As chaves abaixo são públicas e servem só para a demo com dados fictícios.
 dermacrm:
+  arquivos:
+    endpoint-publico: ${S3_ENDPOINT_PUBLICO:http://localhost:9000}
   demo: true
   seguranca:
     gerar-chaves-se-ausentes: true

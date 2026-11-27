@@ -113,6 +113,136 @@
         "required" : [ "fim", "inicio", "profissionalId", "salaId", "tipo", "versao" ],
         "type" : "object"
       },
+      "AlterarEvolucaoRequest" : {
+        "properties" : {
+          "conduta" : {
+            "maxLength" : 8000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "exameFisico" : {
+            "maxLength" : 8000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "hipoteseCid" : {
+            "maxLength" : 8,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "hipoteseDescricao" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "prescricao" : {
+            "maxLength" : 8000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "queixa" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "versao" ],
+        "type" : "object"
+      },
+      "AlterarLesaoRequest" : {
+        "properties" : {
+          "descricao" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "regiao" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "situacao" : {
+            "enum" : [ "EM_ACOMPANHAMENTO", "RESOLVIDA" ],
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "regiao", "situacao", "versao" ],
+        "type" : "object"
+      },
+      "AnamneseDto" : {
+        "properties" : {
+          "cirurgiasPrevias" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "comorbidades" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "exposicaoSolar" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "habitos" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "historicoFamiliarCancerPele" : {
+            "type" : "boolean"
+          },
+          "historicoPessoalCancerPele" : {
+            "type" : "boolean"
+          },
+          "medicamentosEmUso" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "observacoes" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "queixaPrincipal" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tratamentosAnteriores" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "usaFotoprotetor" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "AnamneseSalvaDto" : {
+        "properties" : {
+          "campos" : {
+            "$ref" : "#/components/schemas/AnamneseDto"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "ClinicaDto" : {
         "properties" : {
           "cnpj" : {
@@ -324,6 +454,151 @@
         "required" : [ "email" ],
         "type" : "object"
       },
+      "EvolucaoDto" : {
+        "properties" : {
+          "agendamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "assinadaEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "conduta" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "exameFisico" : {
+            "type" : "string"
+          },
+          "hipoteseCid" : {
+            "type" : "string"
+          },
+          "hipoteseDescricao" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "invalidadaEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "minha" : {
+            "type" : "boolean"
+          },
+          "motivoInvalidacao" : {
+            "type" : "string"
+          },
+          "prescricao" : {
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalNome" : {
+            "type" : "string"
+          },
+          "queixa" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "RASCUNHO", "ASSINADA", "INVALIDADA" ],
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "EvolucaoRequest" : {
+        "properties" : {
+          "agendamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "conduta" : {
+            "maxLength" : 8000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "exameFisico" : {
+            "maxLength" : 8000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "hipoteseCid" : {
+            "maxLength" : 8,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "hipoteseDescricao" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "prescricao" : {
+            "maxLength" : 8000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "queixa" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FotoDto" : {
+        "properties" : {
+          "altura" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "enviadaEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "largura" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lesaoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "observacao" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CLINICA", "DERMATOSCOPICA" ],
+            "type" : "string"
+          },
+          "tiradaEm" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "urlMiniatura" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "InfoSistema" : {
         "properties" : {
           "nome" : {
@@ -333,6 +608,17 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "InvalidarEvolucaoRequest" : {
+        "properties" : {
+          "motivo" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "motivo" ],
         "type" : "object"
       },
       "ItemDto" : {
@@ -346,6 +632,51 @@
           },
           "nome" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LesaoDto" : {
+        "properties" : {
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "descricao" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quantidadeDeFotos" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "regiao" : {
+            "type" : "string"
+          },
+          "situacao" : {
+            "enum" : [ "EM_ACOMPANHAMENTO", "RESOLVIDA" ],
+            "type" : "string"
+          },
+          "ultimaFoto" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "vista" : {
+            "enum" : [ "FRENTE", "COSTAS" ],
+            "type" : "string"
+          },
+          "x" : {
+            "type" : "number"
+          },
+          "y" : {
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -409,6 +740,36 @@
         "required" : [ "status" ],
         "type" : "object"
       },
+      "NovaLesaoRequest" : {
+        "properties" : {
+          "descricao" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "regiao" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "vista" : {
+            "enum" : [ "FRENTE", "COSTAS" ],
+            "type" : "string"
+          },
+          "x" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "y" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "regiao", "vista", "x", "y" ],
+        "type" : "object"
+      },
       "NovoAgendamentoRequest" : {
         "properties" : {
           "equipamentoId" : {
@@ -446,6 +807,41 @@
           }
         },
         "required" : [ "fim", "inicio", "pacienteId", "profissionalId", "salaId", "tipo" ],
+        "type" : "object"
+      },
+      "PacienteDoProntuarioDto" : {
+        "properties" : {
+          "alergias" : {
+            "type" : "string"
+          },
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "convenio" : {
+            "type" : "string"
+          },
+          "dataNascimento" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fototipo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "idade" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "sexo" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "PacienteDto" : {
@@ -780,6 +1176,36 @@
         },
         "type" : "object"
       },
+      "ProntuarioDto" : {
+        "properties" : {
+          "anamnese" : {
+            "$ref" : "#/components/schemas/AnamneseDto"
+          },
+          "evolucoes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EvolucaoDto"
+            },
+            "type" : "array"
+          },
+          "lesoes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LesaoDto"
+            },
+            "type" : "array"
+          },
+          "limitado" : {
+            "type" : "boolean"
+          },
+          "paciente" : {
+            "$ref" : "#/components/schemas/PacienteDoProntuarioDto"
+          },
+          "versaoAnamnese" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "RecursosDaAgendaDto" : {
         "properties" : {
           "equipamentos" : {
@@ -900,6 +1326,19 @@
           }
         },
         "required" : [ "nome", "tipo", "unidadeId" ],
+        "type" : "object"
+      },
+      "SalvarAnamneseRequest" : {
+        "properties" : {
+          "campos" : {
+            "$ref" : "#/components/schemas/AnamneseDto"
+          },
+          "versao" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "campos" ],
         "type" : "object"
       },
       "TotpRequest" : {
@@ -1739,6 +2178,244 @@
         "tags" : [ "Estrutura da clínica" ]
       }
     },
+    "/api/v1/evolucoes/{id}" : {
+      "put" : {
+        "operationId" : "alterarEvolucao",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AlterarEvolucaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EvolucaoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edita o rascunho (só o autor)",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/evolucoes/{id}/assinatura" : {
+      "post" : {
+        "operationId" : "assinarEvolucao",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EvolucaoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Assina a evolução, que fica imutável (só o autor)",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/evolucoes/{id}/invalidacao" : {
+      "post" : {
+        "operationId" : "invalidarEvolucao",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InvalidarEvolucaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EvolucaoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Invalida a evolução com motivo; ela continua no histórico (só o autor)",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/lesoes/{id}" : {
+      "put" : {
+        "operationId" : "alterarLesao",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AlterarLesaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LesaoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Altera região, descrição ou situação da lesão",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/lesoes/{id}/fotos" : {
+      "get" : {
+        "operationId" : "listarFotos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FotoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fotos da lesão em ordem de data, com URLs assinadas de 5 minutos",
+        "tags" : [ "Prontuário" ]
+      },
+      "post" : {
+        "operationId" : "enviarFoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tipo",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CLINICA", "DERMATOSCOPICA" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tiradaEm",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "observacao",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "arquivo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "arquivo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FotoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Envia uma foto (JPEG ou PNG, até 20 MB); o EXIF é removido antes de gravar",
+        "tags" : [ "Prontuário" ]
+      }
+    },
     "/api/v1/pacientes" : {
       "get" : {
         "operationId" : "buscarPacientes",
@@ -1881,6 +2558,148 @@
         },
         "summary" : "Atualiza ou desativa um paciente",
         "tags" : [ "Pacientes" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/anamnese" : {
+      "put" : {
+        "operationId" : "salvarAnamnese",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SalvarAnamneseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnamneseSalvaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Grava a anamnese (cria na primeira vez)",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/evolucoes" : {
+      "post" : {
+        "operationId" : "registrarEvolucao",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EvolucaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EvolucaoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registra uma evolução como rascunho",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/lesoes" : {
+      "post" : {
+        "operationId" : "marcarLesao",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NovaLesaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LesaoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Marca uma lesão no mapa corporal",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/prontuario" : {
+      "get" : {
+        "operationId" : "abrirProntuario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProntuarioDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prontuário do paciente (anamnese e evoluções só na leitura completa)",
+        "tags" : [ "Prontuário" ]
       }
     },
     "/api/v1/parametros" : {

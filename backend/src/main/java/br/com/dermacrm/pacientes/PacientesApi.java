@@ -12,7 +12,14 @@ public interface PacientesApi {
     record PacienteResumo(UUID id, String nome, String telefone, boolean ativo) {
     }
 
+    /** O que o prontuário mostra no cabeçalho: identificação e os dados clínicos do cadastro. */
+    record DadosClinicos(UUID id, String nome, java.time.LocalDate dataNascimento, String sexo, String fototipo,
+            String alergias, String convenio, boolean ativo) {
+    }
+
     Optional<PacienteResumo> resumo(UUID id);
+
+    Optional<DadosClinicos> dadosClinicos(UUID id);
 
     Map<UUID, PacienteResumo> resumos(Collection<UUID> ids);
 
