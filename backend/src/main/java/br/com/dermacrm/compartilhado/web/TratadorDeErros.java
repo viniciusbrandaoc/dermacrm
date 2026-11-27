@@ -6,6 +6,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -44,6 +45,13 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     ProblemDetail versao(ObjectOptimisticLockingFailureException e) {
         return problema(
                 HttpStatus.CONFLICT, "versao-desatualizada", "O registro foi alterado por outra pessoa. Recarregue.");
+    }
+
+    /** Restrição do banco (nome repetido, por exemplo) é conflito do cliente, não erro do servidor. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail integridade(DataIntegrityViolationException e) {
+        log.warn("Violação de integridade: {}", e.getMostSpecificCause().getClass().getSimpleName());
+        return problema(HttpStatus.CONFLICT, "conflito-de-dados", "Já existe um registro com estes dados.");
     }
 
     @ExceptionHandler(Exception.class)

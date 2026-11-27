@@ -55,7 +55,7 @@ services:
   # Armazenamento S3 local. O documento cita MinIO, mas as imagens oficiais deixaram de ser
   # publicadas; o RustFS fala a mesma API S3 (ver docs/adr/005).
   s3:
-    image: rustfs/rustfs:latest
+    image: rustfs/rustfs:1.0.7
     environment:
       RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-dermacrm}
       RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-dermacrm_local}
@@ -70,7 +70,7 @@ services:
 
   # Cria o bucket privado de arquivos clínicos, com versionamento (seção 8.1 do documento).
   s3-init:
-    image: amazon/aws-cli:latest
+    image: amazon/aws-cli:2.42.4
     depends_on:
       s3: { condition: service_healthy }
     environment:
@@ -86,7 +86,7 @@ services:
     restart: "no"
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.34.0
     ports: ["${SMTP_PORTA:-1025}:1025", "${MAILPIT_PORTA:-8025}:8025"]
 
   api:

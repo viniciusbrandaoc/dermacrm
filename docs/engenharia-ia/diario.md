@@ -19,3 +19,22 @@ Decisões, erros do agente e como o harness foi ajustado depois de cada um. Quan
 **Porta 8080 ocupada na máquina.** *Ajuste:* portas do host configuráveis no compose (`API_PORTA`, `WEB_PORTA`...).
 
 **Esteira.** A regra global do dono manda passar por `/triagem` e usar staging; o prompt do projeto pede um agente só e PR por fase direto para a `main`. Valeu a regra do projeto, registrada em `workflows.md`.
+
+## 2026-11-26, sessão 1, fase 1
+
+**Bug do agente pego na revisão do próprio código, antes de qualquer teste.** No login, a exceção de senha errada era lançada dentro da transação: o rollback desfazia o contador de falhas e o bloqueio nunca aconteceria. Corrigido para a transação confirmar e o erro sair depois do commit. *Ajuste do harness:* `AutenticacaoIT.cincoFalhasBloqueiamAContaMesmoComASenhaCerta` cobre o caso; se voltar, o teste pega.
+
+**Bug evitado por conhecimento do Hibernate 7.** UUID gerado na aplicação com `@Version` primitivo faz o Spring Data tratar entidade nova como existente (merge), e o Hibernate 7 recusa. Versão virou `Long`.
+
+**Sensores que pegaram erro nesta fase:**
+* `ddl-auto=validate`: colunas `CHAR` na migration onde a entidade espera `VARCHAR`. Na correção, um `sed` do agente gerou `VARVARCHAR` (pego pelo Flyway na hora). *Lição:* substituição em SQL com regex precisa de borda de palavra.
+* PostgreSQL: segredo TOTP cifrado maior que a coluna de 64.
+* Testcontainers: o `LimiteDeRequisicoes` lia `DataRedisProperties`, que não reflete o `@ServiceConnection`. Trocado por `DataRedisConnectionDetails`, que vale em teste e produção.
+* `PermissoesIT`: achou um 500 real (renomear sala para nome repetido); virou 409 no `TratadorDeErros`. Também acusou três endpoints fora da matriz, como planejado.
+* Compilador: `getContentAsString` sem `throws`, **erro repetido da fase 0**. *Ajuste do harness:* a armadilha entrou na skill `qa-testes` (seção "Armadilhas já pegas").
+* Hook de lint: avisou `react-refresh/only-export-components` no momento da edição; constantes foram para `lib/rotulos.ts` e `app/layout/menu.ts`.
+* Prettier no `format:check`: arquivo e2e da fase 0 fora do padrão; o CI da fase 0 ficaria vermelho. Corrigido nas duas branches.
+
+**Decisões.** Filtro por clínica pelo `@TenantId` do Hibernate com negar por padrão, refresh no PostgreSQL só com hash, TOTP próprio, convite em vez de senha inicial (ADR 007). Biblioteca de TOTP removida por estar parada desde 2020. Cache de salas adiado para a fase 2 (entidade não vai para o Redis).
+
+**Harness.** Os agentes de `.claude/agents/` criados no meio da sessão não foram carregados: o Claude Code lê a pasta só ao iniciar. Os dois revisores rodaram como agentes de uso geral seguindo o arquivo de definição. Nas próximas sessões eles carregam sozinhos.

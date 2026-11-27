@@ -1,0 +1,9 @@
+package br.com.dermacrm.compartilhado.seguranca;
+
+/**
+ * Permissões granulares. Endpoints declaram {@code @PreAuthorize("hasAuthority('X')")} com estes
+ * nomes; o perfil só serve para montar o conjunto (ver {@link Permissoes}).
+ */
+public enum Permissao {
+    CLINICA_LER, CLINICA_EDITAR, ESTRUTURA_LER, ESTRUTURA_EDITAR, USUARIO_LER, USUARIO_EDITAR, PARAMETRO_LER, PARAMETRO_EDITAR, AUDITORIA_LER, RELATORIO_GERENCIAL, PACIENTE_LER, PACIENTE_EDITAR, AGENDA_LER, AGENDA_EDITAR, PRONTUARIO_LER, PRONTUARIO_LER_LIMITADO, PRONTUARIO_EDITAR, PROCEDIMENTO_REGISTRAR, PACOTE_LER, PACOTE_VENDER, LEAD_LER, LEAD_EDITAR, CAMPANHA_EDITAR, FINANCEIRO_LER, FINANCEIRO_EDITAR
+}

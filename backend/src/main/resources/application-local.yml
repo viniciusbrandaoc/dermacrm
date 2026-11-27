@@ -13,3 +13,16 @@ logging:
   structured:
     format:
       console: logstash
+
+# Chaves só de desenvolvimento local (sem valor fora desta máquina).
+dermacrm:
+  seguranca:
+    gerar-chaves-se-ausentes: true
+    chave-cifra: ${CHAVE_CIFRA:w9gYXteNF/it1SeVPINDPH9ZcGEbbYiuTjSHdhdkxGI=}
+    chave-hash: ${CHAVE_HASH:X5x6TXZU1yD+ELlP4SHDiFO7EiqnX7SqZX506kbJY7I=}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

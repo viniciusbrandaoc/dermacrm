@@ -1,6 +1,197 @@
 {
   "components" : {
     "schemas" : {
+      "ClinicaDto" : {
+        "properties" : {
+          "cnpj" : {
+            "type" : "string"
+          },
+          "dpoEmail" : {
+            "type" : "string"
+          },
+          "dpoNome" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ClinicaRequest" : {
+        "properties" : {
+          "cnpj" : {
+            "pattern" : "^\\d{14}$",
+            "type" : "string"
+          },
+          "dpoEmail" : {
+            "format" : "email",
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "dpoNome" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "telefone" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "nome" ],
+        "type" : "object"
+      },
+      "DadosProfissionaisDto" : {
+        "properties" : {
+          "crm" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "crmUf" : {
+            "pattern" : "^[A-Z]{2}$",
+            "type" : "string"
+          },
+          "especialidade" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rqe" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EnderecoDto" : {
+        "properties" : {
+          "bairro" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "cep" : {
+            "pattern" : "^\\d{8}$",
+            "type" : "string"
+          },
+          "cidade" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "complemento" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "logradouro" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "numero" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "uf" : {
+            "pattern" : "^[A-Z]{2}$",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EquipamentoDto" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "numeroSerie" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "LASER", "LUZ_PULSADA", "DERMATOSCOPIO", "CRIOCIRURGIA", "RADIOFREQUENCIA", "OUTRO" ],
+            "type" : "string"
+          },
+          "unidadeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EquipamentoRequest" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "nome" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "numeroSerie" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "LASER", "LUZ_PULSADA", "DERMATOSCOPIO", "CRIOCIRURGIA", "RADIOFREQUENCIA", "OUTRO" ],
+            "type" : "string"
+          },
+          "unidadeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "nome", "tipo", "unidadeId" ],
+        "type" : "object"
+      },
+      "EsqueciSenhaRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
       "InfoSistema" : {
         "properties" : {
           "nome" : {
@@ -10,6 +201,384 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "LoginRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "senha" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "senha" ],
+        "type" : "object"
+      },
+      "LoginResponse" : {
+        "properties" : {
+          "desafio" : {
+            "type" : "string"
+          },
+          "etapa" : {
+            "type" : "string"
+          },
+          "expiraEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "otpauthUri" : {
+            "type" : "string"
+          },
+          "segredoTotp" : {
+            "type" : "string"
+          },
+          "tokenAcesso" : {
+            "type" : "string"
+          },
+          "usuario" : {
+            "$ref" : "#/components/schemas/UsuarioLogadoDto"
+          }
+        },
+        "type" : "object"
+      },
+      "PaginaRegistroDeAcessoDto" : {
+        "properties" : {
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RegistroDeAcessoDto"
+            },
+            "type" : "array"
+          },
+          "pagina" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tamanho" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ParametroDto" : {
+        "properties" : {
+          "chave" : {
+            "type" : "string"
+          },
+          "descricao" : {
+            "type" : "string"
+          },
+          "padrao" : {
+            "type" : "string"
+          },
+          "valor" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ParametroRequest" : {
+        "properties" : {
+          "valor" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "valor" ],
+        "type" : "object"
+      },
+      "PerfilDto" : {
+        "properties" : {
+          "exigeTotp" : {
+            "type" : "boolean"
+          },
+          "perfil" : {
+            "enum" : [ "ADMINISTRADOR", "DERMATOLOGISTA", "ENFERMAGEM", "RECEPCAO", "FINANCEIRO" ],
+            "type" : "string"
+          },
+          "permissoes" : {
+            "items" : {
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "type" : "object"
+      },
+      "RedefinirSenhaRequest" : {
+        "properties" : {
+          "novaSenha" : {
+            "minLength" : 1,
+            "pattern" : "^(?=.*[A-Za-z])(?=.*\\d).{10,72}$",
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "novaSenha", "token" ],
+        "type" : "object"
+      },
+      "RegistroDeAcessoDto" : {
+        "properties" : {
+          "acao" : {
+            "enum" : [ "LEITURA", "CRIACAO", "ALTERACAO", "EXCLUSAO", "EXPORTACAO" ],
+            "type" : "string"
+          },
+          "correlacaoId" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "ip" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "recurso" : {
+            "type" : "string"
+          },
+          "recursoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "usuarioId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SalaDto" : {
+        "properties" : {
+          "ativa" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTORIO", "PROCEDIMENTO", "CIRURGIA" ],
+            "type" : "string"
+          },
+          "unidadeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SalaRequest" : {
+        "properties" : {
+          "ativa" : {
+            "type" : "boolean"
+          },
+          "nome" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTORIO", "PROCEDIMENTO", "CIRURGIA" ],
+            "type" : "string"
+          },
+          "unidadeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "nome", "tipo", "unidadeId" ],
+        "type" : "object"
+      },
+      "TotpRequest" : {
+        "properties" : {
+          "codigo" : {
+            "minLength" : 1,
+            "pattern" : "^\\d{6}$",
+            "type" : "string"
+          },
+          "desafio" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigo", "desafio" ],
+        "type" : "object"
+      },
+      "UnidadeDto" : {
+        "properties" : {
+          "ativa" : {
+            "type" : "boolean"
+          },
+          "endereco" : {
+            "$ref" : "#/components/schemas/EnderecoDto"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UnidadeRequest" : {
+        "properties" : {
+          "ativa" : {
+            "type" : "boolean"
+          },
+          "endereco" : {
+            "$ref" : "#/components/schemas/EnderecoDto"
+          },
+          "nome" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "telefone" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "nome" ],
+        "type" : "object"
+      },
+      "UsuarioDto" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "perfis" : {
+            "items" : {
+              "enum" : [ "ADMINISTRADOR", "DERMATOLOGISTA", "ENFERMAGEM", "RECEPCAO", "FINANCEIRO" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "profissional" : {
+            "$ref" : "#/components/schemas/DadosProfissionaisDto"
+          },
+          "senhaDefinida" : {
+            "type" : "boolean"
+          },
+          "totpAtivo" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "UsuarioLogadoDto" : {
+        "properties" : {
+          "clinicaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clinicaNome" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "perfis" : {
+            "items" : {
+              "enum" : [ "ADMINISTRADOR", "DERMATOLOGISTA", "ENFERMAGEM", "RECEPCAO", "FINANCEIRO" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "permissoes" : {
+            "items" : {
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "type" : "object"
+      },
+      "UsuarioRequest" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "perfis" : {
+            "items" : {
+              "enum" : [ "ADMINISTRADOR", "DERMATOLOGISTA", "ENFERMAGEM", "RECEPCAO", "FINANCEIRO" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "profissional" : {
+            "$ref" : "#/components/schemas/DadosProfissionaisDto"
+          }
+        },
+        "required" : [ "email", "nome", "perfis" ],
         "type" : "object"
       }
     },
@@ -28,6 +597,628 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/auditoria/acessos" : {
+      "get" : {
+        "operationId" : "listarAcessos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "pacienteId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "usuarioId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "de",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ate",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pagina",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tamanho",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaRegistroDeAcessoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Quem acessou dado clínico, quando e de onde",
+        "tags" : [ "Auditoria" ]
+      }
+    },
+    "/api/v1/auth/eu" : {
+      "get" : {
+        "operationId" : "usuarioLogado",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioLogadoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Usuário logado, perfis e permissões",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "operationId" : "entrar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Primeiro passo: email e senha",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "operationId" : "sair",
+        "parameters" : [ {
+          "in" : "cookie",
+          "name" : "dermacrm_refresh",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Authorization",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Encerra a sessão: revoga o refresh e o token de acesso",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "operationId" : "renovarSessao",
+        "parameters" : [ {
+          "in" : "cookie",
+          "name" : "dermacrm_refresh",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Novo token de acesso a partir do cookie de refresh (com rotação)",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/senha/esqueci" : {
+      "post" : {
+        "operationId" : "esqueciSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EsqueciSenhaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Envia link de redefinição (resposta igual exista ou não o email)",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/senha/redefinir" : {
+      "post" : {
+        "operationId" : "redefinirSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RedefinirSenhaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Define a senha por link de convite ou de recuperação",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/totp" : {
+      "post" : {
+        "operationId" : "confirmarTotp",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TotpRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Segundo passo: código do app autenticador (também conclui a configuração)",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/clinica" : {
+      "get" : {
+        "operationId" : "obterClinica",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClinicaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dados da clínica do usuário",
+        "tags" : [ "Clínica" ]
+      },
+      "put" : {
+        "operationId" : "atualizarClinica",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClinicaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClinicaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atualiza os dados da clínica, inclusive o encarregado de dados (DPO)",
+        "tags" : [ "Clínica" ]
+      }
+    },
+    "/api/v1/equipamentos" : {
+      "get" : {
+        "operationId" : "listarEquipamentos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "unidadeId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EquipamentoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lista os equipamentos, opcionalmente de uma unidade",
+        "tags" : [ "Estrutura da clínica" ]
+      },
+      "post" : {
+        "operationId" : "criarEquipamento",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EquipamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipamentoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cadastra um equipamento (ex.: laser)",
+        "tags" : [ "Estrutura da clínica" ]
+      }
+    },
+    "/api/v1/equipamentos/{id}" : {
+      "get" : {
+        "operationId" : "obterEquipamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Detalhe de um equipamento",
+        "tags" : [ "Estrutura da clínica" ]
+      },
+      "put" : {
+        "operationId" : "atualizarEquipamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EquipamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atualiza ou desativa um equipamento",
+        "tags" : [ "Estrutura da clínica" ]
+      }
+    },
+    "/api/v1/parametros" : {
+      "get" : {
+        "operationId" : "listarParametros",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ParametroDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Parâmetros da clínica com valor atual e padrão",
+        "tags" : [ "Clínica" ]
+      }
+    },
+    "/api/v1/parametros/{chave}" : {
+      "put" : {
+        "operationId" : "alterarParametro",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "chave",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametroRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametroDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Altera um parâmetro conhecido",
+        "tags" : [ "Clínica" ]
+      }
+    },
+    "/api/v1/perfis" : {
+      "get" : {
+        "operationId" : "listarPerfis",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PerfilDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Os cinco perfis e as permissões de cada um",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/salas" : {
+      "get" : {
+        "operationId" : "listarSalas",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "unidadeId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SalaDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lista as salas, opcionalmente de uma unidade",
+        "tags" : [ "Estrutura da clínica" ]
+      },
+      "post" : {
+        "operationId" : "criarSala",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SalaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SalaDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria uma sala",
+        "tags" : [ "Estrutura da clínica" ]
+      }
+    },
+    "/api/v1/salas/{id}" : {
+      "get" : {
+        "operationId" : "obterSala",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SalaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Detalhe de uma sala",
+        "tags" : [ "Estrutura da clínica" ]
+      },
+      "put" : {
+        "operationId" : "atualizarSala",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SalaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SalaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atualiza ou desativa uma sala",
+        "tags" : [ "Estrutura da clínica" ]
+      }
+    },
     "/api/v1/sistema/info" : {
       "get" : {
         "operationId" : "info",
@@ -46,6 +1237,274 @@
         "security" : [ ],
         "summary" : "Nome e versão da API (público)",
         "tags" : [ "Sistema" ]
+      }
+    },
+    "/api/v1/unidades" : {
+      "get" : {
+        "operationId" : "listarUnidades",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/UnidadeDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lista as unidades",
+        "tags" : [ "Estrutura da clínica" ]
+      },
+      "post" : {
+        "operationId" : "criarUnidade",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnidadeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria uma unidade",
+        "tags" : [ "Estrutura da clínica" ]
+      }
+    },
+    "/api/v1/unidades/{id}" : {
+      "get" : {
+        "operationId" : "obterUnidade",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Detalhe de uma unidade",
+        "tags" : [ "Estrutura da clínica" ]
+      },
+      "put" : {
+        "operationId" : "atualizarUnidade",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnidadeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atualiza ou desativa uma unidade",
+        "tags" : [ "Estrutura da clínica" ]
+      }
+    },
+    "/api/v1/usuarios" : {
+      "get" : {
+        "operationId" : "listarUsuarios",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/UsuarioDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lista os usuários da clínica",
+        "tags" : [ "Usuários" ]
+      },
+      "post" : {
+        "operationId" : "criarUsuario",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UsuarioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria um usuário e envia o convite por email",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/usuarios/{id}" : {
+      "get" : {
+        "operationId" : "obterUsuario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Detalhe de um usuário",
+        "tags" : [ "Usuários" ]
+      },
+      "put" : {
+        "operationId" : "atualizarUsuario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UsuarioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atualiza perfis e dados ou desativa um usuário",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/usuarios/{id}/convite" : {
+      "post" : {
+        "operationId" : "reenviarConvite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Reenvia o convite de quem ainda não definiu a senha",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/usuarios/{id}/totp/redefinir" : {
+      "post" : {
+        "operationId" : "redefinirTotp",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Obriga o usuário a configurar o segundo fator de novo",
+        "tags" : [ "Usuários" ]
       }
     }
   },

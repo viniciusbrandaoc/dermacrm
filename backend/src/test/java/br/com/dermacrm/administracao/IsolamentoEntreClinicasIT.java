@@ -1,0 +1,94 @@
+package br.com.dermacrm.administracao;
+
+import static br.com.dermacrm.compartilhado.seguranca.Perfil.ADMINISTRADOR;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import br.com.dermacrm.Cenario;
+import br.com.dermacrm.Cenario.ClinicaDeTeste;
+import br.com.dermacrm.TesteDeIntegracao;
+import br.com.dermacrm.compartilhado.seguranca.Perfil;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+/** Pronto da fase 1: a clínica A não lê nem altera nada da clínica B. */
+@TesteDeIntegracao
+class IsolamentoEntreClinicasIT {
+
+    @Autowired
+    MockMvcTester mvc;
+
+    @Autowired
+    Cenario cenario;
+
+    ClinicaDeTeste a;
+    ClinicaDeTeste b;
+
+    @BeforeEach
+    void preparar() {
+        a = cenario.novaClinica();
+        b = cenario.novaClinica();
+    }
+
+    @Test
+    void listagensSoTrazemDadosDaPropriaClinica() throws Exception {
+        String token = a.token(ADMINISTRADOR);
+        for (String uri : new String[]{"/api/v1/unidades", "/api/v1/salas", "/api/v1/usuarios"}) {
+            String corpo = mvc.get().uri(uri).header("Authorization", "Bearer " + token).exchange().getResponse()
+                    .getContentAsString();
+            assertThat(corpo).as(uri).doesNotContain(b.unidadeId().toString()).doesNotContain(b.salaId().toString())
+                    .doesNotContain(b.usuario(Perfil.RECEPCAO).id().toString());
+        }
+    }
+
+    @Test
+    void lerRecursoDeOutraClinicaPeloIdDevolve404() {
+        String token = a.token(ADMINISTRADOR);
+        assertThat(get("/api/v1/unidades/" + b.unidadeId(), token)).hasStatus(404);
+        assertThat(get("/api/v1/salas/" + b.salaId(), token)).hasStatus(404);
+        assertThat(get("/api/v1/usuarios/" + b.usuario(Perfil.RECEPCAO).id(), token)).hasStatus(404);
+    }
+
+    @Test
+    void alterarRecursoDeOutraClinicaDevolve404() {
+        String token = a.token(ADMINISTRADOR);
+        assertThat(mvc.put().uri("/api/v1/unidades/" + b.unidadeId()).header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"nome\":\"Invadida\",\"endereco\":{}}"))
+                .hasStatus(404);
+        assertThat(mvc.post().uri("/api/v1/usuarios/" + b.usuario(Perfil.RECEPCAO).id() + "/totp/redefinir")
+                .header("Authorization", "Bearer " + token)).hasStatus(404);
+    }
+
+    @Test
+    void naoCriaSalaEmUnidadeDeOutraClinica() {
+        assertThat(mvc.post().uri("/api/v1/salas").header("Authorization", "Bearer " + a.token(ADMINISTRADOR))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"unidadeId\":\"" + b.unidadeId()
+                        + "\",\"nome\":\"Sala intrusa\",\"tipo\":\"CONSULTORIO\"}"))
+                .hasStatus(422);
+    }
+
+    @Test
+    void clinicaVemDoTokenNuncaDoCorpo() throws Exception {
+        var r = mvc.post().uri("/api/v1/unidades").header("Authorization", "Bearer " + a.token(ADMINISTRADOR))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"nome\":\"Unidade Nova\",\"clinicaId\":\"" + b.id()
+                        + "\",\"endereco\":{}}")
+                .exchange();
+        assertThat(r).hasStatus(201);
+        String id = com.jayway.jsonpath.JsonPath
+                .read(r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8), "$.id");
+        assertThat(get("/api/v1/unidades/" + id, a.token(ADMINISTRADOR))).hasStatus(200);
+        assertThat(get("/api/v1/unidades/" + id, b.token(ADMINISTRADOR))).hasStatus(404);
+    }
+
+    @Test
+    void cadaUmVeASuaPropriaClinica() {
+        assertThat(get("/api/v1/clinica", b.token(Perfil.RECEPCAO))).bodyJson().extractingPath("$.id").isEqualTo(b
+                .id().toString());
+    }
+
+    private org.springframework.test.web.servlet.assertj.MvcTestResult get(String uri, String token) {
+        return mvc.get().uri(uri).header("Authorization", "Bearer " + token).exchange();
+    }
+}

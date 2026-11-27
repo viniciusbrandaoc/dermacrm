@@ -21,7 +21,10 @@ Harness Engineering: montar, antes do código, o ambiente que faz o agente acert
 | Testes de integração com Testcontainers | `./mvnw verify` | cerca de 1 min | Pegou o starter errado do RabbitMQ (item 1) e o 403 no lugar de 401 (item 3) |
 | JaCoCo e Vitest com mínimo de 70% | `verify` e `test:cov` | junto dos testes | Pegou cobertura de 47% e 57% (itens 4 e 11) |
 | Contrato OpenAPI versionado | CI | segundos | Falha se a API mudou sem regenerar `docs/api/openapi.json` |
-| Playwright com axe | `make e2e` e CI | segundos | Página inicial sem violação WCAG AA em desktop e tablet |
+| Playwright com axe | `make e2e` e CI | segundos | Pegou contraste 4,25:1 e nome acessível errado (fase 1, item 15); a mensagem passou a apontar o elemento |
+| `PermissoesIT` (perfil × endpoint) | `./mvnw verify` | segundos | Achou um 500 real e endpoints fora da matriz (fase 1, itens 7 e 8) |
+| `EndpointsProtegidosTest` | `./mvnw verify` | menos de 1 s | Endpoint sem `@PreAuthorize` falha o build |
+| `IsolamentoEntreClinicasIT` | `./mvnw verify` | segundos | Clínica A não lê nem altera nada da B |
 | npm audit, OWASP Dependency Check, gitleaks | CI | minutos | npm audit pegou CVE alta em js-yaml (item 8) |
 
 ## 3. Guardas (hooks e permissões)
@@ -29,7 +32,7 @@ Harness Engineering: montar, antes do código, o ambiente que faz o agente acert
 | Guarda | O que faz | Caso real |
 |---|---|---|
 | `proteger.py` (antes de editar) | Bloqueia `docs/arquitetura/`, `.env*` e migration que já está na `main` | Testado com os três casos; bloqueia com motivo que o agente lê |
-| `formatar.sh` (depois de editar) | Spotless só no arquivo Java; Prettier e ESLint só no arquivo TS | Devolveu ao agente um `any` proibido (item 16). Medido: 7 a 8 s; estouro de 9 s vira checagem do CI (item 15) |
+| `formatar.sh` (depois de editar) | Spotless só no arquivo Java; Prettier e ESLint só no arquivo TS | Devolveu ao agente um `any` proibido (fase 0, item 16) e o aviso de fast refresh na hora da edição (fase 1, item 12). Medido: 7 a 8 s; estouro de 9 s vira checagem do CI |
 | `permissions` em `.claude/settings.json` | Libera build, teste e git do dia a dia; nega force push, push e merge na `main`, `reset --hard`, `terraform apply`, leitura de `.env` | Somado à guarda global do dono, que bloqueou o push do commit inicial (item 17) |
 | Guarda global `~/.claude/hooks/guarda.py` | Camada do dono, vale em todos os projetos | Bloqueou push na `main` e cópia de arquivo de segredos |
 
@@ -39,6 +42,6 @@ Harness Engineering: montar, antes do código, o ambiente que faz o agente acert
 |---|---|
 | `Makefile` | Um comando por ação: `infra`, `up`, `api`, `web`, `test`, `lint`, `e2e`, `api-client`, `verificar` |
 | `/fase`, `/verificar`, `/pr`, `/registrar` | Abrir fase, checar tudo, abrir PR no formato, registrar métricas e Cerebro |
-| `revisor-seguranca`, `revisor-arquitetura`, `pesquisa` | Subagentes só de leitura, usados nos casos de `workflows.md` |
+| `revisor-seguranca`, `revisor-arquitetura`, `pesquisa` | Subagentes só de leitura, usados nos casos de `workflows.md`. Na fase 1 o revisor de segurança achou 2 altos e 6 médios que os testes não pegavam (Bearer vencido no refresh, corrida no refresh, perfil demo numa staging) |
 | `TestDermaCrmApplication` | Sobe a API com a infraestrutura em Testcontainers, sem compose |
 | Cliente gerado (`@hey-api/openapi-ts`) | Front nunca escreve chamada HTTP à mão; contrato quebrado vira erro de tipo |

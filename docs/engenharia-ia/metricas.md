@@ -4,7 +4,8 @@ Uma linha por fase, preenchida durante o trabalho (comando `/registrar`). Tempos
 
 | Fase | Estimado | Real | Sessões | PRs | Retrabalho | Testes e arquitetura | Hooks | Guardas | Build e ambiente | Revisor seg. | Revisor arq. | CI | Tokens |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 Harness e base | 3,0 h | 1,4 h | 1 | 1 | 12 | 7 | 2 | 1 | 7 | n/a | ver PR | ver PR | n/d |
+| 0 Harness e base | 3,0 h | 1,1 h | 1 | 1 | 12 | 7 | 2 | 1 | 7 | n/a | 4 (2 corrigidos) | pendente | n/d |
+| 1 Núcleo de acesso | 4,0 h | 1,2 h | 1 | 1 | 14 | 9 | 1 | 0 | 3 | 14 (10 corrigidos) | (junto da fase 0) | pendente | n/d |
 
 ## Fase 0: o que cada sensor pegou
 
@@ -29,3 +30,28 @@ Uma linha por fase, preenchida durante o trabalho (comando `/registrar`). Tempos
 | 17 | Guarda global (`guarda.py`) | Push na `main`, cópia de `.env.example` e texto com comando de infraestrutura num heredoc | Push do commit inicial fica com o dono; `.env.example` é pendência do dono; texto longo vai pela ferramenta de escrita |
 
 Como contar: cada item soma 1 na coluna do sensor que o pegou (Testes e arquitetura: 1, 2, 3, 4, 9, 10, 11; Hooks: 15, 16; Guardas: 17; Build e ambiente: 5, 6, 7, 8, 12, 13, 14). Retrabalho soma os itens em que algo que o agente já tinha feito precisou ser refeito: 1 a 7, 9, 10, 11, 13 e 15.
+
+## Fase 1: o que cada sensor pegou
+
+| # | Sensor | O que pegou | Correção |
+|---|---|---|---|
+| 1 | Autorrevisão do agente | Exceção dentro da transação desfazia o contador de falhas: o bloqueio nunca aconteceria | Erro vira valor e é lançado depois do commit; teste de bloqueio |
+| 2 | Autorrevisão do agente | `@Version` primitivo com UUID da aplicação: todo `save` viraria `merge` recusado pelo Hibernate 7 | Versão `Long` |
+| 3 | `ddl-auto=validate` | `CHAR` na migration contra `VARCHAR` na entidade | `VARCHAR` |
+| 4 | Flyway | `sed` do agente gerou `VARVARCHAR` | Corrigido; lição de regex com borda |
+| 5 | PostgreSQL (teste de integração) | Segredo TOTP cifrado maior que a coluna | Coluna de 200 |
+| 6 | Testcontainers | Limite de requisições lia propriedades que o `@ServiceConnection` não preenche | `DataRedisConnectionDetails` |
+| 7 | `PermissoesIT` | 500 ao renomear sala para nome repetido | 409 `conflito-de-dados` no tratador |
+| 8 | `PermissoesIT` | Três endpoints fora da matriz | Linhas acrescentadas |
+| 9 | `PermissoesIT` | Correção nova (revogação por usuário) derrubou o token usado pelo próprio teste | Usuário alvo separado no `Cenario` |
+| 10 | Compilador | `getContentAsString` sem `throws` (**repetido da fase 0**) | Armadilha na skill `qa-testes` |
+| 11 | Compilador | Substituição de texto do agente não casou porque o hook já tinha reformatado o arquivo | Regex tolerante a quebra de linha |
+| 12 | Hook de lint | `react-refresh/only-export-components` no momento da edição | Constantes em `lib/rotulos.ts` e `app/layout/menu.ts` |
+| 13 | Prettier no CI (antecipado) | Arquivo e2e da fase 0 fora do padrão | Corrigido nas duas branches |
+| 14 | Playwright | Seletor ambíguo (botão Editar tem o nome da sala) | `exact: true` |
+| 15 | axe (Playwright) | Contraste 4,25:1 no aviso de sucesso e nome acessível sem o texto visível | Sem `richColors`; `aria-label` com o texto visível. Sensor passou a mostrar o elemento |
+| 16 | Flyway (demo) | Checksum: o agente editou a V2 já aplicada na demo | Trigger movida para V3; V2 restaurada |
+| 17 | Revisor de segurança | 2 altos, 6 médios, 6 baixos (ver ADR 007) | 10 corrigidos com teste; 4 riscos aceitos e registrados |
+| 18 | Revisor de arquitetura | Raiz do módulo sem API pública, enum de domínio no DTO, regras de camada faltando, imagens sem versão | Regras de ArchUnit e versões fixadas; os dois primeiros entram na fase 2 |
+
+Testes ao fim da fase 1: 192 no backend (cobertura de linhas 87%), 42 no frontend (93%), 10 cenários e2e com axe em desktop e tablet.

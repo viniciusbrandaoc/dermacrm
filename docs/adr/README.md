@@ -10,5 +10,6 @@ ADR 001 a 003 vêm do documento de arquitetura (seção 10) e não mudam. As seg
 | [004](004-outbox-com-spring-modulith.md) | Outbox pelo registro de eventos do Spring Modulith | Aceito | Não (detalha 5.3) |
 | [005](005-rustfs-no-lugar-do-minio.md) | RustFS no lugar do MinIO no ambiente local | Aceito | Sim (4.3, 9) |
 | [006](006-versoes-e-ferramentas.md) | Versões das bibliotecas e formatador | Aceito | Sim (detalhes de ferramenta) |
+| [007](007-autenticacao-e-isolamento.md) | Autenticação, isolamento por clínica e auditoria | Aceito | Não (detalha 6.1, 6.2 e 6.4) |
 
 Modelo: Contexto, Decisão, Alternativas, Consequências.
