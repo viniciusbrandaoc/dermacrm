@@ -67,4 +67,4 @@ Testes ao fim da fase 1: 192 no backend (87% de cobertura) e 42 no frontend (93%
 * **Falar:** o plano saiu do `/planejar`; toda divergência do documento virou ADR; o merge na `main` é sempre de um de nós; a guarda bloqueou o agente de fazer push na `main`.
 
 ### 12. Próximos passos (30 s)
-* Lembretes da agenda, lista de espera, prontuário com mapa corporal e fotos, pacotes, CRM, financeiro, painel e operação na AWS.
+* Lembretes da agenda, lista de espera, receitas em PDF, pacotes, CRM, financeiro, painel e operação na AWS.

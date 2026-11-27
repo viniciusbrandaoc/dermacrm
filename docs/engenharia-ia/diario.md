@@ -51,3 +51,11 @@ Decisões, erros do agente e como o harness foi ajustado depois de cada um. Quan
 
 **Decisão:** o teto de login virou configuração (`dermacrm.seguranca.limite-login-por-minuto`, padrão 10). Só o e2e do CI sobe para 60, porque todos os navegadores do Playwright saem do mesmo IP.
 
+## 2026-11-27, sessão 1, fase 3 (prontuário)
+
+**Pedido do dono:** "agora faz o prontuário". Entrou anamnese em JSONB, evolução com rascunho, assinatura e invalidação, CID 10, mapa corporal em SVG próprio, lesões, fotos clínicas e dermatoscópicas com comparação lado a lado, `log_acesso` em toda leitura e triggers que impedem apagar o prontuário. Ficaram de fora receita e atestado em PDF e anexos de laudo.
+
+**Divergência registrada (ADR 008):** o upload passa pela API, que recodifica a foto e descarta EXIF e GPS antes de gravar; o documento previa upload direto por URL assinada com limpeza assíncrona, o que deixaria a foto com localização no bucket por um tempo.
+
+**Teste com infraestrutura real:** o S3 (RustFS) entrou no Testcontainers; o teste baixa a foto pela URL assinada, confere que não tem GPS e que sem assinatura o bucket responde 403.
+
