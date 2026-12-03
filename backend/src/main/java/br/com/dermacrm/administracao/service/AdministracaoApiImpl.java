@@ -119,4 +119,10 @@ class AdministracaoApiImpl implements AdministracaoApi {
     private static Recurso recurso(Equipamento e) {
         return new Recurso(e.getId(), e.getUnidadeId(), e.getNome(), e.getTipo().name(), e.isAtivo());
     }
+
+    @Override
+    public java.util.Map<UUID, String> nomesDeUsuarios(java.util.Collection<UUID> ids) {
+        return usuarios.findAllById(ids).stream().collect(java.util.stream.Collectors.toMap(Usuario::getId,
+                Usuario::getNome));
+    }
 }

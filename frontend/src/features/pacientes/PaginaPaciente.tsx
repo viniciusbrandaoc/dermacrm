@@ -25,11 +25,13 @@ import { Abas, type DefinicaoDeAba } from '@/components/Abas';
 import { FinanceiroDoPaciente } from '@/features/financeiro/FinanceiroDoPaciente';
 import { PacotesDoPaciente } from '@/features/procedimentos/PacotesDoPaciente';
 import { TermosDoPaciente } from '@/features/procedimentos/TermosDoPaciente';
+import { BotaoExportarDados } from '@/features/lgpd/BotaoExportarDados';
+import { PedidosDoTitular } from '@/features/lgpd/PedidosDoTitular';
 import { LinhaDoTempo } from './LinhaDoTempo';
 import { apenasDigitos, cpfValido, formatarCpf, formatarTelefone } from '@/lib/mascaras';
 import { useSessao } from '@/stores/sessao';
 
-type AbaDoPaciente = 'cadastro' | 'linha-do-tempo' | 'pacotes' | 'termos' | 'financeiro';
+type AbaDoPaciente = 'cadastro' | 'linha-do-tempo' | 'pacotes' | 'termos' | 'financeiro' | 'pedidos';
 
 const SEXOS = {
   FEMININO: 'Feminino',
@@ -121,6 +123,7 @@ export function PaginaPaciente() {
     ...(podeVerTermos ? [{ valor: 'termos' as const, rotulo: 'Termos' }] : []),
     ...(podeVerFinanceiro ? [{ valor: 'financeiro' as const, rotulo: 'Financeiro' }] : []),
   ];
+  abas.push({ valor: 'pedidos', rotulo: 'Pedidos do titular' });
   const abaAtiva = abas.some((a) => a.valor === aba) ? aba : 'cadastro';
   return (
     <section className="max-w-4xl">
@@ -148,6 +151,7 @@ export function PaginaPaciente() {
             <h1 className="text-2xl font-semibold">{consulta.data.nomeSocial ?? consulta.data.nome}</h1>
             <Badge variant="outline">{consulta.data.idade} anos</Badge>
             {!consulta.data.ativo && <Badge variant="secondary">Inativo</Badge>}
+            <BotaoExportarDados pacienteId={id ?? ''} />
             {podeVerProntuario && (
               <Button variant="outline" size="sm" className="ml-auto" asChild>
                 <Link to={`/pacientes/${id}/prontuario`}>Abrir prontuário</Link>
@@ -159,6 +163,7 @@ export function PaginaPaciente() {
             {abaAtiva === 'pacotes' && <PacotesDoPaciente pacienteId={id ?? ''} />}
             {abaAtiva === 'termos' && <TermosDoPaciente pacienteId={id ?? ''} />}
             {abaAtiva === 'financeiro' && <FinanceiroDoPaciente pacienteId={id ?? ''} />}
+            {abaAtiva === 'pedidos' && <PedidosDoTitular pacienteId={id ?? ''} />}
             {abaAtiva === 'cadastro' && <FormularioPaciente paciente={consulta.data} />}
           </Abas>
         </>

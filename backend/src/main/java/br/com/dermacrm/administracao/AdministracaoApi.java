@@ -42,4 +42,7 @@ public interface AdministracaoApi {
      * {@code agenda.lembretes-horas}), da maior para a menor, sem repetição nem zero.
      */
     List<Integer> lembretesHoras();
+
+    /** Nomes dos usuários da clínica atual pelos ids (relatório do DPO). Id de outra clínica não aparece. */
+    java.util.Map<UUID, String> nomesDeUsuarios(java.util.Collection<UUID> ids);
 }

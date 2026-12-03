@@ -15,12 +15,15 @@ import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
 import br.com.dermacrm.compartilhado.seguranca.Perfil;
 import br.com.dermacrm.notificacoes.domain.MensagemEnviada;
 import br.com.dermacrm.notificacoes.repository.MensagemRepository;
+import br.com.dermacrm.notificacoes.service.AnonimizacaoDeAvisosDeLead;
 import br.com.dermacrm.notificacoes.service.NotificacoesService;
 import java.time.Instant;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Consumidor idempotente e a simulação da resposta do paciente, com banco e API reais. */
@@ -39,6 +42,10 @@ class NotificacoesIT {
     MockMvcTester mvc;
     @Autowired
     Cenario cenario;
+    @Autowired
+    AnonimizacaoDeAvisosDeLead anonimizacaoDeAvisos;
+    @Autowired
+    JdbcTemplate jdbc;
 
     ClinicaDeTeste clinica;
 
@@ -60,6 +67,24 @@ class NotificacoesIT {
 
         assertThat(aposOPrimeiro).as("a primeira entrega gera mensagem").isPositive();
         assertThat(confirmacoes()).as("a segunda entrega do mesmo evento não gera nada").isEqualTo(aposOPrimeiro);
+    }
+
+    @Test
+    void avisoDeLeadAntigoPerdeONomeDoLeadNoJobDiario() {
+        UUID antigo = sistema.comoClinica(clinica.id(), () -> {
+            var m = new MensagemEnviada(MensagemEnviada.Canal.SISTEMA, MensagemEnviada.Tipo.AVISO_LEAD, "Recepção",
+                    "Novo lead: Fulana de Tal (origem SITE). Entre em contato.", null, null, 1, null);
+            m.paraClinica(clinica.id());
+            return mensagens.save(m).getId();
+        });
+        jdbc.update("update mensagem_enviada set criado_em = ? where id = ?", java.sql.Timestamp.from(Instant.now()
+                .minusSeconds(3L * 365 * 24 * 3600)), antigo);
+
+        anonimizacaoDeAvisos.anonimizarAntigos(Instant.now());
+
+        String conteudo = jdbc.queryForObject("select conteudo from mensagem_enviada where id = ?", String.class,
+                antigo);
+        assertThat(conteudo).doesNotContain("Fulana");
     }
 
     @Test

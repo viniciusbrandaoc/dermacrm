@@ -8,6 +8,12 @@ Uma linha por fase, preenchida durante o trabalho (comando `/registrar`). Tempos
 | 1 Núcleo de acesso | 4,0 h | 1,2 h | 1 | 1 | 14 | 9 | 1 | 0 | 3 | 14 (10 corrigidos) | (junto da fase 0) | verde (o e2e falhou 1 vez por limite do Maven Central) | n/d |
 | 2 Pacientes e agenda (parcial: sem lembretes nem linha do tempo) | 3 h | 2 h | 1 | 1 | 15 | 9 | 1 | 1 | 4 | n/a | n/a | pendente | n/d |
 | 3 Prontuário (sem PDFs nem laudos) | 3 h | 1,5 h | 1 | 1 | 2 | 1 | 1 | 0 | 0 | ver PR | n/a | pendente | n/d |
+| 2 Lembretes, lista de espera e linha do tempo (PR #6) | n/d | 0,5 h (08:34 a 09:00) | 1 de 5 em paralelo | 1 | 5 | n/d | n/d | n/d | n/d | 0 alto; 2 médios e 3 baixos corrigidos | revisor: 4 baixos | verde | n/d |
+| 3 Receita, atestado e laudo em PDF (PR #8) | n/d | 0,4 h (08:32 a 08:57) | 1 de 5 | 1 | 5 | n/d | n/d | n/d | n/d | 0 alto; 2 médios e 3 baixos corrigidos | n/a | verde | n/d |
+| Identidade CEUB (PR #7) | n/d | 0,1 h (08:55 a 08:56) | 1 de 5 | 1 | 0 | n/d | n/d | n/d | 1 (CVE em cross-spawn) | n/a | n/a | verde | n/d |
+| 4 Procedimentos, pacotes e termos (PR #9) | n/d | 0,3 h (08:58 a 09:17) | 1 de 5 | 1 | 5 | n/d | n/d | n/d | n/d | 0 alto; 3 médios e 2 baixos corrigidos | n/a | verde | n/d |
+| 5 a 7 CRM, financeiro e painel (PR #11) | n/d | 0,5 h (09:16 a 09:47) | 3 de 5 | 1 | 7 | n/d | n/d | n/d | n/d | fase 6: 1 alto corrigido; fase 5: achados corrigidos (6 itens no commit) | n/a | pendente | n/d |
+| 9 Hospedagem e operação (PR #10) | n/d | 1 h (08:48 a 09:59) | 1 de 5 | 1 | 4 | n/d | n/d | 1 (Trivy) | n/d | 1 alto e 1 médio corrigidos, baixos de HSTS e CSP | n/a | pendente | n/d |
 
 ## Fase 0: o que cada sensor pegou
 
@@ -97,3 +103,22 @@ Testes com a agenda: 268 no backend (8 da agenda, inclusive 4 reservas simultân
 
 Testes com o prontuário: 338 no backend (10 de integração do prontuário com S3 real em Testcontainers, matriz de permissões com 233 casos, 5 do processador de imagem), 72 no frontend, 18 cenários e2e com axe.
 
+
+## Dia 03/12 (fases 2 a 9, em paralelo)
+
+Cinco implementadores trabalharam em worktrees separadas no mesmo dia, por pedido do dono por causa do prazo da entrega (ver `workflows.md`). Os tempos acima vêm do `git log` das branches `claude/*` (primeiro e último commit de cada fase) e se sobrepõem: somados passariam de 3 horas, o relógio real foi de cerca de 1,5 hora. "Retrabalho" aqui é o número de achados de auditoria corrigidos, tirado das descrições dos PRs #6 a #11 e dos commits `fix`. Onde o PR não detalha a contagem, a coluna diz n/d. Tokens: não medidos.
+
+| # | Sensor | O que pegou | Correção |
+|---|---|---|---|
+| 1 | Auditor de segurança, fase 2 | Linha do tempo devolvia o prontuário inteiro; telefone e observação visíveis a quem só lê a lista de espera | Resumo das evoluções assinadas por rota própria com `log_acesso`; telefone mascarado |
+| 2 | Auditor de segurança, documentos | Título do laudo na URL; endpoints por id sem checar o isolamento | Título fora da URL; isolamento coberto em `DocumentosIT` |
+| 3 | Auditor de segurança, procedimentos | IP do termo vindo do cliente; registros mutáveis no banco; recepção lendo termos | IP validado no servidor; triggers; permissão `TERMO_LER` |
+| 4 | Auditor de segurança, CRM | Simulação aberta a qualquer perfil; conversão de lead sem `PACIENTE_EDITAR`; leituras sem `PACIENTE_LER` | Simulação só em demo e com `LEAD_EDITAR` e `AGENDA_EDITAR`; permissões completadas |
+| 5 | Auditor de segurança, financeiro (alto) | Cobrança de orçamento aceitava valor diferente do total; estorno deixava o pacote pago; token de demonstração previsível | Cobrança exige o total e só uma viva; estorno desfaz o pacote; token aleatório (`FinanceiroIT`) |
+| 6 | Auditor de segurança, hospedagem (alto) | Senha da demo pública com o segundo fator desligado; IP real atrás do túnel; CSP larga | Senha gerada por instalação e recusa da padrão em `prod`; `CF-Connecting-IP` só da rede privada; CSP e HSTS mais estreitos |
+| 7 | Teste de integração | Deadlock entre duas reservas simultâneas respondia 500 | Resposta 409 |
+| 8 | npm audit | Alerta crítico em `cross-spawn` | `overrides` para a 7.1.2 |
+| 9 | CI (Trivy) | Vulnerabilidade alta corrigível nas imagens bloqueia a entrega | Triagem pelo dono; a regra não foi afrouxada |
+| 10 | Prettier no CI | Arquivo de cabeçalhos do nginx fora do padrão | Formatado |
+
+Testes ao fim do dia: 719 execuções no backend (`./mvnw verify` na integração das fases 5 a 7) e 118 no frontend.

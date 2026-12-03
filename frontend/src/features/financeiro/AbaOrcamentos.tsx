@@ -8,6 +8,7 @@ import { mensagemDeErro } from '@/api/erros';
 import {
   aprovarOrcamentoMutation,
   atualizarOrcamentoMutation,
+  baixarOrcamentoOptions,
   criarOrcamentoMutation,
   enviarOrcamentoMutation,
   excluirOrcamentoMutation,
@@ -24,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { daOperacao, formatarData, formatarMoeda, lerNumero } from '@/features/procedimentos/formato';
+import { useBaixarPdf } from '@/lib/baixarPdf';
 import { useSessao } from '@/stores/sessao';
 import { FormularioCobranca } from './AbaCobrancas';
 import { STATUS_DO_ORCAMENTO, VARIANTE_DO_ORCAMENTO } from './rotulos';
@@ -74,6 +76,7 @@ type Acao = { tipo: 'detalhe' | 'aprovar' | 'excluir' | 'cobrar'; orcamento: Orc
 
 /** Aba "Orçamentos": CRUD do rascunho e o ciclo enviar, aprovar ou recusar. */
 export function AbaOrcamentos() {
+  const { baixando, baixar } = useBaixarPdf();
   const podeEditar = useSessao((s) => s.pode('ORCAMENTO_EDITAR'));
   const podeDecidir = useSessao((s) => s.pode('FINANCEIRO_EDITAR'));
   const podeCobrar = useSessao((s) => s.pode('COBRANCA_CRIAR'));
@@ -140,6 +143,21 @@ export function AbaOrcamentos() {
                       onClick={() => setAcao({ tipo: 'detalhe', orcamento: o })}
                     >
                       Detalhes
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={baixando === o.id}
+                      aria-label={`Baixar PDF do orçamento de ${o.pacienteNome}`}
+                      onClick={() =>
+                        void baixar(
+                          o.id ?? '',
+                          `orcamento-${(o.id ?? '').slice(0, 8)}.pdf`,
+                          baixarOrcamentoOptions({ path: { id: o.id ?? '' } }),
+                        )
+                      }
+                    >
+                      Baixar PDF
                     </Button>
                     {podeEditar && o.status === 'RASCUNHO' && (
                       <>

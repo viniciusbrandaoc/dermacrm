@@ -21,6 +21,7 @@ const TIPOS: Record<Tipo, string> = {
   LEMBRETE: 'Lembrete',
   CANCELAMENTO: 'Cancelamento',
   AVISO_LEAD: 'Aviso de lead',
+  RETORNO: 'Retorno',
 };
 const CANAIS: Record<Canal, string> = { WHATSAPP: 'WhatsApp', EMAIL: 'Email', SISTEMA: 'Aviso interno' };
 const RESPOSTAS = { CONFIRMOU: 'Paciente confirmou', CANCELOU: 'Paciente cancelou' } as const;

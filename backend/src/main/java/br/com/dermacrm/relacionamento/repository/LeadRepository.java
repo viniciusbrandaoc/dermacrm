@@ -14,6 +14,11 @@ public interface LeadRepository extends JpaRepository<Lead, UUID> {
     @Query("select l from Lead l where :status is null or l.status = :status order by l.criadoEm desc")
     List<Lead> porStatus(StatusLead status);
 
+    /** Leads da clínica atual que nunca viraram paciente, sem atividade (atualizado_em) desde antes do limite e ainda com dado pessoal. */
+    @Query("select l from Lead l where l.status <> br.com.dermacrm.relacionamento.domain.StatusLead.CONVERTIDO "
+            + "and l.atualizadoEm < :limite and l.anonimizadoEm is null")
+    List<Lead> paraAnonimizar(Instant limite);
+
     @Query("select count(l) from Lead l where l.criadoEm >= :de and l.criadoEm < :ate")
     long criadosNoPeriodo(Instant de, Instant ate);
 

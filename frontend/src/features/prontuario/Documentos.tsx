@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { salvarArquivo } from '@/lib/baixarPdf';
 import { useSessao } from '@/stores/sessao';
 import { ehConsulta, formatarData, formatarDataHora, PADRAO_CID } from './prontuario';
 
@@ -63,16 +64,6 @@ export function Documentos({ pacienteId }: { pacienteId: string }) {
       <ListaDeLaudos pacienteId={pacienteId} />
     </section>
   );
-}
-
-/** Baixa o PDF gerado pelo servidor sem expor o token em URL: o blob vem pelo cliente gerado. */
-function salvarArquivo(blob: Blob, nome: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = nome;
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 function useBaixarPdf() {

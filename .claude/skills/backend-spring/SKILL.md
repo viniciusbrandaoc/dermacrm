@@ -1,6 +1,6 @@
 ---
 name: backend-spring
-description: Convenções do backend do DermaCRM (Spring Boot 4, Spring Modulith, camadas controller service repository domain, DTO com MapStruct, Problem Details, Outbox e eventos, Resilience4j, adaptadores de integração, Flyway). Use ao criar ou alterar qualquer código Java, migration ou configuração do backend.
+description: Convenções do backend do DermaCRM (Spring Boot 4, Spring Modulith, camadas controller service repository domain, DTO com MapStruct, Problem Details, Outbox e eventos, adaptadores de integração, Flyway, módulos painel e notificações). Use ao criar ou alterar qualquer código Java, migration ou configuração do backend.
 ---
 
 # Backend Spring do DermaCRM
@@ -10,8 +10,8 @@ description: Convenções do backend do DermaCRM (Spring Boot 4, Spring Modulith
 ```
 <modulo>/
   package-info.java        @ApplicationModule
-  PacienteApi.java          interface pública (outros módulos só veem isto)
-  PacienteCadastrado.java   evento (record)
+  PacientesApi.java         interface pública (outros módulos só veem isto)
+  AgendamentoCriado.java    evento (record), no pacote raiz do módulo que o publica
   controller/               @RestController, DTOs de entrada e saída, mapper MapStruct
   service/                  regras e @Transactional; implementa a Api
   repository/               Spring Data JPA
@@ -21,6 +21,8 @@ description: Convenções do backend do DermaCRM (Spring Boot 4, Spring Modulith
 `compartilhado` expõe só os subpacotes com `@NamedInterface` (`web`, `dominio`, `log`, `seguranca`, `auditoria`).
 
 Sensores: `ModularidadeTest` (Spring Modulith) e `ArquiteturaTest` (ArchUnit). Se falharem, corrija o desenho, nunca o teste.
+
+Módulos reais: `administracao`, `pacientes`, `agenda`, `prontuario`, `procedimentos`, `relacionamento`, `financeiro`, `notificacoes`, `painel`, `lgpd` e `compartilhado`. Dependências conferidas em `docs/arquitetura-c4/03-componentes-backend.md`. `painel` só lê pelas `*Api` dos outros e não tem tabela nem migration. `prontuario` e `notificacoes` não expõem `*Api`.
 
 ## Regras
 * Controller só fala com service; recebe e devolve DTO (record), nunca entidade.
@@ -34,16 +36,20 @@ Sensores: `ModularidadeTest` (Spring Modulith) e `ArquiteturaTest` (ArchUnit). S
 * Spring Boot 4: starters modulares (`spring-boot-starter-webmvc`, `-flyway`, `-rabbitmq`; `-amqp` é o cliente AMQP 1.0 genérico, não use). Jackson 3 (`tools.jackson`). Testes MVC precisam de `spring-boot-starter-webmvc-test`; `@AutoConfigureMockMvc` vem de `org.springframework.boot.webmvc.test.autoconfigure`.
 
 ## Eventos e Outbox (ADR 004)
-* Publique com `ApplicationEventPublisher` dentro da transação. O registro de publicações do Spring Modulith (tabela `event_publication`) é o Outbox.
-* Consumidor interno: `@ApplicationModuleListener` (assíncrono, transação própria, após o commit).
-* Evento para o RabbitMQ: anote o record com `@Externalized("dermacrm.eventos::<chave>")`. Exchange topic `dermacrm.eventos`, uma fila por consumidor, DLQ `<fila>.dlq`.
-* Consumidor idempotente: grava o id do evento processado (`evento_processado`) na mesma transação do efeito; repetido é ignorado. 3 tentativas com espera crescente, depois DLQ.
+* Publique com `ApplicationEventPublisher` dentro da transação. O registro de publicações do Spring Modulith (tabela `event_publication`) é o Outbox; publicação incompleta é reenviada na subida.
+* Consumidor interno: `@ApplicationModuleListener` (assíncrono, transação própria, após o commit), como em `notificacoes/service/OuvintesDeEventos.java`.
+* Evento para o RabbitMQ: anote o record com `@Externalized("dermacrm.eventos::<chave>")`, por exemplo `agenda.lembrete.devido`.
+* Consumidor idempotente: grava a chave do evento tratado na mesma transação do efeito e ignora o repetido (`NotificacoesService`). Falha de envio vira status `FALHA` após 3 tentativas; não há DLQ própria no RabbitMQ.
+* Eventos já publicados e ainda sem consumidor: `AgendamentoRemarcado`, `ProcedimentoRealizado`, `TermoAssinado`, `PagamentoConfirmado`.
+* Tarefa agendada que dispara evento usa `@Scheduled` com `@SchedulerLock` (ShedLock) e unicidade no banco (`lembrete_emitido`), como `LembretesAgendados`.
 
 ## Integrações (adaptador)
-Interface no módulo (`EnviadorWhatsApp`), implementação real e falsa, escolhida por propriedade (`dermacrm.integracoes.whatsapp=falso|real`). Falsa é o padrão em dev, teste e demo. Real com Resilience4j (`@TimeLimiter`, `@Retry` com espera exponencial, `@CircuitBreaker`). Webhook: valida assinatura antes de tudo e é idempotente.
+Interface no `adapter/` do módulo, implementação real e falsa escolhidas por `@ConditionalOnProperty`: `CanalWhatsApp` (`WhatsAppFalso`), `GatewayDePagamento` (`GatewayFalso` por padrão, `GatewayAsaas` com `dermacrm.financeiro.gateway=asaas`), `ConsultaCep` (`ViaCep` com timeout de 2 s e 3 s, `CepFalso`), `ArmazenamentoDeArquivos` (S3). Falso é o padrão em dev, teste e demo. Não há Resilience4j no `pom.xml`: não o adicione sem ADR; use timeout curto e falha que não derruba a tela (o cadastro segue sem CEP).
+
+Webhook de pagamento (`POST /api/v1/webhooks/pagamentos`): único endpoint público de negócio. Valida o token do cabeçalho em tempo constante antes de tudo, sem token configurado fora de `local` e `demo` fica fechado, é idempotente pelo id do evento e roda no tenant da cobrança (`OperacaoDeSistema`). Simulações (`SimulacaoDePagamentoController`, `MensagemSimulacaoController`) só nos perfis `local` e `demo`.
 
 ## Cache
-Só catálogo, profissionais, salas, convênios (TTL 10 min, `@CacheEvict` na alteração) e disponibilidade da agenda (60 s). Nunca prontuário nem foto.
+Não há cache de aplicação implementado nesta entrega (o documento prevê catálogo e disponibilidade; fica para depois). O Redis hoje serve ao limite de requisições. Nunca cachear prontuário nem foto.
 
 ## Logs
 JSON estruturado (logstash) com `correlacaoId` no MDC. Nunca logar dado clínico; CPF, telefone e email só com `Mascara`.

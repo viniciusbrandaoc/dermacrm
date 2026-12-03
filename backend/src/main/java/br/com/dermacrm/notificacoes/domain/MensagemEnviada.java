@@ -21,7 +21,7 @@ public class MensagemEnviada extends EntidadeDaClinica {
     }
 
     public enum Tipo {
-        CONFIRMACAO, LEMBRETE, CANCELAMENTO, AVISO_LEAD
+        CONFIRMACAO, LEMBRETE, CANCELAMENTO, AVISO_LEAD, RETORNO
     }
 
     public enum Status {
@@ -44,7 +44,7 @@ public class MensagemEnviada extends EntidadeDaClinica {
     private Status status;
     @Column(nullable = false, updatable = false)
     private String destino;
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private String conteudo;
     @Column(name = "paciente_id", updatable = false)
     private UUID pacienteId;

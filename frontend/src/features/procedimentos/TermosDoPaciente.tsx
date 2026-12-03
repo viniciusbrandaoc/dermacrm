@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { mensagemDeErro } from '@/api/erros';
 import {
   assinarTermoMutation,
+  baixarTermoOptions,
   listarModelosOptions,
   listarTermosOptions,
 } from '@/api/gerado/@tanstack/react-query.gen';
@@ -16,6 +17,7 @@ import { Cabecalho, ListaComEstados } from '@/components/ListaComEstados';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useBaixarPdf } from '@/lib/baixarPdf';
 import { useSessao } from '@/stores/sessao';
 import { daOperacao, formatarDataHora } from './formato';
 
@@ -35,6 +37,7 @@ export function TermosDoPaciente({ pacienteId }: { pacienteId: string }) {
   const consulta = useQuery({ ...listarTermosOptions({ path: { pacienteId } }), enabled: podeLer });
   const [assinando, setAssinando] = useState(false);
   const [vendo, setVendo] = useState<TermoAssinadoDto | null>(null);
+  const { baixando, baixar } = useBaixarPdf();
   return (
     <div>
       <Cabecalho
@@ -64,7 +67,7 @@ export function TermosDoPaciente({ pacienteId }: { pacienteId: string }) {
                     <TableCell>v{t.versaoTexto}</TableCell>
                     <TableCell>{t.nomeAssinante}</TableCell>
                     <TableCell>{formatarDataHora(t.assinadoEm)}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="space-x-1 text-right">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -72,6 +75,21 @@ export function TermosDoPaciente({ pacienteId }: { pacienteId: string }) {
                         onClick={() => setVendo(t)}
                       >
                         Ver
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={baixando === t.id}
+                        aria-label={`Baixar PDF de ${t.titulo}`}
+                        onClick={() =>
+                          void baixar(
+                            t.id ?? '',
+                            `termo-${(t.id ?? '').slice(0, 8)}.pdf`,
+                            baixarTermoOptions({ path: { id: t.id ?? '' } }),
+                          )
+                        }
+                      >
+                        Baixar PDF
                       </Button>
                     </TableCell>
                   </TableRow>

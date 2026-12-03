@@ -14,6 +14,7 @@ import br.com.dermacrm.notificacoes.repository.MensagemRepository;
 import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.relacionamento.LeadCriado;
 import br.com.dermacrm.relacionamento.RelacionamentoApi;
+import br.com.dermacrm.relacionamento.RetornoDevido;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -80,9 +81,15 @@ public class NotificacoesService {
     public void aoCriarLead(LeadCriado e) {
         processar("lead-criado:" + e.leadId(), e.clinicaId(), () -> relacionamento.lead(e.leadId()).ifPresent(
                 l -> mensagens.save(new MensagemEnviada(Canal.SISTEMA, Tipo.AVISO_LEAD, "Recepção",
-                        "Novo lead: " + l.nome() + " (origem " + l.origem() + ")" + ". Entre em contato.",
+                        "Novo lead recebido (origem " + l.origem() + "). Entre em contato.",
                         null, null, 1,
                         null))));
+    }
+
+    /** WhatsApp (falso na demonstração) com o texto curto da regra; o texto não leva dado clínico. */
+    public void aoDevidoRetorno(RetornoDevido e) {
+        processar("retorno:" + e.retornoId(), e.clinicaId(), () -> relacionamento.retorno(e.retornoId()).ifPresent(
+                r -> avisarPaciente(Tipo.RETORNO, r.pacienteId(), null, r.mensagem())));
     }
 
     private void processar(String chaveDoEvento, UUID clinicaId, Runnable tratamento) {
@@ -139,6 +146,7 @@ public class NotificacoesService {
             case LEMBRETE -> "Lembrete de atendimento";
             case CANCELAMENTO -> "Atendimento cancelado";
             case AVISO_LEAD -> "Novo lead";
+            case RETORNO -> "Hora do seu retorno";
         };
     }
 

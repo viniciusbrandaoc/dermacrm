@@ -1,5 +1,6 @@
 package br.com.dermacrm.procedimentos.service;
 
+import br.com.dermacrm.compartilhado.dominio.LinhaDeExportacao;
 import br.com.dermacrm.compartilhado.web.Erros;
 import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.procedimentos.ProcedimentoRealizado;
@@ -8,9 +9,11 @@ import br.com.dermacrm.procedimentos.domain.Pacote;
 import br.com.dermacrm.procedimentos.domain.Procedimento;
 import br.com.dermacrm.procedimentos.domain.SessaoPacote;
 import br.com.dermacrm.procedimentos.domain.StatusPacote;
+import br.com.dermacrm.procedimentos.repository.AplicacaoProdutoRepository;
 import br.com.dermacrm.procedimentos.repository.PacoteRepository;
 import br.com.dermacrm.procedimentos.repository.ProcedimentoRepository;
 import br.com.dermacrm.procedimentos.repository.SessaoPacoteRepository;
+import br.com.dermacrm.procedimentos.repository.TermoConsentimentoRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -40,9 +43,14 @@ public class PacotesService implements ProcedimentosApi {
     private final ProcedimentoRepository procedimentos;
     private final PacientesApi pacientes;
     private final ApplicationEventPublisher eventos;
+    private final TermoConsentimentoRepository termos;
+    private final AplicacaoProdutoRepository aplicacoes;
 
     PacotesService(PacoteRepository pacotes, SessaoPacoteRepository sessoes, ProcedimentoRepository procedimentos,
-            PacientesApi pacientes, ApplicationEventPublisher eventos) {
+            PacientesApi pacientes, ApplicationEventPublisher eventos, TermoConsentimentoRepository termos,
+            AplicacaoProdutoRepository aplicacoes) {
+        this.termos = termos;
+        this.aplicacoes = aplicacoes;
         this.pacotes = pacotes;
         this.sessoes = sessoes;
         this.procedimentos = procedimentos;
@@ -172,5 +180,26 @@ public class PacotesService implements ProcedimentosApi {
 
     private void exigirPaciente(UUID pacienteId) {
         pacientes.resumo(pacienteId).orElseThrow(() -> new Erros.NaoEncontrado("Paciente"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId) {
+        var linhasDePacote = pacotes.doPaciente(pacienteId).stream().map(p -> LinhaDeExportacao.de("id", p.getId(),
+                "procedimentoId", p.getProcedimentoId(), "quantidade", p.getQuantidade(), "sessoesUsadas", p
+                        .getSessoesUsadas(),
+                "valorTotal", p.getValorTotal(), "validade", p.getValidade(), "pagoEm", p
+                        .getPagoEm(),
+                "canceladoEm", p.getCanceladoEm(), "motivoCancelamento", p
+                        .getMotivoCancelamento()))
+                .toList();
+        var linhasDeTermo = termos.doPaciente(pacienteId).stream().map(t -> LinhaDeExportacao.de("id", t.getId(),
+                "titulo", t.getTitulo(), "conteudo", t.getConteudo(), "versaoTexto", t.getVersaoTexto(),
+                "nomeAssinante", t.getNomeAssinante(), "assinadoEm", t.getAssinadoEm())).toList();
+        var linhasDeProduto = aplicacoes.doPaciente(pacienteId).stream().map(a -> LinhaDeExportacao.de("id", a.getId(),
+                "produtoId", a.getProdutoId(), "lote", a.getLote(), "validade", a.getValidade(), "quantidade", a
+                        .getQuantidade(),
+                "aplicadoEm", a.getAplicadoEm())).toList();
+        return Map.of("pacotes", linhasDePacote, "termos", linhasDeTermo, "produtosAplicados", linhasDeProduto);
     }
 }

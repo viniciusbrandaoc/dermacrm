@@ -1,5 +1,6 @@
 package br.com.dermacrm.pacientes.service;
 
+import br.com.dermacrm.compartilhado.dominio.LinhaDeExportacao;
 import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.pacientes.domain.Paciente;
 import br.com.dermacrm.pacientes.repository.PacienteRepository;
@@ -28,6 +29,11 @@ class PacientesApiImpl implements PacientesApi {
     @Override
     public Optional<PacienteResumo> resumo(UUID id) {
         return pacientes.findById(id).map(PacientesApiImpl::resumo);
+    }
+
+    @Override
+    public boolean aceitaContato(UUID id) {
+        return pacientes.findById(id).map(p -> p.isAtivo() && p.isConsentimentoLgpd()).orElse(false);
     }
 
     @Override
@@ -73,6 +79,25 @@ class PacientesApiImpl implements PacientesApi {
     @Override
     public List<PacienteResumo> ativos(int limite) {
         return pacientes.buscar("", "", "", false, PageRequest.of(0, limite)).map(PacientesApiImpl::resumo).toList();
+    }
+
+    @Override
+    public Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId) {
+        Paciente p = servico.obter(pacienteId);
+        var cadastro = LinhaDeExportacao.de("id", p.getId(), "nome", p.getNome(), "nomeSocial", p.getNomeSocial(),
+                "dataNascimento", p.getDataNascimento(), "sexo", p.getSexo(), "cpf", servico.cpfDe(p), "telefone", p
+                        .getTelefone(),
+                "email", p.getEmail(), "cep", p.getCep(), "logradouro", p.getLogradouro(),
+                "numero", p.getNumero(), "complemento", p.getComplemento(), "bairro", p.getBairro(), "cidade", p
+                        .getCidade(),
+                "uf", p.getUf(), "fototipo", p.getFototipo(), "alergias", p.getAlergias(),
+                "convenio", p.getConvenio(), "numeroCarteirinha", p.getNumeroCarteirinha(), "observacoes", p
+                        .getObservacoes(),
+                "ativo", p.isAtivo());
+        var consentimentos = List.of(LinhaDeExportacao.de("tipo", "TRATAMENTO_DE_DADOS", "concedido", p
+                .isConsentimentoLgpd(), "em", p.getConsentimentoLgpdEm()), LinhaDeExportacao.de("tipo",
+                        "USO_DE_IMAGEM", "concedido", p.isConsentimentoImagem(), "em", p.getConsentimentoImagemEm()));
+        return Map.of("cadastro", List.of(cadastro), "consentimentos", consentimentos);
     }
 
     private static PacienteResumo resumo(Paciente p) {

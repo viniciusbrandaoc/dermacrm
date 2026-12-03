@@ -37,6 +37,9 @@ public interface PacientesApi {
 
     Optional<Contato> contato(UUID id);
 
+    /** Paciente ativo na clínica atual e com consentimento LGPD: só então a clínica pode mandar mensagem. */
+    boolean aceitaContato(UUID id);
+
     /** Pacientes ativos da clínica atual que fazem aniversário no mês (1 a 12), por dia. */
     List<Aniversariante> aniversariantes(int mes);
 
@@ -49,4 +52,10 @@ public interface PacientesApi {
 
     /** Pacientes ativos da clínica atual, em ordem de nome (seed e listas curtas). */
     List<PacienteResumo> ativos(int limite);
+
+    /**
+     * Exportação dos dados do titular (LGPD art. 18): seções nomeadas com as linhas do paciente na clínica atual,
+     * sem arquivos binários.
+     */
+    Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId);
 }

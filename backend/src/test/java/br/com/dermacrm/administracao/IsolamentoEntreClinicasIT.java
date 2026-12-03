@@ -1,6 +1,7 @@
 package br.com.dermacrm.administracao;
 
 import static br.com.dermacrm.compartilhado.seguranca.Perfil.ADMINISTRADOR;
+import static br.com.dermacrm.compartilhado.seguranca.Perfil.DERMATOLOGISTA;
 import static br.com.dermacrm.compartilhado.seguranca.Perfil.RECEPCAO;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -191,6 +192,24 @@ class IsolamentoEntreClinicasIT {
                         "{\"pacienteId\":\"" + a.pacienteId()
                                 + "\",\"descricao\":\"x\",\"valor\":10,\"forma\":\"PIX\",\"vencimento\":\"2035-12-31\"}"))
                 .as("paciente de outra clínica").hasStatus(422);
+    }
+
+    @Test
+    void exportacaoEPedidosDoTitularDeOutraClinicaDevolvem404() {
+        String token = a.token(DERMATOLOGISTA);
+        assertThat(get("/api/v1/pacientes/" + b.pacienteId() + "/exportacao", token)).hasStatus(404);
+        assertThat(get("/api/v1/pacientes/" + b.pacienteId() + "/pedidos-do-titular", a.token(RECEPCAO)))
+                .hasStatus(404);
+        Integer exportacoes = jdbcExportacoes(b);
+        assertThat(exportacoes).as("nada foi gravado no log da clínica B").isZero();
+    }
+
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    private Integer jdbcExportacoes(ClinicaDeTeste clinica) {
+        return jdbc.queryForObject("select count(*) from log_acesso where clinica_id = ? and acao = 'EXPORTACAO'",
+                Integer.class, clinica.id());
     }
 
     @Test

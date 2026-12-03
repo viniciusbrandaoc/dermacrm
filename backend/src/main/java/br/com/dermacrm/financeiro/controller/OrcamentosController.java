@@ -3,13 +3,19 @@ package br.com.dermacrm.financeiro.controller;
 import br.com.dermacrm.financeiro.controller.FinanceiroDtos.*;
 import br.com.dermacrm.financeiro.domain.StatusOrcamento;
 import br.com.dermacrm.financeiro.service.OrcamentosService;
+import br.com.dermacrm.financeiro.service.OrcamentosService.ArquivoPdf;
 import br.com.dermacrm.financeiro.service.OrcamentosService.ItemDados;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,6 +52,17 @@ public class OrcamentosController {
     @Operation(summary = "Detalhe do orçamento com os itens")
     public OrcamentoDto buscarOrcamento(@PathVariable UUID id) {
         return OrcamentoDto.de(orcamentos.buscar(id));
+    }
+
+    @GetMapping(path = "/orcamentos/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize("hasAuthority('ORCAMENTO_LER')")
+    @Operation(summary = "Baixa o orçamento em PDF, gerado na hora")
+    public ResponseEntity<byte[]> baixarOrcamento(@PathVariable UUID id) {
+        ArquivoPdf a = orcamentos.pdf(id);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore()).header(
+                HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(a.nome()).build()
+                        .toString())
+                .body(a.conteudo());
     }
 
     @PostMapping("/orcamentos")

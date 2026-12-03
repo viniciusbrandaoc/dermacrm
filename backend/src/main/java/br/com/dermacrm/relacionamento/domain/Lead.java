@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.UUID;
 
 /** Contato comercial que ainda não é paciente. Não carrega dado clínico. */
@@ -29,6 +30,8 @@ public class Lead extends EntidadeDaClinica {
     private String motivoPerda;
     @Column(name = "paciente_id")
     private UUID pacienteId;
+    @Column(name = "anonimizado_em")
+    private Instant anonimizadoEm;
 
     protected Lead() {
     }
@@ -79,6 +82,18 @@ public class Lead extends EntidadeDaClinica {
         this.motivoPerda = null;
     }
 
+    /** LGPD: troca os dados pessoais por valores anônimos. Mantém origem e status para o funil histórico. */
+    public void anonimizar(Instant quando) {
+        this.nome = "Lead anonimizado";
+        this.telefone = "anonimizado";
+        this.email = null;
+        this.interesse = null;
+        // O check ck_lead_perdido_com_motivo exige motivo em lead PERDIDO; o texto livre original é
+        // descartado.
+        this.motivoPerda = status == StatusLead.PERDIDO ? "anonimizado" : null;
+        this.anonimizadoEm = quando;
+    }
+
     public void paraClinica(UUID clinicaId) {
         definirClinica(clinicaId);
     }
@@ -108,6 +123,10 @@ public class Lead extends EntidadeDaClinica {
     public String getMotivoPerda() {
         return motivoPerda;
     }
+    public Instant getAnonimizadoEm() {
+        return anonimizadoEm;
+    }
+
     public UUID getPacienteId() {
         return pacienteId;
     }
