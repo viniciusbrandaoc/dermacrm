@@ -70,19 +70,21 @@ class DocumentosIT {
 
     @Test
     void laudoGuardaPdfLePorUrlEGravaLogAcesso() throws Exception {
-        var enviado = enviarLaudo("%PDF-1.4\nlaudo fictício".getBytes(StandardCharsets.US_ASCII));
+        var enviado = enviarLaudo("%PDF-1.4\nlaudo fictício\n%%EOF".getBytes(StandardCharsets.US_ASCII));
         assertThat(enviado).hasStatus(201);
         String id = JsonPath.read(enviado.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.id");
         assertThat(acessos("laudo", "CRIACAO")).isEqualTo(1);
 
         var url = mvc.get().uri("/api/v1/laudos/" + id + "/url").header("Authorization", bearer()).exchange();
-        assertThat(url).hasStatusOk().bodyJson().extractingPath("$.url").asString().contains("X-Amz-Expires=300");
+        assertThat(url).hasStatusOk().bodyJson().extractingPath("$.url").asString().contains("X-Amz-Expires=300")
+                .contains("response-content-disposition=attachment");
         assertThat(acessos("laudo", "LEITURA")).isEqualTo(1);
     }
 
     @Test
     void laudoQueNaoEPdfDevolve422() throws Exception {
         assertThat(enviarLaudo("<html>não sou PDF</html>".getBytes(StandardCharsets.UTF_8))).hasStatus(422);
+        assertThat(enviarLaudo("%PDF<html>".getBytes(StandardCharsets.UTF_8))).hasStatus(422);
         assertThat(enviarLaudo(new byte[0])).hasStatus(422);
         assertThat(jdbc.queryForObject("select count(*) from laudo where clinica_id = ?", Integer.class, c.id()))
                 .isZero();
@@ -107,8 +109,9 @@ class DocumentosIT {
 
     private org.springframework.test.web.servlet.assertj.MvcTestResult enviarLaudo(byte[] conteudo) {
         return mvc.post().uri("/api/v1/pacientes/" + c.pacienteId() + "/laudos").multipart().file(
-                new MockMultipartFile("arquivo", "laudo.pdf", "application/pdf", conteudo)).param("titulo",
-                        "Anatomopatológico")
+                new MockMultipartFile("arquivo", "laudo.pdf", "application/pdf", conteudo))
+                .file(new MockMultipartFile("titulo", null, "text/plain",
+                        "Anatomopatológico".getBytes(StandardCharsets.UTF_8)))
                 .header("Authorization", bearer()).exchange();
     }
 

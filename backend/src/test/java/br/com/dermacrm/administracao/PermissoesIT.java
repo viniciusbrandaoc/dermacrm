@@ -184,8 +184,10 @@ class PermissoesIT {
         atestadoId = criar(base + "/atestados", ATESTADO);
         laudoId = com.jayway.jsonpath.JsonPath.read(mvc.post().uri(base + "/laudos").multipart().file(
                 new org.springframework.mock.web.MockMultipartFile("arquivo", "l.pdf", "application/pdf",
-                        "%PDF-1.4 teste".getBytes()))
-                .param("titulo", "Laudo de teste").header("Authorization", "Bearer " + clinica.token(
+                        "%PDF-1.4 teste\n%%EOF".getBytes()))
+                .file(new org.springframework.mock.web.MockMultipartFile(
+                        "titulo", null, "text/plain", "Laudo de teste".getBytes()))
+                .header("Authorization", "Bearer " + clinica.token(
                         DERMATOLOGISTA))
                 .exchange().getResponse().getContentAsString(), "$.id");
     }
@@ -256,7 +258,9 @@ class PermissoesIT {
     private int chamar(Caso c, String token) {
         if (c.corpo() == LAUDO) {
             var laudo = mvc.post().uri(uri(c)).multipart().file(new org.springframework.mock.web.MockMultipartFile(
-                    "arquivo", "l.pdf", "application/pdf", "%PDF-1.4 teste".getBytes())).param("titulo", "Laudo");
+                    "arquivo", "l.pdf", "application/pdf", "%PDF-1.4 teste\n%%EOF".getBytes()))
+                    .file(new org.springframework.mock.web.MockMultipartFile("titulo", null, "text/plain",
+                            "Laudo".getBytes()));
             if (token != null) {
                 laudo = laudo.header("Authorization", "Bearer " + token);
             }

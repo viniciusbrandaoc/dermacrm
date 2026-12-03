@@ -2961,13 +2961,6 @@
             "format" : "uuid",
             "type" : "string"
           }
-        }, {
-          "in" : "query",
-          "name" : "titulo",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -2977,9 +2970,12 @@
                   "arquivo" : {
                     "format" : "binary",
                     "type" : "string"
+                  },
+                  "titulo" : {
+                    "type" : "string"
                   }
                 },
-                "required" : [ "arquivo" ],
+                "required" : [ "arquivo", "titulo" ],
                 "type" : "object"
               }
             }

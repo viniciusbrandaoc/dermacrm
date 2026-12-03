@@ -493,7 +493,7 @@ function FormularioLaudo({ pacienteId, aoTerminar }: { pacienteId: string; aoTer
     if (!arquivo) return setAviso('Escolha um arquivo PDF.');
     if (arquivo.type !== 'application/pdf') return setAviso('Envie um arquivo PDF.');
     if (arquivo.size > TAMANHO_MAXIMO_LAUDO) return setAviso('O laudo passa de 10 MB.');
-    enviar.mutate({ path: { pacienteId }, query: { titulo: titulo.trim() }, body: { arquivo } });
+    enviar.mutate({ path: { pacienteId }, body: { arquivo, titulo: titulo.trim() } });
   };
   const erro = aviso ?? (enviar.error ? mensagemDeErro(enviar.error) : null);
   return (

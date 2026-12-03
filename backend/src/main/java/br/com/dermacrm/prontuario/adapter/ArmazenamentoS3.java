@@ -68,6 +68,14 @@ class ArmazenamentoS3 implements ArmazenamentoDeArquivos {
     }
 
     @Override
+    public String urlDeDownload(String chave, String nomeDoArquivo, String tipoConteudo) {
+        return assinador.presignGetObject(r -> r.signatureDuration(props.validadeUrl()).getObjectRequest(g -> g
+                .bucket(props.bucket()).key(chave).responseContentType(tipoConteudo).responseContentDisposition(
+                        "attachment; filename=\"" + nomeDoArquivo + "\"")))
+                .url().toString();
+    }
+
+    @Override
     public byte[] ler(String chave) {
         return cliente.getObjectAsBytes(r -> r.bucket(props.bucket()).key(chave)).asByteArray();
     }

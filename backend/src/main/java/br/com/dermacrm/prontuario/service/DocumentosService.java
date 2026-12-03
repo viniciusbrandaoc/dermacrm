@@ -152,7 +152,8 @@ public class DocumentosService {
             throw new Erros.RegraViolada("arquivo-grande", "O laudo pode ter no máximo 10 MB.");
         }
         // O tipo declarado pelo navegador não vale: só o cabeçalho do próprio arquivo.
-        if (!Arrays.equals(conteudo, 0, CABECALHO_PDF.length, CABECALHO_PDF, 0, CABECALHO_PDF.length)) {
+        if (!Arrays.equals(conteudo, 0, CABECALHO_PDF.length, CABECALHO_PDF, 0, CABECALHO_PDF.length)
+                || !terminaComEof(conteudo)) {
             throw new Erros.RegraViolada("pdf-invalido", "O arquivo não é um PDF válido.");
         }
         UUID id = UUID.randomUUID();
@@ -179,7 +180,14 @@ public class DocumentosService {
     public String urlDoLaudo(UUID id) {
         Laudo l = laudos.findById(id).orElseThrow(() -> new Erros.NaoEncontrado("Laudo"));
         acessos.registrar("laudo", id, l.getPacienteId(), AcaoDeAcesso.LEITURA);
-        return arquivos.urlTemporaria(l.getChave());
+        return arquivos.urlDeDownload(l.getChave(), "laudo-" + curto(id) + ".pdf", "application/pdf");
+    }
+
+    /** PDF de verdade fecha com %%EOF nos últimos 1024 bytes; barra HTML com cabeçalho falso. */
+    private static boolean terminaComEof(byte[] conteudo) {
+        String fim = new String(conteudo, Math.max(0, conteudo.length - 1024), Math.min(conteudo.length, 1024),
+                StandardCharsets.ISO_8859_1);
+        return fim.contains("%%EOF");
     }
 
     private String paciente(UUID id) {

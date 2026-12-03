@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -110,7 +109,7 @@ public class DocumentosController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Envia um laudo em PDF (até 10 MB, conferido pelo cabeçalho do arquivo)")
     public LaudoDto enviarLaudo(@PathVariable UUID pacienteId, @RequestPart("arquivo") MultipartFile arquivo,
-            @RequestParam String titulo) throws IOException {
+            @RequestPart("titulo") String titulo) throws IOException {
         return laudo(documentos.enviarLaudo(pacienteId, titulo, arquivo.getBytes()));
     }
 
