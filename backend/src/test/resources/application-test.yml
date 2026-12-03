@@ -19,3 +19,6 @@ springdoc:
     enabled: true
 
 dermacrm.integracoes.viacep: falso
+
+# Sem porta de gestão separada: MockMvc enxerga o Actuator. MetricasIT sorteia uma porta própria.
+management.server.port: ""

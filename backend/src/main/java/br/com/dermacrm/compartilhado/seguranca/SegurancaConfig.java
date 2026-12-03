@@ -1,20 +1,26 @@
 package br.com.dermacrm.compartilhado.seguranca;
 
+import br.com.dermacrm.compartilhado.web.FiltroCorrelacao;
 import br.com.dermacrm.compartilhado.web.TratadorDeErros;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -35,6 +41,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -45,6 +55,12 @@ import tools.jackson.databind.json.JsonMapper;
 @EnableMethodSecurity
 @EnableConfigurationProperties(PropriedadesDeSeguranca.class)
 public class SegurancaConfig {
+
+    private final Environment ambiente;
+
+    SegurancaConfig(Environment ambiente) {
+        this.ambiente = ambiente;
+    }
 
     @Bean
     ChavesJwt chavesJwt(PropriedadesDeSeguranca props) {
@@ -89,6 +105,32 @@ public class SegurancaConfig {
         return lista;
     }
 
+    /** CORS por ambiente: só as origens listadas na propriedade; sem lista, nenhuma origem externa. */
+    @Bean
+    CorsConfigurationSource configuracaoDeCors(PropriedadesDeSeguranca props) {
+        UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
+        if (!props.corsOrigens().isEmpty()) {
+            CorsConfiguration cors = new CorsConfiguration();
+            cors.setAllowedOrigins(props.corsOrigens());
+            cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+            cors.setAllowedHeaders(List.of("Authorization", "Content-Type", FiltroCorrelacao.CABECALHO));
+            cors.setExposedHeaders(List.of(FiltroCorrelacao.CABECALHO));
+            cors.setAllowCredentials(true);
+            cors.setMaxAge(Duration.ofHours(1));
+            fonte.registerCorsConfiguration("/api/**", cors);
+        }
+        return fonte;
+    }
+
+    /**
+     * O Prometheus só é aceito na porta de gestão (separada da porta da API, não publicada pelo ALB).
+     * A porta é lida a cada requisição porque, em teste, ela é sorteada depois da subida.
+     */
+    private boolean naPortaDeGestao(HttpServletRequest req) {
+        String porta = ambiente.getProperty("local.management.port");
+        return porta != null && req.getLocalPort() == Integer.parseInt(porta);
+    }
+
     @Bean
     SecurityFilterChain cadeiaDeSeguranca(HttpSecurity http, JsonMapper json, LimiteDeRequisicoes limite)
             throws Exception {
@@ -101,13 +143,22 @@ public class SegurancaConfig {
                 .getRequestURI().equals("/api/v1/auth/eu") ? null : padrao.resolve(req);
 
         http.csrf(c -> c.disable()) // API sem sessão; o cookie de refresh é SameSite=Strict e só vale em /api/v1/auth
+                .cors(Customizer.withDefaults())
+                .headers(h -> h
+                        .httpStrictTransportSecurity(
+                                hsts -> hsts.maxAgeInSeconds(31_536_000).includeSubDomains(true).requestMatcher(
+                                        r -> true)) // atrás do ALB o esquema vem de X-Forwarded-Proto; sempre emitir
+                        .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+                        .contentSecurityPolicy(c -> c.policyDirectives("frame-ancestors 'none'")))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html", "/api/v1/sistema/**")
                         .permitAll()
+                        .requestMatchers(req -> naPortaDeGestao(req) && req.getRequestURI().startsWith("/actuator/"))
+                        .permitAll()
                         .requestMatchers("/actuator/**")
-                        .denyAll() // métricas saem pela porta de gestão na fase 9
+                        .denyAll() // métricas só pela porta de gestão
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/totp",
                                 "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/auth/senha/esqueci",
                                 "/api/v1/auth/senha/redefinir")
