@@ -19,6 +19,8 @@ Todos os dados são fictícios (seed). Na demo o segundo fator está desligado: 
 | Administrador | `admin@demo.dermacrm.local` | Painel completo, usuários, parâmetros, trilha de auditoria |
 | **Avaliação (os cinco perfis)** | `avaliador@demo.dermacrm.local` | Tudo numa conta só: agenda, prontuário, financeiro e administração. Existe só no perfil demo; o acesso ao prontuário continua gravando `log_acesso` |
 
+**Conta de avaliação:** junta os cinco perfis só para a banca testar tudo com um login, sobre dados 100% fictícios. Ela nasce do seed do perfil `demo`, que nunca deve ser ativado numa clínica real: sem `demo` a conta não existe.
+
 **Senha da demo hospedada:** é gerada na instalação (`DEMO_SENHA`) e entregue por fora do repositório, junto com a URL. No ambiente local a senha é `DermaDemo2026` (veja Credenciais).
 
 ## Índice
