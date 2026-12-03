@@ -12,6 +12,7 @@ import br.com.dermacrm.administracao.repository.EquipamentoRepository;
 import br.com.dermacrm.administracao.repository.ParametroClinicaRepository;
 import br.com.dermacrm.administracao.repository.SalaRepository;
 import br.com.dermacrm.administracao.repository.UsuarioRepository;
+import br.com.dermacrm.compartilhado.seguranca.ContextoDeTenant;
 import br.com.dermacrm.compartilhado.seguranca.Perfil;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -74,6 +75,9 @@ class AdministracaoApiImpl implements AdministracaoApi {
 
     @Override
     public List<UUID> clinicasAtivas() {
+        if (!ContextoDeTenant.RAIZ.equals(ContextoDeTenant.atual())) {
+            throw new IllegalStateException("Listar clínicas só é permitido em operação de sistema");
+        }
         return clinicas.findAll().stream().filter(Clinica::isAtiva).map(Clinica::getId).toList();
     }
 

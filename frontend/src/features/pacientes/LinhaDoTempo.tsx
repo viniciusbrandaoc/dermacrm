@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { mensagemDeErro } from '@/api/erros';
 import {
-  abrirProntuarioOptions,
+  evolucoesResumoOptions,
   historicoDeAgendaDoPacienteOptions,
 } from '@/api/gerado/@tanstack/react-query.gen';
 import { STATUS, TIPOS } from '@/features/agenda/agenda';
@@ -28,7 +28,7 @@ export function LinhaDoTempo({ pacienteId }: { pacienteId: string }) {
   const leProntuario = useSessao((s) => s.pode('PRONTUARIO_LER'));
   const agenda = useQuery(historicoDeAgendaDoPacienteOptions({ path: { pacienteId } }));
   const prontuario = useQuery({
-    ...abrirProntuarioOptions({ path: { pacienteId } }),
+    ...evolucoesResumoOptions({ path: { pacienteId } }),
     enabled: leProntuario,
   });
 
@@ -61,14 +61,12 @@ export function LinhaDoTempo({ pacienteId }: { pacienteId: string }) {
         cor: STATUS[status].cor,
       };
     }),
-    ...(prontuario.data?.evolucoes ?? [])
-      .filter((e) => e.status === 'ASSINADA')
-      .map((e) => ({
-        chave: `evolucao-${e.id}`,
-        quando: e.assinadaEm ?? e.criadoEm ?? '',
-        titulo: 'Evolução assinada',
-        detalhe: [e.profissionalNome, e.hipoteseDescricao].filter(Boolean).join(' · '),
-      })),
+    ...(prontuario.data ?? []).map((e) => ({
+      chave: `evolucao-${e.id}`,
+      quando: e.assinadaEm ?? '',
+      titulo: 'Evolução assinada',
+      detalhe: [e.profissionalNome, e.hipoteseDescricao].filter(Boolean).join(' · '),
+    })),
   ].sort((a, b) => b.quando.localeCompare(a.quando));
 
   if (itens.length === 0) return <Vazio titulo="Nenhum atendimento registrado ainda." />;

@@ -9,7 +9,7 @@ public enum ParametroConhecido {
     AGENDA_DURACAO_PADRAO_MINUTOS("agenda.duracao-padrao-minutos", "30", "Duração padrão de uma consulta",
             v -> inteiroEntre(v, 5, 240)), AGENDA_LEMBRETES_HORAS("agenda.lembretes-horas", "24,2",
                     "Horas antes do atendimento para enviar lembretes",
-                    v -> v.matches("^\\d{1,3}(,\\d{1,3})*$")), AGENDA_INICIO_EXPEDIENTE("agenda.inicio-expediente",
+                    ParametroConhecido::horasValidas), AGENDA_INICIO_EXPEDIENTE("agenda.inicio-expediente",
                             "08:00", "Início do expediente",
                             v -> v.matches("^([01]\\d|2[0-3]):[0-5]\\d$")), AGENDA_FIM_EXPEDIENTE(
                                     "agenda.fim-expediente", "19:00", "Fim do expediente",
@@ -48,6 +48,12 @@ public enum ParametroConhecido {
 
     public boolean aceita(String valor) {
         return valor != null && valido.test(valor);
+    }
+
+    /** Lista de horas separadas por vírgula, cada uma de 1 a 168 (uma semana). */
+    private static boolean horasValidas(String v) {
+        return v.matches("^\\d{1,3}(,\\d{1,3})*$") && java.util.Arrays.stream(v.split(",")).mapToInt(
+                Integer::parseInt).allMatch(h -> h >= 1 && h <= 168);
     }
 
     private static boolean inteiroEntre(String v, int min, int max) {

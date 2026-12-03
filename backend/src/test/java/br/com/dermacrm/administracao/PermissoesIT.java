@@ -124,6 +124,8 @@ class PermissoesIT {
                 new Caso(HttpMethod.GET, "/api/v1/agendamentos/{agendamento}/candidatos", null, LE_AGENDA),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/historico-agenda", null, LE_AGENDA),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario/evolucoes-resumo", null,
+                        EDITA_PRONTUARIO),
                 new Caso(HttpMethod.PUT, "/api/v1/pacientes/{paciente}/anamnese", "{\"campos\":{}}",
                         EDITA_PRONTUARIO),
                 new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/evolucoes", "{\"queixa\":\"x\"}",

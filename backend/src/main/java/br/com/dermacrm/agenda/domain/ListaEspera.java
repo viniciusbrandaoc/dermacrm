@@ -10,10 +10,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.UUID;
+import org.hibernate.envers.Audited;
 
 /** Entrada da lista de espera: quem quer ser encaixado quando um horário vagar. */
 @Entity
 @Table(name = "lista_espera")
+@Audited
 public class ListaEspera extends EntidadeDaClinica {
 
     /** Hora local da clínica, usada para decidir manhã ou tarde e o dia do horário. */

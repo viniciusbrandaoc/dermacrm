@@ -179,7 +179,15 @@ function FormularioListaDeEspera() {
           erro={er.aPartirDe?.message}
           {...form.register('aPartirDe')}
         />
-        <CampoTexto id="espera-observacao" rotulo="Observação" {...form.register('observacao')} />
+        <CampoTexto
+          id="espera-observacao"
+          rotulo="Observação"
+          aria-describedby="espera-observacao-ajuda"
+          {...form.register('observacao')}
+        />
+        <p id="espera-observacao-ajuda" className="text-muted-foreground text-xs sm:col-span-2">
+          Não registre informação clínica aqui.
+        </p>
       </div>
       <Button type="submit" className="w-full" disabled={incluir.isPending}>
         Incluir na lista

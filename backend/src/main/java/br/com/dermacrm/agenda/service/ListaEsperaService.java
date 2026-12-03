@@ -4,6 +4,7 @@ import br.com.dermacrm.administracao.AdministracaoApi;
 import br.com.dermacrm.agenda.domain.Agendamento;
 import br.com.dermacrm.agenda.domain.ListaEspera;
 import br.com.dermacrm.agenda.domain.PeriodoPreferido;
+import br.com.dermacrm.agenda.domain.StatusAgendamento;
 import br.com.dermacrm.agenda.domain.StatusListaEspera;
 import br.com.dermacrm.agenda.repository.ListaEsperaRepository;
 import br.com.dermacrm.compartilhado.web.Erros;
@@ -72,6 +73,10 @@ public class ListaEsperaService {
     /** Entradas ativas compatíveis com o horário do agendamento (por exemplo, um que acabou de ser cancelado). */
     @Transactional(readOnly = true)
     public List<ListaEspera> candidatos(Agendamento horario) {
+        if (horario.getStatus() != StatusAgendamento.CANCELADO) {
+            throw new Erros.RegraViolada("agendamento-nao-cancelado",
+                    "Só um agendamento cancelado tem horário para ocupar.");
+        }
         LocalDate dia = horario.getInicio().atZone(ListaEspera.FUSO).toLocalDate();
         List<ListaEspera> compativeis = entradas.ativasAte(dia).stream().filter(e -> e.serveParaHorario(horario
                 .getProfissionalId(), horario.getInicio())).toList();
