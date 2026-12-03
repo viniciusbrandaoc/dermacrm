@@ -18,7 +18,7 @@ public final class AgendaDtos {
 
     public record NovoAgendamentoRequest(@NotNull UUID pacienteId, @NotNull UUID profissionalId,
             @NotNull UUID salaId, UUID equipamentoId, @NotNull TipoAgendamento tipo, @NotNull Instant inicio,
-            @NotNull Instant fim, @Size(max = 1000) String observacoes) {
+            @NotNull Instant fim, @Size(max = 1000) String observacoes, UUID procedimentoId, UUID pacoteId) {
     }
 
     public record AlterarAgendamentoRequest(@NotNull Long versao, @NotNull UUID profissionalId, @NotNull UUID salaId,
@@ -32,7 +32,8 @@ public final class AgendaDtos {
     public record AgendamentoDto(UUID id, long versao, UUID pacienteId, String pacienteNome, String pacienteTelefone,
             UUID profissionalId, String profissionalNome, UUID salaId, String salaNome, UUID equipamentoId,
             String equipamentoNome, TipoAgendamento tipo, StatusAgendamento status, List<StatusAgendamento> proximos,
-            Instant inicio, Instant fim, String observacoes, String motivoCancelamento) {
+            Instant inicio, Instant fim, String observacoes, String motivoCancelamento, UUID procedimentoId,
+            UUID pacoteId) {
     }
 
     public record ItemDto(UUID id, String nome, String detalhe) {

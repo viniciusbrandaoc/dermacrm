@@ -111,6 +111,29 @@ class IsolamentoEntreClinicasIT {
                 .hasStatus(422);
     }
 
+    @Test
+    void catalogoPacotesETermosNaoCruzamClinicas() {
+        String procedimentoDeA = a.procedimentoId().toString();
+        assertThat(get("/api/v1/procedimentos", a.token(RECEPCAO))).bodyText().contains(procedimentoDeA);
+        assertThat(get("/api/v1/procedimentos", b.token(RECEPCAO))).bodyText().doesNotContain(procedimentoDeA);
+        assertThat(get("/api/v1/produtos", b.token(RECEPCAO))).bodyText().doesNotContain(a.produtoId().toString());
+        assertThat(get("/api/v1/modelos-termo", b.token(RECEPCAO))).bodyText().doesNotContain(a.modeloTermoId()
+                .toString());
+        assertThat(get("/api/v1/pacientes/" + a.pacienteId() + "/pacotes", b.token(RECEPCAO))).hasStatus(404);
+        assertThat(get("/api/v1/pacientes/" + a.pacienteId() + "/termos", b.token(RECEPCAO))).hasStatus(404);
+        assertThat(mvc.post().uri("/api/v1/pacotes/" + a.pacoteId() + "/cancelamento").header("Authorization",
+                "Bearer " + b.token(RECEPCAO))).hasStatus(404);
+        assertThat(mvc.put().uri("/api/v1/procedimentos/" + procedimentoDeA).header("Authorization", "Bearer " + b
+                .token(Perfil.DERMATOLOGISTA)).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"nome\":\"Invadido\",\"categoria\":\"CLINICO\",\"duracaoMinutos\":10,\"preco\":1}"))
+                .hasStatus(404);
+        assertThat(mvc.post().uri("/api/v1/pacientes/" + b.pacienteId() + "/pacotes").header("Authorization",
+                "Bearer " + b.token(RECEPCAO)).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"procedimentoId\":\"" + procedimentoDeA
+                                + "\",\"quantidade\":1,\"valorTotal\":10,\"validade\":\"2035-12-31\"}"))
+                .as("procedimento de outra clínica").hasStatus(422);
+    }
+
     private org.springframework.test.web.servlet.assertj.MvcTestResult get(String uri, String token) {
         return mvc.get().uri(uri).header("Authorization", "Bearer " + token).exchange();
     }
