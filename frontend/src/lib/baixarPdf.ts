@@ -24,11 +24,13 @@ export function useBaixarPdf() {
   ) => {
     setBaixando(id);
     try {
-      const dados = await queryClient.fetchQuery({ ...opcoes, staleTime: 0 });
+      const dados = await queryClient.fetchQuery({ ...opcoes, staleTime: 0, gcTime: 0 });
       salvarArquivo(dados as unknown as Blob, nome);
     } catch (e) {
       toast.error(mensagemDeErro(e));
     } finally {
+      // O PDF tem dado clínico: não fica no cache depois do download.
+      queryClient.removeQueries({ queryKey: opcoes.queryKey, exact: true });
       setBaixando(null);
     }
   };
