@@ -38,6 +38,14 @@
           "pacienteTelefone" : {
             "type" : "string"
           },
+          "pacoteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "profissionalId" : {
             "format" : "uuid",
             "type" : "string"
@@ -241,6 +249,80 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "AplicacaoProdutoDto" : {
+        "properties" : {
+          "aplicadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lote" : {
+            "type" : "string"
+          },
+          "produtoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "produtoNome" : {
+            "type" : "string"
+          },
+          "quantidade" : {
+            "type" : "number"
+          },
+          "unidadeMedida" : {
+            "type" : "string"
+          },
+          "validade" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AplicacaoProdutoRequest" : {
+        "properties" : {
+          "lote" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "produtoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quantidade" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "validade" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "lote", "produtoId", "quantidade", "validade" ],
+        "type" : "object"
+      },
+      "AssinaturaRequest" : {
+        "properties" : {
+          "aceite" : {
+            "type" : "boolean"
+          },
+          "modeloId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nomeAssinante" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "modeloId", "nomeAssinante" ],
         "type" : "object"
       },
       "ClinicaDto" : {
@@ -805,6 +887,47 @@
         },
         "type" : "object"
       },
+      "ModeloTermoDto" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "conteudo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "titulo" : {
+            "type" : "string"
+          },
+          "versaoTexto" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ModeloTermoRequest" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "conteudo" : {
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "titulo" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "conteudo", "titulo" ],
+        "type" : "object"
+      },
       "MudarStatusRequest" : {
         "properties" : {
           "motivo" : {
@@ -897,6 +1020,14 @@
             "type" : "string"
           },
           "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacoteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoId" : {
             "format" : "uuid",
             "type" : "string"
           },
@@ -1189,6 +1320,53 @@
         },
         "type" : "object"
       },
+      "PacoteDto" : {
+        "properties" : {
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoNome" : {
+            "type" : "string"
+          },
+          "quantidade" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "saldo" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sessoesUsadas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "ATIVO", "ESGOTADO", "VENCIDO", "CANCELADO" ],
+            "type" : "string"
+          },
+          "validade" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "valorTotal" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "PaginaPacienteResumoDto" : {
         "properties" : {
           "itens" : {
@@ -1274,13 +1452,122 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR" ],
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR" ],
               "type" : "string"
             },
             "type" : "array",
             "uniqueItems" : true
           }
         },
+        "type" : "object"
+      },
+      "ProcedimentoDto" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "categoria" : {
+            "enum" : [ "CLINICO", "CIRURGICO", "ESTETICO" ],
+            "type" : "string"
+          },
+          "duracaoMinutos" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "intervaloRetornoDias" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "ProcedimentoRequest" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "categoria" : {
+            "enum" : [ "CLINICO", "CIRURGICO", "ESTETICO" ],
+            "type" : "string"
+          },
+          "duracaoMinutos" : {
+            "format" : "int32",
+            "maximum" : 480,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "intervaloRetornoDias" : {
+            "format" : "int32",
+            "maximum" : 3650,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "nome" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "preco" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "categoria", "duracaoMinutos", "nome", "preco" ],
+        "type" : "object"
+      },
+      "ProdutoDto" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "fabricante" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "unidadeMedida" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ProdutoRequest" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "fabricante" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "unidadeMedida" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "nome", "unidadeMedida" ],
         "type" : "object"
       },
       "ProntuarioDto" : {
@@ -1448,6 +1735,39 @@
         "required" : [ "campos" ],
         "type" : "object"
       },
+      "TermoAssinadoDto" : {
+        "properties" : {
+          "assinadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "conteudo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "ip" : {
+            "type" : "string"
+          },
+          "modeloId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nomeAssinante" : {
+            "type" : "string"
+          },
+          "titulo" : {
+            "type" : "string"
+          },
+          "versaoTexto" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "TotpRequest" : {
         "properties" : {
           "codigo" : {
@@ -1571,7 +1891,7 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR" ],
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1610,6 +1930,30 @@
           }
         },
         "required" : [ "email", "nome", "perfis" ],
+        "type" : "object"
+      },
+      "VendaDePacoteRequest" : {
+        "properties" : {
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quantidade" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "validade" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "valorTotal" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "procedimentoId", "quantidade", "validade", "valorTotal" ],
         "type" : "object"
       }
     },
@@ -2641,6 +2985,102 @@
         "tags" : [ "Lista de espera" ]
       }
     },
+    "/api/v1/modelos-termo" : {
+      "get" : {
+        "operationId" : "listarModelos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "inativos",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModeloTermoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modelos de termo (só os ativos, a menos que peça os inativos)",
+        "tags" : [ "Termos de consentimento" ]
+      },
+      "post" : {
+        "operationId" : "criarModelo",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModeloTermoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModeloTermoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria um modelo de termo (versão 1)",
+        "tags" : [ "Termos de consentimento" ]
+      }
+    },
+    "/api/v1/modelos-termo/{id}" : {
+      "put" : {
+        "operationId" : "alterarModelo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModeloTermoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModeloTermoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Altera o modelo (mudar o texto sobe a versão) ou o desativa",
+        "tags" : [ "Termos de consentimento" ]
+      }
+    },
     "/api/v1/pacientes" : {
       "get" : {
         "operationId" : "buscarPacientes",
@@ -2930,6 +3370,140 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/pacientes/{pacienteId}/pacotes" : {
+      "get" : {
+        "operationId" : "listarPacotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PacoteDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pacotes do paciente com saldo e situação, do mais recente ao mais antigo",
+        "tags" : [ "Pacotes" ]
+      },
+      "post" : {
+        "operationId" : "venderPacote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VendaDePacoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PacoteDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Vende um pacote de sessões ao paciente",
+        "tags" : [ "Pacotes" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/produtos-aplicados" : {
+      "get" : {
+        "operationId" : "listarProdutosAplicados",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AplicacaoProdutoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Produtos aplicados no paciente (grava log de acesso)",
+        "tags" : [ "Pacotes" ]
+      },
+      "post" : {
+        "operationId" : "registrarProdutoAplicado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AplicacaoProdutoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AplicacaoProdutoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registra produto, lote, validade e quantidade aplicados",
+        "tags" : [ "Pacotes" ]
+      }
+    },
     "/api/v1/pacientes/{pacienteId}/prontuario" : {
       "get" : {
         "operationId" : "abrirProntuario",
@@ -2956,6 +3530,101 @@
         },
         "summary" : "Prontuário do paciente (anamnese e evoluções só na leitura completa)",
         "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/termos" : {
+      "get" : {
+        "operationId" : "listarTermos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TermoAssinadoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Termos assinados pelo paciente (grava log de acesso)",
+        "tags" : [ "Termos de consentimento" ]
+      },
+      "post" : {
+        "operationId" : "assinarTermo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssinaturaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TermoAssinadoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registra a assinatura do paciente: nome digitado e aceite; data e IP vêm do servidor",
+        "tags" : [ "Termos de consentimento" ]
+      }
+    },
+    "/api/v1/pacotes/{id}/cancelamento" : {
+      "post" : {
+        "operationId" : "cancelarPacote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PacoteDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancela o pacote (o registro fica, com situação CANCELADO)",
+        "tags" : [ "Pacotes" ]
       }
     },
     "/api/v1/parametros" : {
@@ -3037,6 +3706,198 @@
         },
         "summary" : "Os cinco perfis e as permissões de cada um",
         "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/procedimentos" : {
+      "get" : {
+        "operationId" : "listarProcedimentos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "inativos",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProcedimentoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Catálogo de procedimentos (só os ativos, a menos que peça os inativos)",
+        "tags" : [ "Catálogo" ]
+      },
+      "post" : {
+        "operationId" : "criarProcedimento",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProcedimentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProcedimentoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria um procedimento no catálogo",
+        "tags" : [ "Catálogo" ]
+      }
+    },
+    "/api/v1/procedimentos/{id}" : {
+      "put" : {
+        "operationId" : "alterarProcedimento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProcedimentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProcedimentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Altera, desativa (ativo=false) ou reativa um procedimento",
+        "tags" : [ "Catálogo" ]
+      }
+    },
+    "/api/v1/produtos" : {
+      "get" : {
+        "operationId" : "listarProdutos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "inativos",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProdutoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Produtos aplicáveis (só os ativos, a menos que peça os inativos)",
+        "tags" : [ "Catálogo" ]
+      },
+      "post" : {
+        "operationId" : "criarProduto",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProdutoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProdutoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria um produto",
+        "tags" : [ "Catálogo" ]
+      }
+    },
+    "/api/v1/produtos/{id}" : {
+      "put" : {
+        "operationId" : "alterarProduto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProdutoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProdutoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Altera, desativa (ativo=false) ou reativa um produto",
+        "tags" : [ "Catálogo" ]
       }
     },
     "/api/v1/salas" : {
