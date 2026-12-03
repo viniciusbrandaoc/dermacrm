@@ -197,8 +197,23 @@
 }
 
 /* agenda: dia de hoje destacado e eventos com contorno interno do status */
-.fc .fc-day-today {
-  background-color: var(--accent) !important;
+/* FullCalendar 7 (tema clássico): paleta CEUB pelas variáveis do próprio tema */
+:root {
+  --fc-classic-button: var(--card);
+  --fc-classic-button-border: var(--input);
+  --fc-classic-button-strong: var(--accent);
+  --fc-classic-button-strong-border: var(--ceub-roxo);
+  --fc-classic-button-outline: var(--ceub-magenta);
+  --fc-classic-button-foreground: var(--secondary-foreground);
+  --fc-classic-primary: var(--ceub-roxo);
+  --fc-classic-primary-foreground: #ffffff;
+  --fc-classic-highlight: color-mix(in srgb, var(--ceub-roxo) 12%, transparent);
+  --fc-classic-today: var(--accent);
+  --fc-classic-now: var(--ceub-magenta);
+  --fc-classic-background: var(--card);
+  --fc-classic-foreground: var(--foreground);
+  --fc-classic-muted-foreground: var(--muted-foreground);
+  --fc-classic-border: var(--border);
 }
 .fc .fc-event {
   border-radius: 8px;
