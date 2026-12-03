@@ -71,7 +71,7 @@ export function PaginaProntuario() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-muted-foreground text-sm">Prontuário</p>
-          <h1 className="text-2xl font-semibold">{paciente?.nome}</h1>
+          <h1>{paciente?.nome}</h1>
           <p className="text-muted-foreground text-sm">
             {[
               paciente?.idade !== undefined ? `${paciente.idade} anos` : null,

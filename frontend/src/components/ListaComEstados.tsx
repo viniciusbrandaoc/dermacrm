@@ -38,7 +38,7 @@ export function Cabecalho({
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
       <div>
-        <h1 className="text-2xl font-semibold">{titulo}</h1>
+        <h1>{titulo}</h1>
         {descricao && <p className="text-muted-foreground text-sm">{descricao}</p>}
       </div>
       {acao}

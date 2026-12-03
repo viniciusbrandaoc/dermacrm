@@ -135,7 +135,7 @@ export function PaginaPaciente() {
       </Link>
       {novo ? (
         <>
-          <h1 className="mb-4 text-2xl font-semibold">Novo paciente</h1>
+          <h1 className="mb-4">Novo paciente</h1>
           <FormularioPaciente />
         </>
       ) : consulta.isPending ? (
@@ -148,7 +148,7 @@ export function PaginaPaciente() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold">{consulta.data.nomeSocial ?? consulta.data.nome}</h1>
+            <h1>{consulta.data.nomeSocial ?? consulta.data.nome}</h1>
             <Badge variant="outline">{consulta.data.idade} anos</Badge>
             {!consulta.data.ativo && <Badge variant="secondary">Inativo</Badge>}
             <BotaoExportarDados pacienteId={id ?? ''} />
