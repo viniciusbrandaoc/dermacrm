@@ -49,6 +49,9 @@ class PermissoesIT {
                     .replace("{lesao}", c.lesaoId().toString())
                     .replace("{evolucao}", c.evolucaoId().toString())
                     .replace("{entrada}", c.listaEsperaId().toString())
+                    .replace("{lead}", c.leadId().toString())
+                    .replace("{convertido}", c.leadConvertidoId().toString())
+                    .replace("{mensagem}", c.mensagemId().toString())
                     .replace("{usuario}", c.alvo().id().toString());
         }
 
@@ -65,11 +68,14 @@ class PermissoesIT {
     static final Set<Perfil> EDITA_AGENDA = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
     static final Set<Perfil> LE_PRONTUARIO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM);
     static final Set<Perfil> EDITA_PRONTUARIO = EnumSet.of(DERMATOLOGISTA);
+    /** Leads, mensagens, NPS e aniversariantes: leitura e escrita para os mesmos três perfis. */
+    static final Set<Perfil> CRM = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, RECEPCAO);
     /** Corpo especial: o caso manda uma foto em multipart em vez de JSON. */
     static final String FOTO = "<foto>";
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
     static final String ALTERAR_AGENDAMENTO = "{\"versao\":0,\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2031-01-06T13:00:00Z\",\"fim\":\"2031-01-06T13:30:00Z\"}";
     static final String ENTRADA_LISTA_ESPERA = "{\"pacienteId\":\"{paciente}\",\"periodo\":\"QUALQUER\",\"aPartirDe\":\"2040-01-01\"}";
+    static final String LEAD = "{\"nome\":\"Lead Teste\",\"telefone\":\"(61) 96666-0000\",\"origem\":\"SITE\"}";
     static final String PACIENTE = "{\"nome\":\"Paciente X\",\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\",\"telefone\":\"(61) 99999-1111\"}";
 
     static final String UNIDADE = "{\"nome\":\"Unidade X%s\",\"endereco\":{}}";
@@ -123,6 +129,21 @@ class PermissoesIT {
                 new Caso(HttpMethod.POST, "/api/v1/lista-espera/{entrada}/remocao", null, EDITA_AGENDA),
                 new Caso(HttpMethod.GET, "/api/v1/agendamentos/{agendamento}/candidatos", null, LE_AGENDA),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/historico-agenda", null, LE_AGENDA),
+                new Caso(HttpMethod.GET, "/api/v1/leads", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/leads/{lead}", null, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads", LEAD, CRM),
+                new Caso(HttpMethod.PUT, "/api/v1/leads/{lead}", LEAD, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads/{lead}/status", "{\"status\":\"AVALIACAO_AGENDADA\"}", CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads/{lead}/conversao",
+                        "{\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\"}", CRM),
+                // Lead já convertido: o perfil permitido chega à regra (422) sem apagar nada entre as chamadas.
+                new Caso(HttpMethod.DELETE, "/api/v1/leads/{convertido}", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/aniversariantes", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/nps", null, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/nps", "{\"pacienteId\":\"{paciente}\",\"nota\":9}", CRM),
+                new Caso(HttpMethod.GET, "/api/v1/mensagens", null, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/mensagens/{mensagem}/resposta-simulada",
+                        "{\"resposta\":\"CONFIRMOU\"}", CRM),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario/evolucoes-resumo", null,
                         EDITA_PRONTUARIO),

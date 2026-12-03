@@ -23,6 +23,8 @@ import br.com.dermacrm.compartilhado.seguranca.Cifrador;
 import br.com.dermacrm.compartilhado.seguranca.EmissorDeToken;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
 import br.com.dermacrm.compartilhado.seguranca.Perfil;
+import br.com.dermacrm.notificacoes.domain.MensagemEnviada;
+import br.com.dermacrm.notificacoes.repository.MensagemRepository;
 import br.com.dermacrm.pacientes.domain.Paciente;
 import br.com.dermacrm.pacientes.domain.Sexo;
 import br.com.dermacrm.pacientes.repository.PacienteRepository;
@@ -31,6 +33,9 @@ import br.com.dermacrm.prontuario.domain.Lesao;
 import br.com.dermacrm.prontuario.domain.Vista;
 import br.com.dermacrm.prontuario.repository.EvolucaoRepository;
 import br.com.dermacrm.prontuario.repository.LesaoRepository;
+import br.com.dermacrm.relacionamento.domain.Lead;
+import br.com.dermacrm.relacionamento.domain.OrigemLead;
+import br.com.dermacrm.relacionamento.repository.LeadRepository;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
@@ -52,7 +57,9 @@ public class Cenario {
     }
 
     public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, UUID pacienteId,
-            UUID agendamentoId, UUID lesaoId, UUID evolucaoId, UUID listaEsperaId, UUID outroPacienteId, Usuarios alvo,
+            UUID agendamentoId, UUID lesaoId, UUID evolucaoId, UUID listaEsperaId, UUID outroPacienteId, UUID leadId,
+            UUID leadConvertidoId, UUID mensagemId,
+            Usuarios alvo,
             Map<Perfil, Usuarios> usuarios) {
         public String token(Perfil p) {
             return usuarios.get(p).token();
@@ -74,6 +81,8 @@ public class Cenario {
     private final ListaEsperaRepository listaEspera;
     private final LesaoRepository lesoes;
     private final EvolucaoRepository evolucoes;
+    private final LeadRepository leads;
+    private final MensagemRepository mensagens;
     private final EmissorDeToken emissor;
     private final PasswordEncoder senhas;
     private final Cifrador cifrador;
@@ -81,7 +90,7 @@ public class Cenario {
     Cenario(OperacaoDeSistema sistema, ClinicaRepository clinicas, UnidadeRepository unidades, SalaRepository salas,
             UsuarioRepository usuarios, EquipamentoRepository equipamentos, PacienteRepository pacientes,
             AgendamentoRepository agendamentos, ListaEsperaRepository listaEspera, LesaoRepository lesoes,
-            EvolucaoRepository evolucoes,
+            EvolucaoRepository evolucoes, LeadRepository leads, MensagemRepository mensagens,
             EmissorDeToken emissor,
             PasswordEncoder senhas, Cifrador cifrador) {
         this.sistema = sistema;
@@ -95,6 +104,8 @@ public class Cenario {
         this.listaEspera = listaEspera;
         this.lesoes = lesoes;
         this.evolucoes = evolucoes;
+        this.leads = leads;
+        this.mensagens = mensagens;
         this.emissor = emissor;
         this.senhas = senhas;
         this.cifrador = cifrador;
@@ -169,8 +180,23 @@ public class Cenario {
                     PeriodoPreferido.QUALQUER, java.time.LocalDate.of(2040, 1, 1), null);
             espera.paraClinica(clinicaId);
             listaEspera.save(espera);
+            // CRM: um lead aberto, um já convertido (não pode ser excluído) e a confirmação enviada do
+            // agendamento.
+            Lead lead = new Lead("Lead Fictício " + curto(), "(61) 97777-0000", null, OrigemLead.INSTAGRAM, "Peeling");
+            lead.paraClinica(clinicaId);
+            leads.save(lead);
+            Lead convertido = new Lead("Lead Convertido " + curto(), "(61) 97777-1111", null, OrigemLead.SITE, null);
+            convertido.paraClinica(clinicaId);
+            convertido.converter(outro.getId());
+            leads.save(convertido);
+            MensagemEnviada mensagem = new MensagemEnviada(MensagemEnviada.Canal.WHATSAPP,
+                    MensagemEnviada.Tipo.CONFIRMACAO, "(**) *****-0000", "Olá! Seu atendimento foi agendado.",
+                    paciente.getId(), ag.getId(), 1, null);
+            mensagem.paraClinica(clinicaId);
+            mensagens.save(mensagem);
             return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), paciente.getId(), ag.getId(),
-                    lesao.getId(), evolucao.getId(), espera.getId(), outro.getId(),
+                    lesao.getId(), evolucao.getId(), espera.getId(), outro.getId(), lead.getId(),
+                    convertido.getId(), mensagem.getId(),
                     new Usuarios(alvo.getId(), emailAlvo,
                             null),
                     mapa);
