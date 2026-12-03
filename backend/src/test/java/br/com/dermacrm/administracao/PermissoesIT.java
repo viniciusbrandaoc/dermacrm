@@ -73,6 +73,9 @@ class PermissoesIT {
 
     static final Set<Perfil> TODOS = EnumSet.allOf(Perfil.class);
     static final Set<Perfil> ADMIN = EnumSet.of(ADMINISTRADOR);
+    /** Exportação do titular: o dado inclui prontuário, então só dermatologia e administrador. */
+    static final Set<Perfil> EXPORTA_DADOS = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA);
+    static final String PEDIDO_DO_TITULAR = "{\"campo\":\"TELEFONE\",\"valorPedido\":\"(61) 98888-0000\"}";
     static final Set<Perfil> LE_PACIENTE = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO, FINANCEIRO);
     static final Set<Perfil> EDITA_PACIENTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
     static final Set<Perfil> LE_AGENDA = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
@@ -149,6 +152,19 @@ class PermissoesIT {
                 new Caso(HttpMethod.POST, "/api/v1/usuarios/{usuario}/convite", null, ADMIN),
                 new Caso(HttpMethod.GET, "/api/v1/perfis", null, ADMIN),
                 new Caso(HttpMethod.GET, "/api/v1/auditoria/acessos", null, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/exportacao", null, EXPORTA_DADOS),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/pedidos-do-titular", null, LE_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/pedidos-do-titular", PEDIDO_DO_TITULAR,
+                        EDITA_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/pedidos-do-titular/{pedido}/atendimento", null,
+                        EDITA_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/pedidos-do-titular/{pedido}/recusa",
+                        "{\"motivo\":\"Dado já conferido\"}", EDITA_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/lgpd/relatorio-dpo", null, ADMIN),
+                new Caso(HttpMethod.GET, "/api/v1/lgpd/arquivos-orfaos", null, ADMIN),
+                // Sem confirmação o administrador recebe 422: passou pela autorização e nada é apagado.
+                new Caso(HttpMethod.POST, "/api/v1/lgpd/arquivos-orfaos/remocao",
+                        "{\"chaves\":[\"clinicas/x\"],\"confirmo\":false}", ADMIN),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes", null, LE_PACIENTE),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}", null, LE_PACIENTE),
                 new Caso(HttpMethod.POST, "/api/v1/pacientes", PACIENTE, EDITA_PACIENTE),
@@ -276,6 +292,7 @@ class PermissoesIT {
     String receitaId;
     String atestadoId;
     String laudoId;
+    String pedidoId;
 
     @BeforeAll
     void preparar() throws Exception {
@@ -284,6 +301,7 @@ class PermissoesIT {
         String base = "/api/v1/pacientes/" + clinica.pacienteId();
         receitaId = criar(base + "/receitas", RECEITA);
         atestadoId = criar(base + "/atestados", ATESTADO);
+        pedidoId = criar(base + "/pedidos-do-titular", PEDIDO_DO_TITULAR);
         laudoId = com.jayway.jsonpath.JsonPath.read(mvc.post().uri(base + "/laudos").multipart().file(
                 new org.springframework.mock.web.MockMultipartFile("arquivo", "l.pdf", "application/pdf",
                         "%PDF-1.4 teste\n%%EOF".getBytes()))
@@ -302,7 +320,7 @@ class PermissoesIT {
 
     private String uri(Caso c) {
         return c.uri(clinica).replace("{receita}", receitaId).replace("{atestado}", atestadoId).replace("{laudo}",
-                laudoId);
+                laudoId).replace("{pedido}", pedidoId);
     }
 
     static Stream<Arguments> perfilPorCaso() {
