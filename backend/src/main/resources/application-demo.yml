@@ -5,6 +5,8 @@ dermacrm:
     endpoint-publico: ${S3_ENDPOINT_PUBLICO:http://localhost:9000}
   demo: true
   seguranca:
+    # Para o professor testar sem app autenticador. A API registra um WARN na subida.
+    totp-obrigatorio: ${TOTP_OBRIGATORIO:false}
     gerar-chaves-se-ausentes: true
     chave-cifra: ${CHAVE_CIFRA:vvgQye/cfUkZFQ1EREj3eyN9ZoBzOOWC544gRyzzPf4=}
     chave-hash: ${CHAVE_HASH:bdyhHkFt4O0rWN0lTqCYqj1gv6UqDs4Q6QOzfnNJBEA=}

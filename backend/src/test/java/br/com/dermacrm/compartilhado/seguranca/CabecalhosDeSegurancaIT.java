@@ -45,7 +45,7 @@ class CabecalhosDeSegurancaIT {
 
     @Test
     void curingaEmCorsOrigensEhRecusado() {
-        assertThatThrownBy(() -> new PropriedadesDeSeguranca(null, null, false, null, null, true, null,
+        assertThatThrownBy(() -> new PropriedadesDeSeguranca(null, null, false, null, null, true, true, null,
                 List.of("*"), null, null)).isInstanceOf(IllegalStateException.class);
     }
 }

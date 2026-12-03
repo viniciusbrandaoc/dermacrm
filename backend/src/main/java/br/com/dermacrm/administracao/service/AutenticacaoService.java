@@ -99,6 +99,9 @@ public class AutenticacaoService {
         this.props = props;
         this.relogio = relogio;
         this.hashFicticio = senhas.encode("senha-ficticia-para-igualar-tempo");
+        if (!props.totpObrigatorio()) {
+            log.warn("TOTP desligado: perfil demo, não use em produção real");
+        }
     }
 
     public Resultado entrar(String emailInformado, String senha) {
@@ -119,7 +122,7 @@ public class AutenticacaoService {
                 falhar(u, agora);
                 throw credenciaisInvalidas();
             }
-            if (!u.exigeTotp()) {
+            if (!props.totpObrigatorio() || !u.exigeTotp()) {
                 u.registrarSucesso();
                 return sessaoNova(u, agora);
             }

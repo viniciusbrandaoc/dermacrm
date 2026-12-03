@@ -114,7 +114,8 @@ dermacrm:
     gerar-chaves-se-ausentes: false
     chave-cifra: ${CHAVE_CIFRA:}
     chave-hash: ${CHAVE_HASH:}
-    cookie-seguro: true
+    # false só em demonstração por HTTP simples (sem domínio); com HTTPS fica true.
+    cookie-seguro: ${COOKIE_SEGURO:true}
     url-frontend: ${URL_FRONTEND:http://localhost:5173}
     # Origens do navegador permitidas (separadas por vírgula). Vazio: só mesma origem. Nunca curinga.
     cors-origens: ${CORS_ORIGENS:}

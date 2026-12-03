@@ -103,6 +103,8 @@ services:
       S3_ENDPOINT_PUBLICO: http://localhost:${S3_PORTA:-9000}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
       DERMACRM_INTEGRACOES_VIACEP: ${VIACEP:-real}
+      # O e2e (Playwright) exercita o segundo fator; a hospedagem de servidor único o desliga.
+      TOTP_OBRIGATORIO: ${TOTP_OBRIGATORIO:-true}
       DERMACRM_SEGURANCA_LIMITE_LOGIN_POR_MINUTO: ${LIMITE_LOGIN:-10}
     ports: ["${API_PORTA:-8080}:8080"]
     depends_on:

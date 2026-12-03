@@ -1,0 +1,147 @@
+# Hospedagem em um servidor único (VM Linux com Docker), com o seed fictício da demo.
+#   make prod-up   -> sobe tudo (lê infra/docker/.env.prod, gerado por gerar-segredos.sh)
+# Só o Caddy publica portas (80 e 443). Banco, Redis, RabbitMQ, S3 e Mailpit ficam na rede interna.
+# Com DOMINIO definido o Caddy emite o certificado HTTPS sozinho; sem ele, serve HTTP na porta 80.
+name: dermacrm-prod
+
+x-reinicio: &reinicio
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *reinicio
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: dermacrm
+      POSTGRES_USER: ${DB_USER:?defina DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d dermacrm"]
+      interval: 10s
+      retries: 20
+
+  redis:
+    <<: *reinicio
+    image: redis:8-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?defina REDIS_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 10s
+      retries: 20
+
+  rabbitmq:
+    <<: *reinicio
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?defina RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?defina RABBITMQ_PASSWORD}
+    volumes: [rabbitmq:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      retries: 20
+
+  # Armazenamento S3 das fotos (RustFS, ver docs/adr/005). Só o Caddy o alcança, em /<bucket>/.
+  s3:
+    <<: *reinicio
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?defina S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?defina S3_SECRET_KEY}
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes: [s3:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:9000/health || curl -fs http://localhost:9000/health"]
+      interval: 10s
+      retries: 30
+
+  s3-init:
+    image: amazon/aws-cli:2.42.4
+    depends_on:
+      s3: { condition: service_healthy }
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: sa-east-1
+      S3_BUCKET: ${S3_BUCKET:-dermacrm-arquivos}
+    entrypoint: >
+      /bin/sh -c "aws --endpoint-url http://s3:9000 s3api head-bucket --bucket $${S3_BUCKET} 2>/dev/null ||
+      aws --endpoint-url http://s3:9000 s3api create-bucket --bucket $${S3_BUCKET};
+      aws --endpoint-url http://s3:9000 s3api put-bucket-versioning --bucket $${S3_BUCKET}
+      --versioning-configuration Status=Enabled"
+    restart: "no"
+
+  # Recebe os emails do sistema (recuperação de senha); a caixa não fica publicada.
+  mailpit:
+    <<: *reinicio
+    image: axllent/mailpit:v1.34.0
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 15s
+      retries: 10
+
+  api:
+    <<: *reinicio
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,demo
+      DB_URL: jdbc:postgresql://postgres:5432/dermacrm
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      MAIL_HOST: mailpit
+      S3_ENDPOINT: http://s3:9000
+      S3_ENDPOINT_PUBLICO: ${S3_ENDPOINT_PUBLICO:?defina S3_ENDPOINT_PUBLICO}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: ${S3_BUCKET:-dermacrm-arquivos}
+      JWT_CHAVE_PRIVADA: ${JWT_CHAVE_PRIVADA:?defina JWT_CHAVE_PRIVADA}
+      JWT_CHAVE_PUBLICA: ${JWT_CHAVE_PUBLICA:?defina JWT_CHAVE_PUBLICA}
+      CHAVE_CIFRA: ${CHAVE_CIFRA:?defina CHAVE_CIFRA}
+      CHAVE_HASH: ${CHAVE_HASH:?defina CHAVE_HASH}
+      # Cookie de refresh só trafega em HTTPS. Sem DOMINIO (HTTP simples) use COOKIE_SEGURO=false.
+      COOKIE_SEGURO: ${COOKIE_SEGURO:-true}
+      URL_FRONTEND: ${URL_FRONTEND:-http://localhost}
+      DERMACRM_INTEGRACOES_VIACEP: ${VIACEP:-real}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      mailpit: { condition: service_healthy }
+      s3-init: { condition: service_completed_successfully }
+    # O healthcheck do Dockerfile consulta a porta de gestão (9090), que não sai da rede interna.
+
+  caddy:
+    <<: *reinicio
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.caddy }
+    environment:
+      SITE: ${DOMINIO:-:80}
+      S3_BUCKET: ${S3_BUCKET:-dermacrm-arquivos}
+    ports: ["${HTTP_PORTA:-80}:80", "${HTTPS_PORTA:-443}:443", "${HTTPS_PORTA:-443}:443/udp"]
+    volumes:
+      - caddy-dados:/data
+      - caddy-config:/config
+    depends_on:
+      api: { condition: service_healthy }
+      s3: { condition: service_healthy }
+    healthcheck:
+      # API de administração do Caddy, só dentro do contêiner.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:2019/config/ || exit 1"]
+      interval: 15s
+      retries: 10
+
+volumes:
+  postgres:
+  rabbitmq:
+  s3:
+  caddy-dados:
+  caddy-config:

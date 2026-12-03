@@ -3,6 +3,7 @@ package br.com.dermacrm.compartilhado.seguranca;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * Configuração de segurança. Chaves e segredos vêm de variáveis de ambiente; em produção não há
@@ -14,12 +15,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param chaveCifra Base64 de 32 bytes para AES-GCM (CPF, segredo de TOTP)
  * @param chaveHash Base64 de 32 bytes para HMAC de busca (hash do CPF)
  * @param cookieSeguro marca o cookie de refresh como Secure
+ * @param totpObrigatorio exige o segundo fator de médicos e administradores; só o perfil demo põe false
  * @param urlFrontend base dos links enviados por email (recuperação de senha, convite)
  * @param corsOrigens origens do navegador autorizadas a chamar a API (vazio: só mesma origem); nunca {@code *}
  */
 @ConfigurationProperties("dermacrm.seguranca")
 public record PropriedadesDeSeguranca(String jwtChavePrivada, String jwtChavePublica, boolean gerarChavesSeAusentes,
-        String chaveCifra, String chaveHash, boolean cookieSeguro, String urlFrontend, List<String> corsOrigens,
+        String chaveCifra, String chaveHash, boolean cookieSeguro, @DefaultValue("true") boolean totpObrigatorio, String urlFrontend, List<String> corsOrigens,
         Duration duracaoAcesso, Duration duracaoRefresh) {
 
     public static final String EMISSOR = "dermacrm";
