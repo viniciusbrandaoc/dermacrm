@@ -127,15 +127,53 @@ class FinanceiroIT {
 
     @Test
     void orcamentoDescontoMaiorQueOTotalEPacienteDeOutraClinicaSaoRecusados() {
-        String corpo = "{\"pacienteId\":\"" + c.pacienteId() + "\",\"validade\":\"2035-12-31\",\"desconto\":999,"
-                + "\"itens\":[{\"procedimentoId\":\"" + c.procedimentoId() + "\",\"quantidade\":1,"
-                + "\"precoUnitario\":100}]}";
-        assertThat(mvc.post().uri("/api/v1/orcamentos").header("Authorization", "Bearer " + c.token(FINANCEIRO))
-                .contentType(MediaType.APPLICATION_JSON).content(corpo)).hasStatus(422);
-        assertThat(mvc.post().uri("/api/v1/orcamentos").header("Authorization", "Bearer " + c.token(FINANCEIRO))
-                .contentType(MediaType.APPLICATION_JSON).content(corpo.replace(c.pacienteId().toString(), cenario
-                        .novaClinica().pacienteId().toString()).replace("999", "0")))
-                .hasStatus(422);
+        assertThat(postarOrcamento(c.pacienteId().toString(), 999)).hasStatus(422);
+        assertThat(postarOrcamento(cenario.novaClinica().pacienteId().toString(), 0)).hasStatus(422);
+        assertThat(postarOrcamento(c.pacienteId().toString(), 0)).hasStatus(201);
+    }
+
+    @Test
+    void cobrancaDeOrcamentoExigeOTotalEUmaSoCobrancaViva() throws Exception {
+        String id = orcamentoAprovado();
+        assertThat(postarCobranca(id, "0.01")).as("pagamento parcial não quita o orçamento").hasStatus(422);
+        assertThat(postarCobranca(id, "390.00")).hasStatus(201);
+        assertThat(postarCobranca(id, "390.00")).as("segunda cobrança viva do mesmo orçamento").hasStatus(409);
+    }
+
+    @Test
+    void estornoDesfazAMarcaDePagoDoPacote() throws Exception {
+        String id = orcamentoAprovado();
+        String cobranca = body(postarCobranca(id, "390.00"));
+        String idExterno = campo(cobranca, "$.idExterno");
+        webhook(TOKEN_DO_WEBHOOK, evento("evt-" + java.util.UUID.randomUUID(), "PAGAMENTO_CONFIRMADO", idExterno));
+        assertThat(pacoteDeTrezentosENoventa(body(get("/api/v1/pacientes/" + c.pacienteId() + "/pacotes")))
+                .get("pagoEm")).isNotNull();
+        webhook(TOKEN_DO_WEBHOOK, evento("evt-" + java.util.UUID.randomUUID(), "PAGAMENTO_ESTORNADO", idExterno));
+        assertThat(pacoteDeTrezentosENoventa(body(get("/api/v1/pacientes/" + c.pacienteId() + "/pacotes")))
+                .get("pagoEm")).isNull();
+    }
+
+    private MvcTestResult postarOrcamento(String pacienteId, int desconto) {
+        String corpo = "{\"pacienteId\":\"%s\",\"validade\":\"2035-12-31\",\"desconto\":%d,\"itens\":[{\"procedimentoId\":\"%s\",\"quantidade\":1,\"precoUnitario\":100}]}"
+                .formatted(pacienteId, desconto, c.procedimentoId());
+        return mvc.post().uri("/api/v1/orcamentos").header("Authorization", "Bearer " + c.token(FINANCEIRO))
+                .contentType(MediaType.APPLICATION_JSON).content(corpo).exchange();
+    }
+
+    private MvcTestResult postarCobranca(String orcamentoId, String valor) {
+        String corpo = "{\"pacienteId\":\"%s\",\"orcamentoId\":\"%s\",\"descricao\":\"Teste\",\"valor\":%s,\"forma\":\"PIX\",\"vencimento\":\"2035-12-31\"}"
+                .formatted(c.pacienteId(), orcamentoId, valor);
+        return mvc.post().uri("/api/v1/cobrancas").header("Authorization", "Bearer " + c.token(RECEPCAO))
+                .contentType(MediaType.APPLICATION_JSON).content(corpo).exchange();
+    }
+
+    /** Orçamento de 390 aprovado, com pacote gerado. */
+    private String orcamentoAprovado() throws Exception {
+        String id = campo(criarOrcamento(c.token(RECEPCAO)), "$.id");
+        post("/api/v1/orcamentos/" + id + "/envio", null, c.token(RECEPCAO));
+        assertThat(post("/api/v1/orcamentos/" + id + "/aprovacao", "{\"gerarPacotes\":true}", c.token(FINANCEIRO)))
+                .hasStatus(200);
+        return id;
     }
 
     @Test

@@ -5,10 +5,12 @@ import br.com.dermacrm.compartilhado.web.Erros;
 import br.com.dermacrm.financeiro.adapter.GatewayDePagamento;
 import br.com.dermacrm.financeiro.domain.Cobranca;
 import br.com.dermacrm.financeiro.domain.FormaDePagamento;
+import br.com.dermacrm.financeiro.domain.ItemOrcamento;
 import br.com.dermacrm.financeiro.domain.Orcamento;
 import br.com.dermacrm.financeiro.domain.StatusCobranca;
 import br.com.dermacrm.financeiro.domain.StatusOrcamento;
 import br.com.dermacrm.financeiro.repository.CobrancaRepository;
+import br.com.dermacrm.financeiro.repository.ItemOrcamentoRepository;
 import br.com.dermacrm.financeiro.repository.OrcamentoRepository;
 import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.procedimentos.ProcedimentosApi;
@@ -42,15 +44,18 @@ public class CobrancasService {
 
     private final CobrancaRepository cobrancas;
     private final OrcamentoRepository orcamentos;
+    private final ItemOrcamentoRepository itens;
     private final GatewayDePagamento gateway;
     private final PacientesApi pacientes;
     private final ProcedimentosApi procedimentos;
     private final AdministracaoApi administracao;
 
-    CobrancasService(CobrancaRepository cobrancas, OrcamentoRepository orcamentos, GatewayDePagamento gateway,
+    CobrancasService(CobrancaRepository cobrancas, OrcamentoRepository orcamentos, ItemOrcamentoRepository itens,
+            GatewayDePagamento gateway,
             PacientesApi pacientes, ProcedimentosApi procedimentos, AdministracaoApi administracao) {
         this.cobrancas = cobrancas;
         this.orcamentos = orcamentos;
+        this.itens = itens;
         this.gateway = gateway;
         this.pacientes = pacientes;
         this.procedimentos = procedimentos;
@@ -87,6 +92,17 @@ public class CobrancasService {
                 throw new Erros.RegraViolada("orcamento-invalido",
                         "A cobrança precisa de um orçamento aprovado do mesmo paciente.");
             }
+            // Quitar o orçamento com menos que o total (ou duas vezes) não é permitido.
+            BigDecimal total = itens.findByOrcamentoId(o.getId()).stream().map(ItemOrcamento::subtotal).reduce(
+                    BigDecimal.ZERO, BigDecimal::add).subtract(o.getDesconto());
+            if (n.valor().compareTo(total) != 0) {
+                throw new Erros.RegraViolada("valor-diferente-do-orcamento",
+                        "O valor da cobrança deve ser o total do orçamento: " + total.toPlainString() + ".");
+            }
+            if (cobrancas.existeDoOrcamento(o.getId(), List.of(StatusCobranca.PENDENTE, StatusCobranca.PAGO))) {
+                throw new Erros.Conflito("orcamento-ja-cobrado",
+                        "Este orçamento já tem uma cobrança pendente ou paga.");
+            }
         }
         if (n.procedimentoId() != null && !procedimentos.resumos(Set.of(n.procedimentoId())).containsKey(n
                 .procedimentoId())) {
@@ -97,7 +113,7 @@ public class CobrancasService {
         }
         var criada = gateway.criar(new GatewayDePagamento.Pedido(UUID.randomUUID().toString(), n.valor(), n.forma(), n
                 .descricao(), n.vencimento()));
-        Cobranca c = cobrancas.save(new Cobranca(new Cobranca.Dados(n.pacienteId(), n.orcamentoId(), n
+        Cobranca c = cobrancas.saveAndFlush(new Cobranca(new Cobranca.Dados(n.pacienteId(), n.orcamentoId(), n
                 .procedimentoId(), n.profissionalId(), n.descricao(), n.valor(), n.forma(), n.vencimento(),
                 criada
                         .idExterno(),

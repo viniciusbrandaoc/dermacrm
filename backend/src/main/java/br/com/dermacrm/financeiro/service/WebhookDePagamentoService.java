@@ -5,13 +5,16 @@ import br.com.dermacrm.compartilhado.web.Erros;
 import br.com.dermacrm.financeiro.PagamentoConfirmado;
 import br.com.dermacrm.financeiro.domain.Cobranca;
 import br.com.dermacrm.financeiro.domain.ItemOrcamento;
+import br.com.dermacrm.financeiro.domain.StatusCobranca;
 import br.com.dermacrm.financeiro.repository.CobrancaRepository;
 import br.com.dermacrm.financeiro.repository.ItemOrcamentoRepository;
 import br.com.dermacrm.procedimentos.ProcedimentosApi;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -20,6 +23,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 
 /**
@@ -57,14 +62,22 @@ public class WebhookDePagamentoService {
 
     WebhookDePagamentoService(OperacaoDeSistema sistema, CobrancaRepository cobrancas, ItemOrcamentoRepository itens,
             ProcedimentosApi procedimentos, ApplicationEventPublisher eventos,
-            @Value("${dermacrm.financeiro.webhook-token:}") String token) {
+            Environment ambiente, @Value("${dermacrm.financeiro.webhook-token:}") String configurado) {
         this.sistema = sistema;
         this.cobrancas = cobrancas;
         this.itens = itens;
         this.procedimentos = procedimentos;
         this.eventos = eventos;
+        // Na demo e no local, sem token configurado nasce um aleatório a cada subida (a simulação usa o
+        // interno).
+        // Fora deles, sem token nada passa: o webhook fica fechado em vez de aberto.
+        String token = configurado;
+        if (token.isBlank() && ambiente.acceptsProfiles(Profiles.of("demo", "local"))) {
+            byte[] bytes = new byte[32];
+            new SecureRandom().nextBytes(bytes);
+            token = HexFormat.of().formatHex(bytes);
+        }
         this.token = token;
-        // Sem token configurado nada passa: o webhook fica fechado em vez de aberto.
         this.hashDoToken = token.isBlank() ? null : sha256(token);
     }
 
@@ -108,21 +121,38 @@ public class WebhookDePagamentoService {
                     marcarPacotesComoPagos(c, agora);
                     eventos.publishEvent(new PagamentoConfirmado(c.getId(), c.getClinicaId(), c.getPacienteId(), c
                             .getOrcamentoId(), c.getValor(), agora));
+                } else if (c.getStatus() == StatusCobranca.CANCELADO) {
+                    log.warn("Pagamento recebido para cobrança cancelada {}", c.getId());
                 }
             }
-            case PAGAMENTO_ESTORNADO -> c.estornar(agora);
+            case PAGAMENTO_ESTORNADO -> {
+                if (c.estornar(agora)) {
+                    desmarcarPacotes(c);
+                }
+            }
         }
         return Resultado.PROCESSADO;
     }
 
-    private void marcarPacotesComoPagos(Cobranca c, Instant quando) {
+    private List<UUID> pacotesDe(Cobranca c) {
         if (c.getOrcamentoId() == null) {
-            return;
+            return List.of();
         }
-        List<UUID> pacotes = itens.findByOrcamentoId(c.getOrcamentoId()).stream().map(ItemOrcamento::getPacoteId)
-                .filter(Objects::nonNull).toList();
+        return itens.findByOrcamentoId(c.getOrcamentoId()).stream().map(ItemOrcamento::getPacoteId).filter(
+                Objects::nonNull).toList();
+    }
+
+    private void marcarPacotesComoPagos(Cobranca c, Instant quando) {
+        List<UUID> pacotes = pacotesDe(c);
         if (!pacotes.isEmpty()) {
             procedimentos.marcarPacotesPagos(pacotes, quando);
+        }
+    }
+
+    private void desmarcarPacotes(Cobranca c) {
+        List<UUID> pacotes = pacotesDe(c);
+        if (!pacotes.isEmpty()) {
+            procedimentos.desmarcarPacotesPagos(pacotes);
         }
     }
 

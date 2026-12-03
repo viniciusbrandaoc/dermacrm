@@ -169,6 +169,7 @@ describe('financeiro', () => {
     restaurar = api(
       {
         '/api/v1/cobrancas': [COBRANCA, { ...COBRANCA, id: 'c2', descricao: 'Já paga', status: 'PAGO' }],
+        '/api/v1/sistema/info': { nome: 'DermaCRM', versao: 'dev', demonstracao: true },
       },
       chamadas,
     );
@@ -176,11 +177,23 @@ describe('financeiro', () => {
     const u = userEvent.setup();
     expect(await screen.findByText('Sessão de peeling')).toBeInTheDocument();
     expect(screen.getByText('Pago')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Simular pagamento/ })).toHaveLength(1);
+    expect(await screen.findAllByRole('button', { name: /Simular pagamento/ })).toHaveLength(1);
     await u.click(screen.getByRole('button', { name: /Simular pagamento/ }));
     await waitFor(() => expect(chamadas.some((c) => c.url?.endsWith('/c1/simulacao-pagamento'))).toBe(true));
     await u.click(screen.getByRole('button', { name: /Cancelar cobrança/ }));
     await waitFor(() => expect(chamadas.some((c) => c.url?.endsWith('/c1/cancelamento'))).toBe(true));
+  });
+
+  it('esconde a simulação quando a API não está em demonstração', async () => {
+    logarComo(['COBRANCA_LER', 'FINANCEIRO_EDITAR'], ['FINANCEIRO']);
+    restaurar = api({
+      '/api/v1/cobrancas': [COBRANCA],
+      '/api/v1/sistema/info': { nome: 'DermaCRM', versao: '1', demonstracao: false },
+    });
+    renderizar(<PaginaFinanceiro />);
+    expect(await screen.findByText('Sessão de peeling')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Cancelar cobrança/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Simular pagamento/ })).not.toBeInTheDocument();
   });
 
   it('cria uma cobrança pela tela', async () => {

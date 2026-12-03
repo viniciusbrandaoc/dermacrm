@@ -80,7 +80,7 @@ class SeedDemoFinanceiro implements ApplicationRunner {
             cobranca(lista.get(1 % lista.size()).id(), null, primeiro, profissional, "Sessão avulsa", "900.00",
                     FormaDePagamento.CARTAO, 1);
             cobranca(lista.get(2 % lista.size()).id(), aprovado.getId(), null, profissional, "Entrada do orçamento",
-                    "600.00", FormaDePagamento.BOLETO, null);
+                    segundo.preco().multiply(new BigDecimal(3)).toPlainString(), FormaDePagamento.BOLETO, null);
             cobranca(lista.get(0).id(), null, primeiro, profissional, "Retorno agendado", "350.00",
                     FormaDePagamento.PIX, null);
             log.info("Seed de demonstração: 3 orçamentos e 4 cobranças");

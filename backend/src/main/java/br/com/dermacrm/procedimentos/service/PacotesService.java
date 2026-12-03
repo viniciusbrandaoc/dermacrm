@@ -68,6 +68,11 @@ public class PacotesService implements ProcedimentosApi {
     }
 
     @Override
+    public void desmarcarPacotesPagos(Collection<UUID> pacoteIds) {
+        pacotes.findAllById(pacoteIds).forEach(Pacote::desmarcarPago);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<ProcedimentoResumo> ativos() {
         return procedimentos.listar(false).stream().map(PacotesService::resumo).toList();

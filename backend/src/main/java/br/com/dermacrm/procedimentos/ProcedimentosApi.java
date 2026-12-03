@@ -47,6 +47,9 @@ public interface ProcedimentosApi {
     /** Vende um pacote ao paciente (mesmas regras da venda pela tela). Devolve o id do pacote. */
     UUID venderPacote(UUID pacienteId, UUID procedimentoId, int quantidade, BigDecimal valorTotal, LocalDate validade);
 
+    /** Desfaz a marca de pago (estorno). Idempotente. */
+    void desmarcarPacotesPagos(Collection<UUID> pacoteIds);
+
     /** Marca os pacotes como pagos. Idempotente: pacote já pago ou de outra clínica é ignorado. */
     void marcarPacotesPagos(Collection<UUID> pacoteIds, Instant pagoEm);
 }
