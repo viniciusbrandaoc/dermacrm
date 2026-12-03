@@ -37,6 +37,10 @@ public class Agendamento extends EntidadeDaClinica {
     private String observacoes;
     @Column(name = "motivo_cancelamento")
     private String motivoCancelamento;
+    @Column(name = "procedimento_id")
+    private UUID procedimentoId;
+    @Column(name = "pacote_id")
+    private UUID pacoteId;
 
     protected Agendamento() {
     }
@@ -89,6 +93,12 @@ public class Agendamento extends EntidadeDaClinica {
         this.observacoes = observacoes == null || observacoes.isBlank() ? null : observacoes.trim();
     }
 
+    /** Procedimento do atendimento e, se houver, o pacote cuja sessão ele consome. Definido só ao criar. */
+    public void vincularProcedimento(UUID procedimentoId, UUID pacoteId) {
+        this.procedimentoId = procedimentoId;
+        this.pacoteId = pacoteId;
+    }
+
     public void paraClinica(UUID clinicaId) {
         definirClinica(clinicaId);
     }
@@ -119,6 +129,12 @@ public class Agendamento extends EntidadeDaClinica {
     }
     public String getObservacoes() {
         return observacoes;
+    }
+    public UUID getProcedimentoId() {
+        return procedimentoId;
+    }
+    public UUID getPacoteId() {
+        return pacoteId;
     }
     public String getMotivoCancelamento() {
         return motivoCancelamento;

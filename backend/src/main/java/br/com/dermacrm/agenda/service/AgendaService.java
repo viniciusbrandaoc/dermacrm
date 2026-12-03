@@ -10,6 +10,7 @@ import br.com.dermacrm.agenda.domain.TipoAgendamento;
 import br.com.dermacrm.agenda.repository.AgendamentoRepository;
 import br.com.dermacrm.compartilhado.web.Erros;
 import br.com.dermacrm.pacientes.PacientesApi;
+import br.com.dermacrm.procedimentos.ProcedimentosApi;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -42,14 +43,16 @@ public class AgendaService {
     private final AdministracaoApi administracao;
     private final PacientesApi pacientes;
     private final ListaEsperaService listaDeEspera;
+    private final ProcedimentosApi procedimentos;
     private final ApplicationEventPublisher eventos;
 
     AgendaService(AgendamentoRepository agendamentos, AdministracaoApi administracao, PacientesApi pacientes,
-            ListaEsperaService listaDeEspera, ApplicationEventPublisher eventos) {
+            ListaEsperaService listaDeEspera, ProcedimentosApi procedimentos, ApplicationEventPublisher eventos) {
         this.agendamentos = agendamentos;
         this.administracao = administracao;
         this.pacientes = pacientes;
         this.listaDeEspera = listaDeEspera;
+        this.procedimentos = procedimentos;
         this.eventos = eventos;
     }
 
@@ -75,13 +78,28 @@ public class AgendaService {
     }
 
     public Agendamento agendar(UUID pacienteId, Dados d) {
+        return agendar(pacienteId, d, null, null);
+    }
+
+    /**
+     * Agenda e, se vier um pacote, reserva a sessão na mesma transação: saldo zerado (422) desfaz o
+     * agendamento. Sem pacote, o procedimento (opcional) só precisa existir e estar ativo.
+     */
+    public Agendamento agendar(UUID pacienteId, Dados d, UUID procedimentoId, UUID pacoteId) {
         pacientes.resumo(pacienteId).filter(PacientesApi.PacienteResumo::ativo).orElseThrow(
                 () -> new Erros.RegraViolada("paciente-inexistente", "Paciente não encontrado ou inativo."));
         validarRecursos(d);
         exigirHorarioLivre(new UUID(0, 0), d);
         Agendamento a = regra(() -> new Agendamento(pacienteId, d.profissionalId(), d.salaId(), d.equipamentoId(), d
                 .tipo(), d.inicio(), d.fim(), d.observacoes()));
+        if (procedimentoId != null && pacoteId == null) {
+            procedimentos.exigirProcedimentoAtivo(procedimentoId);
+        }
+        a.vincularProcedimento(pacoteId == null ? procedimentoId : null, pacoteId);
         gravar(a);
+        if (pacoteId != null) {
+            a.vincularProcedimento(procedimentos.reservarSessao(pacoteId, pacienteId, a.getId(), d.inicio()), pacoteId);
+        }
         listaDeEspera.atenderAoAgendar(pacienteId, d.profissionalId(), d.inicio());
         eventos.publishEvent(new AgendamentoCriado(a.getId(), a.getClinicaId(), a.getPacienteId(), a
                 .getProfissionalId(), a.getInicio(), a.getFim()));
@@ -98,6 +116,9 @@ public class AgendaService {
         exigirHorarioLivre(id, d);
         boolean remarcou = regra(() -> a.alterar(d.profissionalId(), d.salaId(), d.equipamentoId(), d.tipo(), d
                 .inicio(), d.fim(), d.observacoes()));
+        if (remarcou && a.getPacoteId() != null) {
+            procedimentos.exigirPacoteValidoEm(a.getPacoteId(), a.getInicio());
+        }
         gravar(a);
         if (remarcou) {
             eventos.publishEvent(new AgendamentoRemarcado(a.getId(), a.getClinicaId(), a.getPacienteId(), a
@@ -112,6 +133,14 @@ public class AgendaService {
             a.mudarStatus(novo, motivo);
             return a;
         });
+        if (a.getPacoteId() != null && (novo == StatusAgendamento.CANCELADO || novo == StatusAgendamento.FALTOU)) {
+            procedimentos.devolverSessao(a.getId());
+        }
+        if (novo == StatusAgendamento.REALIZADO && (a.getTipo() == TipoAgendamento.PROCEDIMENTO
+                || a.getPacoteId() != null)) {
+            procedimentos.registrarRealizacao(new ProcedimentosApi.Realizacao(a.getId(), a.getClinicaId(), a
+                    .getPacienteId(), a.getProfissionalId(), a.getProcedimentoId(), a.getPacoteId(), Instant.now()));
+        }
         if (novo == StatusAgendamento.CANCELADO) {
             eventos.publishEvent(new AgendamentoCancelado(a.getId(), a.getClinicaId(), a.getPacienteId(), a
                     .getProfissionalId(), a.getInicio(), a.getFim()));

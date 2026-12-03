@@ -26,6 +26,15 @@ import br.com.dermacrm.compartilhado.seguranca.Perfil;
 import br.com.dermacrm.pacientes.domain.Paciente;
 import br.com.dermacrm.pacientes.domain.Sexo;
 import br.com.dermacrm.pacientes.repository.PacienteRepository;
+import br.com.dermacrm.procedimentos.domain.CategoriaProcedimento;
+import br.com.dermacrm.procedimentos.domain.ModeloTermo;
+import br.com.dermacrm.procedimentos.domain.Pacote;
+import br.com.dermacrm.procedimentos.domain.Procedimento;
+import br.com.dermacrm.procedimentos.domain.Produto;
+import br.com.dermacrm.procedimentos.repository.ModeloTermoRepository;
+import br.com.dermacrm.procedimentos.repository.PacoteRepository;
+import br.com.dermacrm.procedimentos.repository.ProcedimentoRepository;
+import br.com.dermacrm.procedimentos.repository.ProdutoRepository;
 import br.com.dermacrm.prontuario.domain.Evolucao;
 import br.com.dermacrm.prontuario.domain.Lesao;
 import br.com.dermacrm.prontuario.domain.Vista;
@@ -52,7 +61,9 @@ public class Cenario {
     }
 
     public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, UUID pacienteId,
-            UUID agendamentoId, UUID lesaoId, UUID evolucaoId, UUID listaEsperaId, UUID outroPacienteId, Usuarios alvo,
+            UUID agendamentoId, UUID lesaoId, UUID evolucaoId, UUID listaEsperaId, UUID outroPacienteId,
+            UUID procedimentoId, UUID produtoId, UUID pacoteId,
+            UUID modeloTermoId, Usuarios alvo,
             Map<Perfil, Usuarios> usuarios) {
         public String token(Perfil p) {
             return usuarios.get(p).token();
@@ -74,6 +85,10 @@ public class Cenario {
     private final ListaEsperaRepository listaEspera;
     private final LesaoRepository lesoes;
     private final EvolucaoRepository evolucoes;
+    private final ProcedimentoRepository procedimentos;
+    private final ProdutoRepository produtos;
+    private final PacoteRepository pacotes;
+    private final ModeloTermoRepository modelosTermo;
     private final EmissorDeToken emissor;
     private final PasswordEncoder senhas;
     private final Cifrador cifrador;
@@ -81,7 +96,8 @@ public class Cenario {
     Cenario(OperacaoDeSistema sistema, ClinicaRepository clinicas, UnidadeRepository unidades, SalaRepository salas,
             UsuarioRepository usuarios, EquipamentoRepository equipamentos, PacienteRepository pacientes,
             AgendamentoRepository agendamentos, ListaEsperaRepository listaEspera, LesaoRepository lesoes,
-            EvolucaoRepository evolucoes,
+            EvolucaoRepository evolucoes, ProcedimentoRepository procedimentos, ProdutoRepository produtos,
+            PacoteRepository pacotes, ModeloTermoRepository modelosTermo,
             EmissorDeToken emissor,
             PasswordEncoder senhas, Cifrador cifrador) {
         this.sistema = sistema;
@@ -95,6 +111,10 @@ public class Cenario {
         this.listaEspera = listaEspera;
         this.lesoes = lesoes;
         this.evolucoes = evolucoes;
+        this.procedimentos = procedimentos;
+        this.produtos = produtos;
+        this.pacotes = pacotes;
+        this.modelosTermo = modelosTermo;
         this.emissor = emissor;
         this.senhas = senhas;
         this.cifrador = cifrador;
@@ -169,8 +189,24 @@ public class Cenario {
                     PeriodoPreferido.QUALQUER, java.time.LocalDate.of(2040, 1, 1), null);
             espera.paraClinica(clinicaId);
             listaEspera.save(espera);
+            // Catálogo, produto, pacote de 2 sessões do paciente principal e um modelo de termo.
+            Procedimento proc = new Procedimento(new Procedimento.Dados("Peeling " + curto(),
+                    CategoriaProcedimento.ESTETICO, 40, java.math.BigDecimal.valueOf(400), 30, true));
+            proc.paraClinica(clinicaId);
+            procedimentos.save(proc);
+            Produto produto = new Produto(new Produto.Dados("Ácido " + curto(), "Fabricante", "mL", true));
+            produto.paraClinica(clinicaId);
+            produtos.save(produto);
+            Pacote pacote = new Pacote(paciente.getId(), proc.getId(), 2, java.math.BigDecimal.valueOf(700),
+                    java.time.LocalDate.of(2035, 12, 31));
+            pacote.paraClinica(clinicaId);
+            pacotes.save(pacote);
+            ModeloTermo modelo = new ModeloTermo("Termo " + curto(), "Texto do termo de teste.");
+            modelo.paraClinica(clinicaId);
+            modelosTermo.save(modelo);
             return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), paciente.getId(), ag.getId(),
                     lesao.getId(), evolucao.getId(), espera.getId(), outro.getId(),
+                    proc.getId(), produto.getId(), pacote.getId(), modelo.getId(),
                     new Usuarios(alvo.getId(), emailAlvo,
                             null),
                     mapa);

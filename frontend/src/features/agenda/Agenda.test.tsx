@@ -117,6 +117,48 @@ describe('agenda', () => {
     expect(post?.corpo?.equipamentoId).toBeUndefined();
   });
 
+  it('agenda um procedimento usando o saldo de um pacote do paciente', async () => {
+    logarComo(['AGENDA_LER', 'AGENDA_EDITAR', 'PACIENTE_LER', 'PACOTE_LER'], ['RECEPCAO']);
+    const chamadas: Chamada[] = [];
+    const pacotes = [
+      { id: 'pc1', procedimentoNome: 'Peeling', quantidade: 6, saldo: 4, status: 'ATIVO' },
+      { id: 'pc2', procedimentoNome: 'Laser', quantidade: 3, saldo: 0, status: 'ESGOTADO' },
+    ];
+    restaurar = api(chamadas, (c) => {
+      if (c.metodo === 'post') return { status: 201, data: { ...AGENDAMENTO, id: 'novo' } };
+      if (c.url === '/api/v1/pacientes/p1/pacotes') return { status: 200, data: pacotes };
+      if (c.url === '/api/v1/procedimentos') return { status: 200, data: [] };
+      return undefined;
+    });
+    let salvou = false;
+    renderizar(
+      <FormularioAgendamento
+        inicio={new Date(2032, 2, 1, 10, 0)}
+        fim={new Date(2032, 2, 1, 10, 30)}
+        aoSalvar={() => (salvou = true)}
+      />,
+    );
+    const u = userEvent.setup();
+    await u.type(screen.getByLabelText('Buscar paciente'), 'Maria');
+    await screen.findByRole('option', { name: /Maria das Dores/ });
+    await u.selectOptions(screen.getByLabelText('Paciente'), 'p1');
+    await screen.findByRole('option', { name: 'Dra. Helena Prado' });
+    await u.selectOptions(screen.getByLabelText('Profissional'), 'prof1');
+    await u.selectOptions(screen.getByLabelText('Sala'), 'sala1');
+    expect(screen.queryByLabelText('Usar pacote (opcional)')).not.toBeInTheDocument();
+    await u.selectOptions(screen.getByLabelText('Tipo'), 'PROCEDIMENTO');
+    const opcao = await screen.findByRole('option', { name: 'Peeling (4 de 6 sessões)' });
+    expect(opcao).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /^Laser \(/ })).not.toBeInTheDocument();
+    await u.selectOptions(screen.getByLabelText('Usar pacote (opcional)'), 'pc1');
+    expect(screen.queryByLabelText('Procedimento (opcional)')).not.toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Agendar' }));
+    await waitFor(() => expect(salvou).toBe(true));
+    const post = chamadas.find((c) => c.metodo === 'post');
+    expect(post?.corpo).toMatchObject({ pacienteId: 'p1', tipo: 'PROCEDIMENTO', pacoteId: 'pc1' });
+    expect(post?.corpo?.procedimentoId).toBeUndefined();
+  });
+
   it('mostra o conflito que a API devolve e não fecha', async () => {
     const chamadas: Chamada[] = [];
     restaurar = api(chamadas, (c) =>

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { mensagemDeErro } from '@/api/erros';
@@ -9,12 +9,15 @@ import {
   alterarAgendamentoMutation,
   buscarPacientesOptions,
   criarAgendamentoMutation,
+  listarPacotesOptions,
+  listarProcedimentosOptions,
   recursosDaAgendaOptions,
 } from '@/api/gerado/@tanstack/react-query.gen';
 import type { AgendamentoDto } from '@/api/gerado/types.gen';
 import { Campo, CampoTexto, classeSelect } from '@/components/Campo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useSessao } from '@/stores/sessao';
 import { deCampo, ehListaDaAgenda, paraCampo, TIPOS } from './agenda';
 
 const esquema = z
@@ -27,6 +30,8 @@ const esquema = z
     inicio: z.string().min(1, 'Informe o início'),
     fim: z.string().min(1, 'Informe o fim'),
     observacoes: z.string().max(1000),
+    pacoteId: z.string(),
+    procedimentoId: z.string(),
   })
   .refine((d) => !d.inicio || !d.fim || new Date(d.fim) > new Date(d.inicio), {
     path: ['fim'],
@@ -83,8 +88,22 @@ export function FormularioAgendamento({
       inicio: agendamento?.inicio ? paraCampo(new Date(agendamento.inicio)) : inicio ? paraCampo(inicio) : '',
       fim: agendamento?.fim ? paraCampo(new Date(agendamento.fim)) : fim ? paraCampo(fim) : '',
       observacoes: agendamento?.observacoes ?? '',
+      pacoteId: agendamento?.pacoteId ?? '',
+      procedimentoId: agendamento?.procedimentoId ?? '',
     },
   });
+  const pacienteEscolhido = useWatch({ control: form.control, name: 'pacienteId' });
+  const tipoEscolhido = useWatch({ control: form.control, name: 'tipo' });
+  const pacoteEscolhido = useWatch({ control: form.control, name: 'pacoteId' });
+  const podeVerPacotes = useSessao((s) => s.pode('PACOTE_LER'));
+  // Pacote e procedimento só se escolhem ao criar um procedimento; depois ficam como foram gravados.
+  const escolheProcedimento = !agendamento && tipoEscolhido === 'PROCEDIMENTO';
+  const pacotes = useQuery({
+    ...listarPacotesOptions({ path: { pacienteId: pacienteEscolhido } }),
+    enabled: escolheProcedimento && podeVerPacotes && pacienteEscolhido !== '',
+  });
+  const pacotesUsaveis = pacotes.data?.filter((p) => p.status === 'ATIVO') ?? [];
+  const procedimentos = useQuery({ ...listarProcedimentosOptions(), enabled: escolheProcedimento });
   const opcoes = {
     onSuccess: () => {
       void queryClient.invalidateQueries({ predicate: ehListaDaAgenda });
@@ -110,7 +129,15 @@ export function FormularioAgendamento({
     if (agendamento?.id) {
       alterar.mutate({ path: { id: agendamento.id }, body: { ...corpo, versao: agendamento.versao ?? 0 } });
     } else {
-      criar.mutate({ body: { ...corpo, pacienteId: d.pacienteId } });
+      criar.mutate({
+        body: {
+          ...corpo,
+          pacienteId: d.pacienteId,
+          pacoteId: d.tipo === 'PROCEDIMENTO' && d.pacoteId ? d.pacoteId : undefined,
+          procedimentoId:
+            d.tipo === 'PROCEDIMENTO' && !d.pacoteId && d.procedimentoId ? d.procedimentoId : undefined,
+        },
+      });
     }
   });
 
@@ -223,6 +250,36 @@ export function FormularioAgendamento({
           {...form.register('fim')}
         />
       </div>
+      {escolheProcedimento && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {podeVerPacotes && (
+            <Campo id="pacoteId" rotulo="Usar pacote (opcional)">
+              <select id="pacoteId" className={classeSelect} {...form.register('pacoteId')}>
+                <option value="">
+                  {pacienteEscolhido === '' ? 'Escolha o paciente primeiro' : 'Sem pacote'}
+                </option>
+                {pacotesUsaveis.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.procedimentoNome} ({p.saldo} de {p.quantidade} sessões)
+                  </option>
+                ))}
+              </select>
+            </Campo>
+          )}
+          {!pacoteEscolhido && (
+            <Campo id="procedimentoId" rotulo="Procedimento (opcional)">
+              <select id="procedimentoId" className={classeSelect} {...form.register('procedimentoId')}>
+                <option value="">Não informado</option>
+                {procedimentos.data?.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+          )}
+        </div>
+      )}
       <Campo id="observacoes" rotulo="Observações">
         <textarea
           id="observacoes"
