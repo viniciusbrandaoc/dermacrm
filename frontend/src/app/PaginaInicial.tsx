@@ -1,16 +1,42 @@
+import { Plus } from 'lucide-react';
+import { Link } from 'react-router';
 import { nomeDoPerfil } from '@/lib/rotulos';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AgendaDeHoje } from '@/features/painel/AgendaDeHoje';
 import { PainelDoInicio } from '@/features/painel/PainelDoInicio';
 import { StatusDoSistema } from '@/features/sistema/StatusDoSistema';
 import { useSessao } from '@/stores/sessao';
 
+function saudacao(hora: number) {
+  if (hora < 12) return 'Bom dia';
+  if (hora < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
 export function PaginaInicial() {
   const usuario = useSessao((s) => s.usuario);
+  const pode = useSessao((s) => s.pode);
+  const agora = new Date();
+  const data = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
-    <section className="max-w-3xl space-y-4">
-      <h1 className="text-2xl font-semibold">Olá, {usuario?.nome?.split(' ')[0]}</h1>
+    <section className="space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="text-muted-foreground text-sm first-letter:uppercase">{data}</p>
+          <h1>
+            {saudacao(agora.getHours())}, {usuario?.nome?.split(' ')[0]}
+          </h1>
+        </div>
+        {pode('AGENDA_EDITAR') && (
+          <Link to="/agenda" className={buttonVariants({ className: 'font-bold' })}>
+            <Plus aria-hidden="true" strokeWidth={2.4} /> Novo agendamento
+          </Link>
+        )}
+      </header>
+      {pode('AGENDA_LER') && <AgendaDeHoje />}
       <PainelDoInicio />
-      <Card className="max-w-3xl">
+      <Card>
         <CardHeader>
           <CardTitle>
             <h2>{usuario?.clinicaNome}</h2>

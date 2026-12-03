@@ -201,18 +201,20 @@ export function PainelDoInicio() {
 
 function CartaoDeIndicador({ titulo, ajuda, taxa }: { titulo: string; ajuda: string; taxa?: TaxaDto }) {
   return (
-    <Card className="h-full">
+    <Card className="h-full gap-2">
       <CardHeader>
         <CardTitle>
-          <h3 className="text-sm font-medium">{titulo}</h3>
+          <h3 className="text-muted-foreground text-[13px] font-semibold">{titulo}</h3>
         </CardTitle>
-        <CardDescription>{ajuda}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <p className="text-3xl font-semibold">{(taxa?.percentual ?? 0).toLocaleString('pt-BR')}%</p>
-        <p className="text-muted-foreground text-sm">
+      <CardContent className="space-y-1">
+        <p className="text-[32px] leading-none font-extrabold" style={{ color: 'var(--titulo)' }}>
+          {(taxa?.percentual ?? 0).toLocaleString('pt-BR')}%
+        </p>
+        <p className="text-muted-foreground text-[13px]">
           {taxa?.parte} de {taxa?.total}
         </p>
+        <p className="text-muted-foreground text-xs">{ajuda}</p>
       </CardContent>
     </Card>
   );
