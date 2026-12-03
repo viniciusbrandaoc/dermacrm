@@ -23,6 +23,9 @@ public interface ProcedimentosApi {
      */
     UUID reservarSessao(UUID pacoteId, UUID pacienteId, UUID agendamentoId, Instant inicio);
 
+    /** Remarcação: 422 se o pacote foi cancelado ou vence antes do novo horário. Não mexe no saldo. */
+    void exigirPacoteValidoEm(UUID pacoteId, Instant inicio);
+
     /** Cancelamento ou falta: o saldo volta. Não faz nada se a sessão já foi consumida ou nunca existiu. */
     void devolverSessao(UUID agendamentoId);
 

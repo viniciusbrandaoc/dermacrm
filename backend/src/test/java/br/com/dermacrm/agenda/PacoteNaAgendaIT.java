@@ -74,10 +74,30 @@ class PacoteNaAgendaIT {
                 .pacoteId());
         assertThat(outroPaciente).hasStatus(422).bodyText().contains("pacote-de-outro-paciente");
 
-        mvc.post().uri("/api/v1/pacotes/" + c.pacoteId() + "/cancelamento").header("Authorization", "Bearer " + c
-                .token(RECEPCAO)).exchange();
+        var semMotivo = mvc.post().uri("/api/v1/pacotes/" + c.pacoteId() + "/cancelamento").header("Authorization",
+                "Bearer " + c.token(RECEPCAO)).contentType(MediaType.APPLICATION_JSON).content("{}").exchange();
+        assertThat(semMotivo).as("motivo é obrigatório").hasStatus(400);
+        var cancelado = mvc.post().uri("/api/v1/pacotes/" + c.pacoteId() + "/cancelamento").header("Authorization",
+                "Bearer " + c.token(RECEPCAO)).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"motivo\":\"Desistência\"}")
+                .exchange();
+        assertThat(cancelado).hasStatusOk().bodyText().contains("Desistência");
         assertThat(agendar("2032-08-02T13:00:00Z", "2032-08-02T13:30:00Z", c.pacoteId())).hasStatus(422).bodyText()
                 .contains("pacote-cancelado");
+    }
+
+    @Test
+    void remarcarParaDepoisDaValidadeDevolve422() throws Exception {
+        // O pacote do cenário vale até 2035-12-31.
+        String id = idDe(agendar("2032-09-01T13:00:00Z", "2032-09-01T13:30:00Z", c.pacoteId()));
+        var versao = JsonPath.read(texto(mvc.get().uri("/api/v1/agendamentos/" + id).header("Authorization",
+                "Bearer " + c.token(RECEPCAO)).exchange()), "$.versao");
+        String corpo = "{\"versao\":" + versao + ",\"profissionalId\":\"" + c.usuario(DERMATOLOGISTA).id()
+                + "\",\"salaId\":\"" + c.salaId() + "\",\"tipo\":\"PROCEDIMENTO\",\"inicio\":\"2036-01-10T13:00:00Z\","
+                + "\"fim\":\"2036-01-10T13:30:00Z\"}";
+        var r = mvc.put().uri("/api/v1/agendamentos/" + id).header("Authorization", "Bearer " + c.token(RECEPCAO))
+                .contentType(MediaType.APPLICATION_JSON).content(corpo).exchange();
+        assertThat(r).hasStatus(422).bodyText().contains("pacote-vencido");
     }
 
     private int saldo() throws Exception {

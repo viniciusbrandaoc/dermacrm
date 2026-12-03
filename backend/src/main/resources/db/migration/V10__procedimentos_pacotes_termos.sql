@@ -47,6 +47,8 @@ CREATE TABLE pacote
     valor_total     NUMERIC(12, 2)           NOT NULL,
     validade        DATE                     NOT NULL,
     cancelado_em    TIMESTAMP WITH TIME ZONE,
+    cancelado_por   UUID REFERENCES usuario (id),
+    motivo_cancelamento VARCHAR(500),
     criado_em       TIMESTAMP WITH TIME ZONE NOT NULL,
     atualizado_em   TIMESTAMP WITH TIME ZONE NOT NULL,
     versao          BIGINT                   NOT NULL DEFAULT 0,
@@ -127,3 +129,17 @@ CREATE TABLE termo_assinado
     versao         BIGINT                   NOT NULL DEFAULT 0
 );
 CREATE INDEX ix_termo_assinado_paciente ON termo_assinado (clinica_id, paciente_id, assinado_em);
+
+-- Termo assinado e aplicação de produto são registro legal e clínico: o banco recusa alterar, apagar
+-- ou esvaziar, mesmo para quem tem acesso direto (como prontuario_sem_exclusao na fase 3).
+CREATE FUNCTION registro_imutavel() RETURNS trigger AS
+$$
+BEGIN
+    RAISE EXCEPTION 'Registro imutável: % não pode ser alterado nem apagado', TG_TABLE_NAME;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_termo_assinado_imutavel BEFORE UPDATE OR DELETE ON termo_assinado FOR EACH ROW EXECUTE FUNCTION registro_imutavel();
+CREATE TRIGGER tg_termo_assinado_sem_truncate BEFORE TRUNCATE ON termo_assinado FOR EACH STATEMENT EXECUTE FUNCTION registro_imutavel();
+CREATE TRIGGER tg_aplicacao_produto_imutavel BEFORE UPDATE OR DELETE ON aplicacao_produto FOR EACH ROW EXECUTE FUNCTION registro_imutavel();
+CREATE TRIGGER tg_aplicacao_produto_sem_truncate BEFORE TRUNCATE ON aplicacao_produto FOR EACH STATEMENT EXECUTE FUNCTION registro_imutavel();
