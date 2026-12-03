@@ -28,6 +28,8 @@ Abrir um agendamento permite **Confirmar presença**, **Marcar falta**, **Remarc
 
 Na Agenda, botão **Lista de espera**: inclua o paciente com o procedimento e o período preferido. Ao agendá-lo, ele sai da lista sozinho.
 
+![Lista de espera](capturas/lista-de-espera.png)
+
 ## Vender pacote e acompanhar o paciente
 
 Abra o paciente. As abas mostram:
@@ -37,6 +39,10 @@ Abra o paciente. As abas mostram:
 * **Termos**: termos de consentimento já assinados; **Colher assinatura** pede o nome digitado e o aceite.
 * **Financeiro**: orçamentos e cobranças do paciente.
 
+![Pacotes do paciente](capturas/paciente-pacotes.png)
+![Linha do tempo do paciente](capturas/paciente-linha-do-tempo.png)
+![Termos do paciente](capturas/paciente-termos.png)
+
 ## Orçamentos e cobranças
 
 Menu **Financeiro**. Em **Orçamentos**, **Novo orçamento** (itens, desconto), enviar ao paciente e **Aprovar orçamento**: a aprovação gera os pacotes. Em **Cobranças**, **Gerar cobrança** a partir do orçamento (Pix, boleto ou cartão). A recepção cria e consulta; o pagamento só muda quando o gateway avisa. Em **Relatórios**, o perfil só vê o que a permissão dele permite.
@@ -45,11 +51,19 @@ Menu **Financeiro**. Em **Orçamentos**, **Novo orçamento** (itens, desconto), 
 
 Menu **Leads**: funil com as etapas Novo, Avaliação agendada, Orçamento enviado, Convertido e Perdido. **Novo lead** registra nome, contato e interesse; **Mover para...** muda a etapa (perdido pede o motivo). Ao converter, o lead vira paciente. Use **Mostrar etapa** para filtrar.
 
+![Leads por etapa](capturas/leads.png)
+
 ## Mensagens e relacionamento
 
 * **Mensagens**: o que o sistema enviou (confirmação, lembrete, cancelamento, aviso de lead), com canal, situação (enviada ou falha) e telefone mascarado. Filtre por **Situação**. Na demo, é possível simular a resposta do paciente (confirmou ou cancelou).
 * **Relacionamento**: **Aniversariantes** do mês e **Respostas do NPS** (nota de 0 a 10 e comentário). **Buscar paciente** registra uma nova resposta.
 
+![Mensagens](capturas/mensagens.png)
+![Relacionamento](capturas/relacionamento.png)
+![Campanhas de retorno](capturas/campanhas.png)
+
 ## Painel
 
 No **Início**, a recepção vê agenda do dia, faltas e conversão de leads.
+
+![Painel da recepção](capturas/painel-recepcao.png)

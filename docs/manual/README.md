@@ -40,7 +40,7 @@ O administrador não lê pacientes nem agenda: a gestão da clínica não inclui
 
 ## Capturas de tela
 
-As imagens deste manual ficam em `docs/manual/capturas/` e são geradas a partir do seed fictício. Nenhuma tem dado real de paciente.
+As imagens deste manual ficam em `docs/manual/capturas/` e são geradas a partir do seed fictício. Nenhuma tem dado real de paciente. Para regerar com o sistema de pé (`make up`): `cd frontend && npx playwright test e2e/capturas.spec.ts --project=desktop`.
 
 ## Dúvidas comuns
 

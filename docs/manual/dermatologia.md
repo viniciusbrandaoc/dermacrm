@@ -18,6 +18,8 @@ Menu **Agenda**. A semana mostra os seus atendimentos e os da equipe. Abra um ag
 
 Aba **Anamnese**: histórico dermatológico, medicamentos, alergias e antecedentes, em formulário. Salvar cria uma nova versão; o histórico não se perde.
 
+![Anamnese](capturas/prontuario-anamnese.png)
+
 ## Mapa corporal e lesões
 
 Aba **Mapa e fotos**: clique na região do corpo no desenho (frente e costas) para marcar uma lesão. No painel da lesão informe **Região**, **Descrição** e a situação (em acompanhamento, resolvida). A lista **Lesões marcadas** mostra todas.
@@ -32,6 +34,8 @@ No painel da lesão, **Enviar foto**: JPEG ou PNG até 20 MB, com tipo (clínica
 
 Aba **Evoluções**, **Nova evolução**: salva como rascunho (só o autor edita) e é **assinada** quando pronta. Evolução assinada não muda: se houver erro, **invalide** com motivo e registre outra; a invalidada fica riscada no histórico.
 
+![Evoluções](capturas/prontuario-evolucoes.png)
+
 ## Receita, atestado e laudo
 
 Aba **Documentos**:
@@ -42,9 +46,13 @@ Aba **Documentos**:
 
 Cada documento pode ser baixado de novo.
 
+![Documentos do prontuário](capturas/prontuario-documentos.png)
+
 ## Procedimentos e pacotes
 
 Menu **Procedimentos**: **Catálogo** (**Novo procedimento**), **Produtos** (**Novo produto**) e **Modelos de termo** (**Novo modelo**), todos editáveis pelo médico. No paciente, a aba **Pacotes** mostra o saldo, **Registrar aplicação** lança o produto usado (com lote e validade) e **Colher assinatura** coleta o termo de consentimento.
+
+![Catálogo de procedimentos](capturas/procedimentos-catalogo.png)
 
 ## Leads, mensagens e orçamentos
 
