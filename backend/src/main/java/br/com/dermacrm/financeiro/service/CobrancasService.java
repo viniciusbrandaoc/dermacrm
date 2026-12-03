@@ -68,6 +68,12 @@ public class CobrancasService {
         return montar(List.of(achar(id))).getFirst();
     }
 
+    /** Profissionais que podem constar numa cobrança (base do repasse), só id e nome. */
+    @Transactional(readOnly = true)
+    public List<AdministracaoApi.Profissional> profissionais() {
+        return administracao.profissionais();
+    }
+
     public CobrancaView criar(NovaCobranca n) {
         pacientes.resumo(n.pacienteId()).filter(PacientesApi.PacienteResumo::ativo).orElseThrow(
                 () -> new Erros.RegraViolada("paciente-inexistente", "Paciente não encontrado ou inativo."));

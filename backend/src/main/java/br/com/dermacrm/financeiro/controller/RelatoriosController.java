@@ -32,7 +32,7 @@ public class RelatoriosController {
     @GetMapping("/relatorios/faturamento")
     @PreAuthorize("hasAuthority('FINANCEIRO_LER')")
     @Operation(summary = "Faturamento do período: cobranças pagas por dia (padrão: mês corrente)")
-    public FaturamentoDto faturamento(
+    public FaturamentoDto relatorioDeFaturamento(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
         var f = relatorios.faturamento(de, ate);
@@ -43,7 +43,7 @@ public class RelatoriosController {
     @GetMapping("/relatorios/repasse")
     @PreAuthorize("hasAuthority('FINANCEIRO_LER')")
     @Operation(summary = "Repasse por profissional sobre o que foi pago no período")
-    public List<LinhaDeRepasseDto> repasse(
+    public List<LinhaDeRepasseDto> relatorioDeRepasse(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
         return relatorios.repasse(de, ate).stream().map(RelatoriosController::dto).toList();
@@ -52,7 +52,7 @@ public class RelatoriosController {
     @GetMapping("/relatorios/receita-por-procedimento")
     @PreAuthorize("hasAuthority('FINANCEIRO_LER')")
     @Operation(summary = "Receita por procedimento sobre o que foi pago no período")
-    public List<LinhaDeReceitaDto> receita(
+    public List<LinhaDeReceitaDto> relatorioDeReceitaPorProcedimento(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
         return relatorios.receitaPorProcedimento(de, ate).stream().map(l -> new LinhaDeReceitaDto(l.procedimentoId(), l
@@ -62,7 +62,8 @@ public class RelatoriosController {
     @PutMapping("/profissionais/{id}/percentual-repasse")
     @PreAuthorize("hasAuthority('FINANCEIRO_EDITAR')")
     @Operation(summary = "Define o percentual de repasse do profissional (padrão 40%)")
-    public LinhaDeRepasseDto definirPercentual(@PathVariable UUID id, @Valid @RequestBody PercentualRequest r) {
+    public LinhaDeRepasseDto definirPercentualDeRepasse(@PathVariable UUID id,
+            @Valid @RequestBody PercentualRequest r) {
         return dto(relatorios.definirPercentual(id, r.percentual()));
     }
 

@@ -68,6 +68,9 @@ public final class FinanceiroDtos {
     public record PacienteOpcaoDto(UUID id, String nome) {
     }
 
+    public record ProfissionalOpcaoDto(UUID id, String nome) {
+    }
+
     public record CobrancaRequest(@NotNull UUID pacienteId, UUID orcamentoId, UUID procedimentoId,
             UUID profissionalId, @NotBlank @Size(max = 200) String descricao,
             @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal valor,

@@ -34,7 +34,7 @@ public class SimulacaoDePagamentoController {
     @PostMapping("/cobrancas/{id}/simulacao-pagamento")
     @PreAuthorize("hasAuthority('FINANCEIRO_EDITAR')")
     @Operation(summary = "Demonstração: dispara o webhook de pagamento confirmado desta cobrança")
-    public CobrancaDto simular(@PathVariable UUID id) {
+    public CobrancaDto simularPagamento(@PathVariable UUID id) {
         String idExterno = cobrancas.buscar(id).cobranca().getIdExterno();
         webhook.simular(idExterno, WebhookDePagamentoService.Tipo.PAGAMENTO_CONFIRMADO);
         return CobrancaDto.de(cobrancas.buscar(id));

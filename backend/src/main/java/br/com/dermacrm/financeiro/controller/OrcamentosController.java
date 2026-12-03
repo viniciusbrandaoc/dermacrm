@@ -36,7 +36,7 @@ public class OrcamentosController {
     @GetMapping("/orcamentos")
     @PreAuthorize("hasAuthority('ORCAMENTO_LER')")
     @Operation(summary = "Orçamentos da clínica, do mais recente ao mais antigo (filtra por paciente e status)")
-    public List<OrcamentoDto> listar(@RequestParam(required = false) UUID pacienteId,
+    public List<OrcamentoDto> listarOrcamentos(@RequestParam(required = false) UUID pacienteId,
             @RequestParam(required = false) StatusOrcamento status) {
         return orcamentos.listar(pacienteId, status).stream().map(OrcamentoDto::de).toList();
     }
@@ -44,7 +44,7 @@ public class OrcamentosController {
     @GetMapping("/orcamentos/{id}")
     @PreAuthorize("hasAuthority('ORCAMENTO_LER')")
     @Operation(summary = "Detalhe do orçamento com os itens")
-    public OrcamentoDto buscar(@PathVariable UUID id) {
+    public OrcamentoDto buscarOrcamento(@PathVariable UUID id) {
         return OrcamentoDto.de(orcamentos.buscar(id));
     }
 
@@ -52,14 +52,14 @@ public class OrcamentosController {
     @PreAuthorize("hasAuthority('ORCAMENTO_EDITAR')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cria um orçamento em rascunho")
-    public OrcamentoDto criar(@Valid @RequestBody OrcamentoRequest r) {
+    public OrcamentoDto criarOrcamento(@Valid @RequestBody OrcamentoRequest r) {
         return OrcamentoDto.de(orcamentos.criar(r.pacienteId(), r.dados(), itens(r)));
     }
 
     @PutMapping("/orcamentos/{id}")
     @PreAuthorize("hasAuthority('ORCAMENTO_EDITAR')")
     @Operation(summary = "Altera o rascunho (o paciente não muda); 422 se já foi enviado")
-    public OrcamentoDto atualizar(@PathVariable UUID id, @Valid @RequestBody OrcamentoRequest r) {
+    public OrcamentoDto atualizarOrcamento(@PathVariable UUID id, @Valid @RequestBody OrcamentoRequest r) {
         return OrcamentoDto.de(orcamentos.atualizar(id, r.dados(), itens(r)));
     }
 
@@ -67,35 +67,35 @@ public class OrcamentosController {
     @PreAuthorize("hasAuthority('ORCAMENTO_EDITAR')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Exclui o rascunho (exclusão lógica, idempotente); 422 se já foi enviado")
-    public void excluir(@PathVariable UUID id) {
+    public void excluirOrcamento(@PathVariable UUID id) {
         orcamentos.excluir(id);
     }
 
     @PostMapping("/orcamentos/{id}/envio")
     @PreAuthorize("hasAuthority('ORCAMENTO_EDITAR')")
     @Operation(summary = "Envia o rascunho ao paciente (RASCUNHO para ENVIADO)")
-    public OrcamentoDto enviar(@PathVariable UUID id) {
+    public OrcamentoDto enviarOrcamento(@PathVariable UUID id) {
         return OrcamentoDto.de(orcamentos.enviar(id));
     }
 
     @PostMapping("/orcamentos/{id}/aprovacao")
     @PreAuthorize("hasAuthority('FINANCEIRO_EDITAR')")
     @Operation(summary = "Aprova o orçamento enviado; com gerarPacotes vende um pacote por item")
-    public OrcamentoDto aprovar(@PathVariable UUID id, @RequestBody(required = false) AprovacaoRequest r) {
+    public OrcamentoDto aprovarOrcamento(@PathVariable UUID id, @RequestBody(required = false) AprovacaoRequest r) {
         return OrcamentoDto.de(orcamentos.aprovar(id, r != null && r.gerarPacotes()));
     }
 
     @PostMapping("/orcamentos/{id}/recusa")
     @PreAuthorize("hasAuthority('FINANCEIRO_EDITAR')")
     @Operation(summary = "Recusa o orçamento enviado")
-    public OrcamentoDto recusar(@PathVariable UUID id) {
+    public OrcamentoDto recusarOrcamento(@PathVariable UUID id) {
         return OrcamentoDto.de(orcamentos.recusar(id));
     }
 
     @GetMapping("/financeiro/pacientes")
     @PreAuthorize("hasAnyAuthority('ORCAMENTO_EDITAR', 'COBRANCA_CRIAR')")
     @Operation(summary = "Pacientes ativos (só id e nome) para escolher no orçamento e na cobrança")
-    public List<PacienteOpcaoDto> pacientes() {
+    public List<PacienteOpcaoDto> listarPacientesParaFinanceiro() {
         return orcamentos.pacientesParaSelecao().stream().map(p -> new PacienteOpcaoDto(p.id(), p.nome())).toList();
     }
 

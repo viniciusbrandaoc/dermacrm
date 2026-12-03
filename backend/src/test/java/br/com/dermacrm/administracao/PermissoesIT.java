@@ -182,6 +182,7 @@ class PermissoesIT {
                         DECIDE_FINANCEIRO),
                 new Caso(HttpMethod.POST, "/api/v1/orcamentos/{orcamento}/recusa", null, DECIDE_FINANCEIRO),
                 new Caso(HttpMethod.GET, "/api/v1/financeiro/pacientes", null, EDITA_ORCAMENTO),
+                new Caso(HttpMethod.GET, "/api/v1/financeiro/profissionais", null, COBRANCA),
                 new Caso(HttpMethod.GET, "/api/v1/cobrancas", null, COBRANCA),
                 new Caso(HttpMethod.GET, "/api/v1/cobrancas/{cobranca}", null, COBRANCA),
                 new Caso(HttpMethod.POST, "/api/v1/cobrancas", COBRANCA_NOVA, COBRANCA),

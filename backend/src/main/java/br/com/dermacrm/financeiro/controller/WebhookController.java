@@ -33,7 +33,8 @@ public class WebhookController {
     @PostMapping("/pagamentos")
     @PreAuthorize("permitAll()")
     @Operation(summary = "Evento de pagamento do gateway (autenticado pelo cabeçalho X-Webhook-Token)")
-    public Map<String, String> pagamentos(@RequestHeader(value = CABECALHO_DO_TOKEN, required = false) String token,
+    public Map<String, String> receberEventoDePagamento(
+            @RequestHeader(value = CABECALHO_DO_TOKEN, required = false) String token,
             @RequestBody EventoDePagamentoRequest corpo) {
         var resultado = webhook.processar(token, new Evento(corpo.id(), corpo.tipo(), corpo.idExterno()));
         return Map.of("resultado", resultado.name());

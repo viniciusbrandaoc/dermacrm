@@ -1945,6 +1945,18 @@
         "required" : [ "nome", "unidadeMedida" ],
         "type" : "object"
       },
+      "ProfissionalOpcaoDto" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ProntuarioDto" : {
         "properties" : {
           "anamnese" : {
@@ -2915,7 +2927,7 @@
     },
     "/api/v1/cobrancas" : {
       "get" : {
-        "operationId" : "listar_1",
+        "operationId" : "listarCobrancas",
         "parameters" : [ {
           "in" : "query",
           "name" : "pacienteId",
@@ -2952,7 +2964,7 @@
         "tags" : [ "Cobranças" ]
       },
       "post" : {
-        "operationId" : "criar_1",
+        "operationId" : "criarCobranca",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2981,7 +2993,7 @@
     },
     "/api/v1/cobrancas/{id}" : {
       "get" : {
-        "operationId" : "buscar_1",
+        "operationId" : "buscarCobranca",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3009,7 +3021,7 @@
     },
     "/api/v1/cobrancas/{id}/cancelamento" : {
       "post" : {
-        "operationId" : "cancelar",
+        "operationId" : "cancelarCobranca",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3263,7 +3275,7 @@
     },
     "/api/v1/financeiro/pacientes" : {
       "get" : {
-        "operationId" : "pacientes",
+        "operationId" : "listarPacientesParaFinanceiro",
         "responses" : {
           "200" : {
             "content" : {
@@ -3281,6 +3293,28 @@
         },
         "summary" : "Pacientes ativos (só id e nome) para escolher no orçamento e na cobrança",
         "tags" : [ "Orçamentos" ]
+      }
+    },
+    "/api/v1/financeiro/profissionais" : {
+      "get" : {
+        "operationId" : "listarProfissionaisParaFinanceiro",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProfissionalOpcaoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Profissionais (só id e nome) para ligar a cobrança ao repasse",
+        "tags" : [ "Cobranças" ]
       }
     },
     "/api/v1/lesoes/{id}" : {
@@ -3602,7 +3636,7 @@
     },
     "/api/v1/orcamentos" : {
       "get" : {
-        "operationId" : "listar",
+        "operationId" : "listarOrcamentos",
         "parameters" : [ {
           "in" : "query",
           "name" : "pacienteId",
@@ -3639,7 +3673,7 @@
         "tags" : [ "Orçamentos" ]
       },
       "post" : {
-        "operationId" : "criar",
+        "operationId" : "criarOrcamento",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3668,7 +3702,7 @@
     },
     "/api/v1/orcamentos/{id}" : {
       "delete" : {
-        "operationId" : "excluir",
+        "operationId" : "excluirOrcamento",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3687,7 +3721,7 @@
         "tags" : [ "Orçamentos" ]
       },
       "get" : {
-        "operationId" : "buscar",
+        "operationId" : "buscarOrcamento",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3713,7 +3747,7 @@
         "tags" : [ "Orçamentos" ]
       },
       "put" : {
-        "operationId" : "atualizar",
+        "operationId" : "atualizarOrcamento",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3751,7 +3785,7 @@
     },
     "/api/v1/orcamentos/{id}/aprovacao" : {
       "post" : {
-        "operationId" : "aprovar",
+        "operationId" : "aprovarOrcamento",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3788,7 +3822,7 @@
     },
     "/api/v1/orcamentos/{id}/envio" : {
       "post" : {
-        "operationId" : "enviar",
+        "operationId" : "enviarOrcamento",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3816,7 +3850,7 @@
     },
     "/api/v1/orcamentos/{id}/recusa" : {
       "post" : {
-        "operationId" : "recusar",
+        "operationId" : "recusarOrcamento",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4663,7 +4697,7 @@
     },
     "/api/v1/profissionais/{id}/percentual-repasse" : {
       "put" : {
-        "operationId" : "definirPercentual",
+        "operationId" : "definirPercentualDeRepasse",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4701,7 +4735,7 @@
     },
     "/api/v1/relatorios/faturamento" : {
       "get" : {
-        "operationId" : "faturamento",
+        "operationId" : "relatorioDeFaturamento",
         "parameters" : [ {
           "in" : "query",
           "name" : "de",
@@ -4737,7 +4771,7 @@
     },
     "/api/v1/relatorios/receita-por-procedimento" : {
       "get" : {
-        "operationId" : "receita",
+        "operationId" : "relatorioDeReceitaPorProcedimento",
         "parameters" : [ {
           "in" : "query",
           "name" : "de",
@@ -4776,7 +4810,7 @@
     },
     "/api/v1/relatorios/repasse" : {
       "get" : {
-        "operationId" : "repasse",
+        "operationId" : "relatorioDeRepasse",
         "parameters" : [ {
           "in" : "query",
           "name" : "de",
@@ -5225,7 +5259,7 @@
     },
     "/api/v1/webhooks/pagamentos" : {
       "post" : {
-        "operationId" : "pagamentos",
+        "operationId" : "receberEventoDePagamento",
         "parameters" : [ {
           "in" : "header",
           "name" : "X-Webhook-Token",

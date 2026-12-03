@@ -34,7 +34,7 @@ public class CobrancasController {
     @GetMapping("/cobrancas")
     @PreAuthorize("hasAuthority('COBRANCA_LER')")
     @Operation(summary = "Cobranças da clínica, da mais recente à mais antiga (filtra por paciente e status)")
-    public List<CobrancaDto> listar(@RequestParam(required = false) UUID pacienteId,
+    public List<CobrancaDto> listarCobrancas(@RequestParam(required = false) UUID pacienteId,
             @RequestParam(required = false) StatusCobranca status) {
         return cobrancas.listar(pacienteId, status).stream().map(CobrancaDto::de).toList();
     }
@@ -42,15 +42,22 @@ public class CobrancasController {
     @GetMapping("/cobrancas/{id}")
     @PreAuthorize("hasAuthority('COBRANCA_LER')")
     @Operation(summary = "Detalhe da cobrança com o link de pagamento")
-    public CobrancaDto buscar(@PathVariable UUID id) {
+    public CobrancaDto buscarCobranca(@PathVariable UUID id) {
         return CobrancaDto.de(cobrancas.buscar(id));
+    }
+
+    @GetMapping("/financeiro/profissionais")
+    @PreAuthorize("hasAuthority('COBRANCA_CRIAR')")
+    @Operation(summary = "Profissionais (só id e nome) para ligar a cobrança ao repasse")
+    public List<ProfissionalOpcaoDto> listarProfissionaisParaFinanceiro() {
+        return cobrancas.profissionais().stream().map(p -> new ProfissionalOpcaoDto(p.id(), p.nome())).toList();
     }
 
     @PostMapping("/cobrancas")
     @PreAuthorize("hasAuthority('COBRANCA_CRIAR')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cria a cobrança (Pix, boleto ou cartão) no gateway; nasce PENDENTE")
-    public CobrancaDto criar(@Valid @RequestBody CobrancaRequest r) {
+    public CobrancaDto criarCobranca(@Valid @RequestBody CobrancaRequest r) {
         return CobrancaDto.de(cobrancas.criar(new NovaCobranca(r.pacienteId(), r.orcamentoId(), r.procedimentoId(), r
                 .profissionalId(), r.descricao(), r.valor(), r.forma(), r.vencimento())));
     }
@@ -58,7 +65,7 @@ public class CobrancasController {
     @PostMapping("/cobrancas/{id}/cancelamento")
     @PreAuthorize("hasAuthority('FINANCEIRO_EDITAR')")
     @Operation(summary = "Cancela a cobrança pendente")
-    public CobrancaDto cancelar(@PathVariable UUID id) {
+    public CobrancaDto cancelarCobranca(@PathVariable UUID id) {
         return CobrancaDto.de(cobrancas.cancelar(id));
     }
 }
