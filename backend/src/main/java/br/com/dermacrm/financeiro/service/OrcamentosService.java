@@ -1,5 +1,8 @@
 package br.com.dermacrm.financeiro.service;
 
+import br.com.dermacrm.administracao.AdministracaoApi;
+import br.com.dermacrm.compartilhado.pdf.DocumentoPdf;
+import br.com.dermacrm.compartilhado.seguranca.UsuarioAtual;
 import br.com.dermacrm.compartilhado.web.Erros;
 import br.com.dermacrm.financeiro.domain.ItemOrcamento;
 import br.com.dermacrm.financeiro.domain.Orcamento;
@@ -10,11 +13,14 @@ import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.procedimentos.ProcedimentosApi;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.NumberFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -50,9 +56,17 @@ public class OrcamentosService {
     private final ItemOrcamentoRepository itens;
     private final PacientesApi pacientes;
     private final ProcedimentosApi procedimentos;
+    private final AdministracaoApi administracao;
+
+    /** PDF pronto para baixar. */
+    public record ArquivoPdf(String nome, byte[] conteudo) {
+    }
+
+    private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     OrcamentosService(OrcamentoRepository orcamentos, ItemOrcamentoRepository itens, PacientesApi pacientes,
-            ProcedimentosApi procedimentos) {
+            ProcedimentosApi procedimentos, AdministracaoApi administracao) {
+        this.administracao = administracao;
         this.orcamentos = orcamentos;
         this.itens = itens;
         this.pacientes = pacientes;
@@ -68,6 +82,33 @@ public class OrcamentosService {
     @Transactional(readOnly = true)
     public OrcamentoView buscar(UUID id) {
         return montar(List.of(achar(id))).getFirst();
+    }
+
+    /** Proposta em PDF: itens, desconto, total e validade. */
+    @Transactional(readOnly = true)
+    public ArquivoPdf pdf(UUID id) {
+        OrcamentoView v = buscar(id);
+        Orcamento o = v.orcamento();
+        NumberFormat moeda = NumberFormat.getCurrencyInstance(Locale.of("pt", "BR"));
+        String clinica = administracao.cabecalhoDeDocumento(UsuarioAtual.obrigatorio().id()).map(
+                AdministracaoApi.CabecalhoDeDocumento::clinicaNome).orElse("Clínica");
+        List<List<String>> linhas = v.itens().stream().map(i -> List.of(i.procedimentoNome() == null
+                ? "Procedimento"
+                : i.procedimentoNome(), String.valueOf(i.item().getQuantidade()),
+                moeda.format(i.item()
+                        .getPrecoUnitario()),
+                moeda.format(i.subtotal()))).toList();
+        DocumentoPdf doc = DocumentoPdf.novo(clinica, "Orçamento").campo("Paciente", v.pacienteNome() == null
+                ? ""
+                : v.pacienteNome()).campo("Válido até", DATA.format(o.getValidade())).espaco().tabela(List.of(
+                        "Procedimento", "Qtd", "Valor unitário", "Subtotal"), linhas, new float[]{5, 1, 2, 2})
+                .espaco().campo("Subtotal", moeda.format(v.subtotal())).campo("Desconto", moeda.format(o
+                        .getDesconto()))
+                .campo("Total", moeda.format(v.total()));
+        if (o.getObservacao() != null) {
+            doc.espaco().campo("Observação", o.getObservacao());
+        }
+        return new ArquivoPdf("orcamento-" + id.toString().substring(0, 8) + ".pdf", doc.gerar());
     }
 
     /** Pacientes ativos (id e nome) para o seletor do formulário, para quem não tem acesso à lista de pacientes. */
