@@ -1,6 +1,7 @@
 package br.com.dermacrm.administracao;
 
 import static br.com.dermacrm.compartilhado.seguranca.Perfil.ADMINISTRADOR;
+import static br.com.dermacrm.compartilhado.seguranca.Perfil.DERMATOLOGISTA;
 import static br.com.dermacrm.compartilhado.seguranca.Perfil.RECEPCAO;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -195,7 +196,7 @@ class IsolamentoEntreClinicasIT {
 
     @Test
     void exportacaoEPedidosDoTitularDeOutraClinicaDevolvem404() {
-        String token = a.token(ADMINISTRADOR);
+        String token = a.token(DERMATOLOGISTA);
         assertThat(get("/api/v1/pacientes/" + b.pacienteId() + "/exportacao", token)).hasStatus(404);
         assertThat(get("/api/v1/pacientes/" + b.pacienteId() + "/pedidos-do-titular", a.token(RECEPCAO)))
                 .hasStatus(404);
