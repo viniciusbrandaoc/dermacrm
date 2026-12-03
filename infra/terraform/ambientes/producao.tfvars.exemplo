@@ -1,0 +1,8 @@
+# Copie para producao.tfvars (ignorado pelo git) e ajuste. Não há segredo aqui.
+ambiente                 = "producao"
+dominio                  = "dermacrm.exemplo.com.br"
+zona_route53_id          = "Z0000000000000"
+tarefas_minimas          = 2
+tarefas_maximas          = 6
+classe_banco             = "db.m7g.large"
+protecao_contra_exclusao = true
