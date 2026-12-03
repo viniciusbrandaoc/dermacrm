@@ -54,7 +54,7 @@ public class LgpdController {
     @GetMapping("/pacientes/{pacienteId}/exportacao")
     @PreAuthorize("hasAuthority('LGPD_EXPORTAR')")
     @Operation(summary = "Baixa em JSON todos os dados do titular (sem arquivos binários) e grava log_acesso")
-    public ResponseEntity<Map<String, Object>> exportar(@PathVariable UUID pacienteId) {
+    public ResponseEntity<Map<String, Object>> exportarDadosDoTitular(@PathVariable UUID pacienteId) {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("dados-do-titular-"
                         + pacienteId + ".json").build().toString())
@@ -64,7 +64,7 @@ public class LgpdController {
     @GetMapping("/pacientes/{pacienteId}/pedidos-do-titular")
     @PreAuthorize("hasAuthority('PACIENTE_LER')")
     @Operation(summary = "Pedidos de correção cadastral do titular")
-    public List<PedidoDto> listarPedidos(@PathVariable UUID pacienteId) {
+    public List<PedidoDto> listarPedidosDoTitular(@PathVariable UUID pacienteId) {
         return pedidos.doPaciente(pacienteId).stream().map(PedidoDto::de).toList();
     }
 
@@ -72,21 +72,21 @@ public class LgpdController {
     @PreAuthorize("hasAuthority('PACIENTE_EDITAR')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Registra o pedido de correção feito pelo titular")
-    public PedidoDto registrarPedido(@PathVariable UUID pacienteId, @Valid @RequestBody PedidoRequest r) {
+    public PedidoDto registrarPedidoDoTitular(@PathVariable UUID pacienteId, @Valid @RequestBody PedidoRequest r) {
         return PedidoDto.de(pedidos.registrar(pacienteId, r.campo(), r.valorPedido()));
     }
 
     @PostMapping("/pacientes/{pacienteId}/pedidos-do-titular/{pedidoId}/atendimento")
     @PreAuthorize("hasAuthority('PACIENTE_EDITAR')")
     @Operation(summary = "Marca o pedido como atendido (a mudança já foi feita na edição do paciente)")
-    public PedidoDto atenderPedido(@PathVariable UUID pacienteId, @PathVariable UUID pedidoId) {
+    public PedidoDto atenderPedidoDoTitular(@PathVariable UUID pacienteId, @PathVariable UUID pedidoId) {
         return PedidoDto.de(pedidos.atender(pacienteId, pedidoId));
     }
 
     @PostMapping("/pacientes/{pacienteId}/pedidos-do-titular/{pedidoId}/recusa")
     @PreAuthorize("hasAuthority('PACIENTE_EDITAR')")
     @Operation(summary = "Recusa o pedido, com motivo")
-    public PedidoDto recusarPedido(@PathVariable UUID pacienteId, @PathVariable UUID pedidoId,
+    public PedidoDto recusarPedidoDoTitular(@PathVariable UUID pacienteId, @PathVariable UUID pedidoId,
             @Valid @RequestBody RecusaRequest r) {
         return PedidoDto.de(pedidos.recusar(pacienteId, pedidoId, r.motivo()));
     }

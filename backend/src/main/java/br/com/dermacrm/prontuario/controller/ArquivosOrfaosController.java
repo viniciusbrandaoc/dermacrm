@@ -38,14 +38,14 @@ public class ArquivosOrfaosController {
     @GetMapping
     @PreAuthorize("hasAuthority('LGPD_ADMINISTRAR')")
     @Operation(summary = "Lista os arquivos do bucket sem registro no banco (não apaga nada)")
-    public List<Orfao> listar() {
+    public List<Orfao> listarArquivosOrfaos() {
         return orfaos.listar();
     }
 
     @PostMapping("/remocao")
     @PreAuthorize("hasAuthority('LGPD_ADMINISTRAR')")
     @Operation(summary = "Apaga os arquivos órfãos escolhidos; exige confirmo=true e grava auditoria")
-    public RemocaoDto remover(@Valid @RequestBody RemocaoRequest pedido) {
+    public RemocaoDto removerArquivosOrfaos(@Valid @RequestBody RemocaoRequest pedido) {
         if (!pedido.confirmo()) {
             throw new Erros.RegraViolada("confirmacao-obrigatoria", "Confirme explicitamente a remoção.");
         }
