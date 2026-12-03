@@ -695,6 +695,28 @@
         },
         "type" : "object"
       },
+      "EvolucaoResumoDto" : {
+        "properties" : {
+          "assinadaEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "hipoteseCid" : {
+            "type" : "string"
+          },
+          "hipoteseDescricao" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalNome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "FotoDto" : {
         "properties" : {
           "altura" : {
@@ -3543,6 +3565,37 @@
           }
         },
         "summary" : "Prontuário do paciente (anamnese e evoluções só na leitura completa)",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/prontuario/evolucoes-resumo" : {
+      "get" : {
+        "operationId" : "evolucoesResumo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EvolucaoResumoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Evoluções assinadas (data, profissional e hipótese) para a linha do tempo",
         "tags" : [ "Prontuário" ]
       }
     },
