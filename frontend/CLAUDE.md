@@ -17,6 +17,7 @@ React 19, Vite 8, TypeScript 6 estrito, Tailwind 4 com shadcn/ui, React Router 8
 - Sem `dangerouslySetInnerHTML`; token só em memória.
 - Novo componente shadcn: `npx shadcn@latest add <nome>`.
 - E2E de tela nova chama `semViolacoesWcag(page)`.
+- Identidade visual: `docs/design-system/` (paleta CEUB obrigatória na fase acadêmica). Cor só por token, nunca fixa no código. Aplicação: `docs/design-system/implementacao.md`.
 
 ## Versões travadas e por quê
 

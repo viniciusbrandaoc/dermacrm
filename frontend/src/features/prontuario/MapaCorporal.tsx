@@ -88,8 +88,7 @@ export function MapaCorporal({
                       cx={((l.x ?? 0) / 100) * LARGURA}
                       cy={((l.y ?? 0) / 100) * ALTURA}
                       r={ativa ? 9 : 7}
-                      fill={resolvida ? '#64748b' : '#b91c1c'}
-                      stroke={ativa ? '#111827' : '#ffffff'}
+                      className={`${resolvida ? 'fill-muted-foreground' : 'fill-destructive'} ${ativa ? 'stroke-foreground' : 'stroke-background'}`}
                       strokeWidth={ativa ? 3 : 2}
                     />
                   </g>

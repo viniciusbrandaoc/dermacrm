@@ -82,7 +82,7 @@ export function PaginaAgenda() {
             start: a.inicio,
             end: a.fim,
             color: STATUS[status].cor,
-            contrastColor: '#ffffff',
+            contrastColor: 'var(--status-foreground)',
             editable: podeEditar && remarcavel(a),
             extendedProps: { agendamento: a },
           };

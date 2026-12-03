@@ -7,6 +7,7 @@ Fale em português. Na escrita (docs, commits, PR) não use travessão nem hífe
 ## Fonte de verdade
 * Arquitetura aprovada: `docs/arquitetura/documento-arquitetura-v1.md` (só leitura; o hook bloqueia escrita). Divergência vira ADR novo em `docs/adr/`.
 * Fases, regras e entregas: `docs/prompt-inicial.md`. Cada fase é uma branch `fase-N-nome` e um PR.
+* Identidade visual: `docs/design-system/` (paleta CEUB, obrigatória por enquanto).
 * Decisões: `docs/adr/`. Como o sistema foi feito: `docs/engenharia-ia/`.
 
 ## Regras que nunca mudam
