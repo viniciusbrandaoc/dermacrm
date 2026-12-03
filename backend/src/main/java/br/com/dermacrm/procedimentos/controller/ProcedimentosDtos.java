@@ -47,7 +47,7 @@ public final class ProcedimentosDtos {
 
     public record PacoteDto(UUID id, UUID pacienteId, UUID procedimentoId, String procedimentoNome, int quantidade,
             int sessoesUsadas, int saldo, BigDecimal valorTotal, LocalDate validade, StatusPacote status,
-            String motivoCancelamento, Instant criadoEm) {
+            Instant pagoEm, String motivoCancelamento, Instant criadoEm) {
     }
 
     public record AplicacaoProdutoRequest(@NotNull UUID produtoId, @NotBlank @Size(max = 60) String lote,

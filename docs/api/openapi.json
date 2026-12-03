@@ -82,6 +82,19 @@
         },
         "type" : "object"
       },
+      "AgendamentosNoDiaDto" : {
+        "properties" : {
+          "data" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "quantidade" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "AlterarAgendamentoRequest" : {
         "properties" : {
           "equipamentoId" : {
@@ -251,6 +264,30 @@
         },
         "type" : "object"
       },
+      "AniversarianteDto" : {
+        "properties" : {
+          "dataNascimento" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "dia" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "idade" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AplicacaoProdutoDto" : {
         "properties" : {
           "aplicadoEm" : {
@@ -305,6 +342,14 @@
           }
         },
         "required" : [ "lote", "produtoId", "quantidade", "validade" ],
+        "type" : "object"
+      },
+      "AprovacaoRequest" : {
+        "properties" : {
+          "gerarPacotes" : {
+            "type" : "boolean"
+          }
+        },
         "type" : "object"
       },
       "AssinaturaRequest" : {
@@ -431,6 +476,125 @@
           }
         },
         "required" : [ "nome" ],
+        "type" : "object"
+      },
+      "CobrancaDto" : {
+        "properties" : {
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "descricao" : {
+            "type" : "string"
+          },
+          "forma" : {
+            "enum" : [ "PIX", "BOLETO", "CARTAO" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "idExterno" : {
+            "type" : "string"
+          },
+          "linkPagamento" : {
+            "type" : "string"
+          },
+          "orcamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          },
+          "pagoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoNome" : {
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalNome" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDENTE", "PAGO", "CANCELADO", "ESTORNADO" ],
+            "type" : "string"
+          },
+          "valor" : {
+            "type" : "number"
+          },
+          "vencimento" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CobrancaRequest" : {
+        "properties" : {
+          "descricao" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "forma" : {
+            "enum" : [ "PIX", "BOLETO", "CARTAO" ],
+            "type" : "string"
+          },
+          "orcamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "valor" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "vencimento" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "descricao", "forma", "pacienteId", "valor", "vencimento" ],
+        "type" : "object"
+      },
+      "ConverterLeadRequest" : {
+        "properties" : {
+          "dataNascimento" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "sexo" : {
+            "enum" : [ "FEMININO", "MASCULINO", "OUTRO", "NAO_INFORMADO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "dataNascimento", "sexo" ],
         "type" : "object"
       },
       "DadosProfissionaisDto" : {
@@ -672,6 +836,20 @@
         "required" : [ "email" ],
         "type" : "object"
       },
+      "EventoDePagamentoRequest" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "idExterno" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "EvolucaoDto" : {
         "properties" : {
           "agendamentoId" : {
@@ -797,6 +975,27 @@
         },
         "type" : "object"
       },
+      "FaturamentoDto" : {
+        "properties" : {
+          "dias" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LinhaDeFaturamentoDto"
+            },
+            "type" : "array"
+          },
+          "periodo" : {
+            "$ref" : "#/components/schemas/PeriodoDto"
+          },
+          "quantidade" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "FotoDto" : {
         "properties" : {
           "altura" : {
@@ -876,6 +1075,9 @@
       },
       "InfoSistema" : {
         "properties" : {
+          "demonstracao" : {
+            "type" : "boolean"
+          },
           "nome" : {
             "type" : "string"
           },
@@ -936,6 +1138,56 @@
         },
         "type" : "object"
       },
+      "ItemOrcamentoDto" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacoteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "precoUnitario" : {
+            "type" : "number"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoNome" : {
+            "type" : "string"
+          },
+          "quantidade" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subtotal" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "ItemOrcamentoRequest" : {
+        "properties" : {
+          "precoUnitario" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quantidade" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "procedimentoId", "quantidade" ],
+        "type" : "object"
+      },
       "LaudoDto" : {
         "properties" : {
           "enviadoEm" : {
@@ -957,6 +1209,77 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "LeadDto" : {
+        "properties" : {
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "interesse" : {
+            "type" : "string"
+          },
+          "motivoPerda" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "origem" : {
+            "enum" : [ "INSTAGRAM", "INDICACAO", "SITE", "GOOGLE", "WHATSAPP", "OUTRO" ],
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "NOVO", "AVALIACAO_AGENDADA", "ORCAMENTO_ENVIADO", "CONVERTIDO", "PERDIDO" ],
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LeadRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "interesse" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "origem" : {
+            "enum" : [ "INSTAGRAM", "INDICACAO", "SITE", "GOOGLE", "WHATSAPP", "OUTRO" ],
+            "type" : "string"
+          },
+          "telefone" : {
+            "minLength" : 1,
+            "pattern" : "^[\\d()+\\-\\s]{10,20}$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "nome", "origem", "telefone" ],
         "type" : "object"
       },
       "LesaoDto" : {
@@ -999,6 +1322,58 @@
             "type" : "number"
           },
           "y" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "LinhaDeFaturamentoDto" : {
+        "properties" : {
+          "data" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "quantidade" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "LinhaDeReceitaDto" : {
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "LinhaDeRepasseDto" : {
+        "properties" : {
+          "faturado" : {
+            "type" : "number"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "percentual" : {
+            "type" : "number"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "repasse" : {
             "type" : "number"
           }
         },
@@ -1048,6 +1423,62 @@
         },
         "type" : "object"
       },
+      "MensagemDto" : {
+        "properties" : {
+          "aceitaResposta" : {
+            "type" : "boolean"
+          },
+          "agendamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "canal" : {
+            "enum" : [ "WHATSAPP", "EMAIL", "SISTEMA" ],
+            "type" : "string"
+          },
+          "conteudo" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "destino" : {
+            "type" : "string"
+          },
+          "erro" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          },
+          "resposta" : {
+            "enum" : [ "CONFIRMOU", "CANCELOU" ],
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ENVIADA", "FALHA" ],
+            "type" : "string"
+          },
+          "tentativas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tipo" : {
+            "enum" : [ "CONFIRMACAO", "LEMBRETE", "CANCELAMENTO", "AVISO_LEAD" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ModeloTermoDto" : {
         "properties" : {
           "ativo" : {
@@ -1087,6 +1518,21 @@
           }
         },
         "required" : [ "conteudo", "titulo" ],
+        "type" : "object"
+      },
+      "MudarStatusLeadRequest" : {
+        "properties" : {
+          "motivo" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "NOVO", "AVALIACAO_AGENDADA", "ORCAMENTO_ENVIADO", "CONVERTIDO", "PERDIDO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
         "type" : "object"
       },
       "MudarStatusRequest" : {
@@ -1206,6 +1652,158 @@
           }
         },
         "required" : [ "fim", "inicio", "pacienteId", "profissionalId", "salaId", "tipo" ],
+        "type" : "object"
+      },
+      "NpsRequest" : {
+        "properties" : {
+          "comentario" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nota" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "nota", "pacienteId" ],
+        "type" : "object"
+      },
+      "NpsRespostaDto" : {
+        "properties" : {
+          "comentario" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nota" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NpsResumoDto" : {
+        "properties" : {
+          "media" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "recentes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NpsRespostaDto"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "OrcamentoDto" : {
+        "properties" : {
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "decididoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "desconto" : {
+            "type" : "number"
+          },
+          "enviadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemOrcamentoDto"
+            },
+            "type" : "array"
+          },
+          "observacao" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "RASCUNHO", "ENVIADO", "APROVADO", "RECUSADO" ],
+            "type" : "string"
+          },
+          "subtotal" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "validade" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "OrcamentoRequest" : {
+        "properties" : {
+          "desconto" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemOrcamentoRequest"
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "observacao" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "validade" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "itens", "pacienteId", "validade" ],
         "type" : "object"
       },
       "PacienteDoProntuarioDto" : {
@@ -1336,6 +1934,18 @@
             "type" : "string"
           },
           "uf" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PacienteOpcaoDto" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
             "type" : "string"
           }
         },
@@ -1498,6 +2108,10 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "pagoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
           "procedimentoId" : {
             "format" : "uuid",
             "type" : "string"
@@ -1577,6 +2191,42 @@
         },
         "type" : "object"
       },
+      "PainelDto" : {
+        "properties" : {
+          "agendamentosPorDia" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AgendamentosNoDiaDto"
+            },
+            "type" : "array"
+          },
+          "conversaoDeLeads" : {
+            "$ref" : "#/components/schemas/TaxaDto"
+          },
+          "ocupacaoDaAgenda" : {
+            "$ref" : "#/components/schemas/TaxaDto"
+          },
+          "periodo" : {
+            "$ref" : "#/components/schemas/PeriodoDto"
+          },
+          "receitaPorProcedimento" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReceitaPorProcedimentoDto"
+            },
+            "type" : "array"
+          },
+          "retencao" : {
+            "$ref" : "#/components/schemas/TaxaDto"
+          },
+          "taxaDeFaltas" : {
+            "$ref" : "#/components/schemas/TaxaDto"
+          },
+          "unidadeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ParametroDto" : {
         "properties" : {
           "chave" : {
@@ -1605,6 +2255,17 @@
         "required" : [ "valor" ],
         "type" : "object"
       },
+      "PercentualRequest" : {
+        "properties" : {
+          "percentual" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "percentual" ],
+        "type" : "object"
+      },
       "PerfilDto" : {
         "properties" : {
           "exigeTotp" : {
@@ -1616,11 +2277,24 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR" ],
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA" ],
               "type" : "string"
             },
             "type" : "array",
             "uniqueItems" : true
+          }
+        },
+        "type" : "object"
+      },
+      "PeriodoDto" : {
+        "properties" : {
+          "ate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "de" : {
+            "format" : "date",
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -1734,6 +2408,18 @@
         "required" : [ "nome", "unidadeMedida" ],
         "type" : "object"
       },
+      "ProfissionalOpcaoDto" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ProntuarioDto" : {
         "properties" : {
           "anamnese" : {
@@ -1785,6 +2471,17 @@
           },
           "profissional" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ReceitaPorProcedimentoDto" : {
+        "properties" : {
+          "procedimento" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -1866,6 +2563,16 @@
         },
         "type" : "object"
       },
+      "RespostaSimuladaRequest" : {
+        "properties" : {
+          "resposta" : {
+            "enum" : [ "CONFIRMOU", "CANCELOU" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "resposta" ],
+        "type" : "object"
+      },
       "SalaDto" : {
         "properties" : {
           "ativa" : {
@@ -1922,6 +2629,23 @@
           }
         },
         "required" : [ "campos" ],
+        "type" : "object"
+      },
+      "TaxaDto" : {
+        "properties" : {
+          "parte" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "percentual" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "TermoAssinadoDto" : {
@@ -2088,7 +2812,7 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR" ],
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2409,6 +3133,37 @@
         },
         "summary" : "Confirma, inicia, conclui, registra falta ou cancela",
         "tags" : [ "Agenda" ]
+      }
+    },
+    "/api/v1/aniversariantes" : {
+      "get" : {
+        "operationId" : "aniversariantes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "mes",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AniversarianteDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pacientes ativos que fazem aniversário no mês (padrão: o mês atual)",
+        "tags" : [ "Relacionamento" ]
       }
     },
     "/api/v1/atestados/{id}/pdf" : {
@@ -2764,6 +3519,128 @@
         "tags" : [ "Clínica" ]
       }
     },
+    "/api/v1/cobrancas" : {
+      "get" : {
+        "operationId" : "listarCobrancas",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "pacienteId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PENDENTE", "PAGO", "CANCELADO", "ESTORNADO" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CobrancaDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cobranças da clínica, da mais recente à mais antiga (filtra por paciente e status)",
+        "tags" : [ "Cobranças" ]
+      },
+      "post" : {
+        "operationId" : "criarCobranca",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CobrancaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CobrancaDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria a cobrança (Pix, boleto ou cartão) no gateway; nasce PENDENTE",
+        "tags" : [ "Cobranças" ]
+      }
+    },
+    "/api/v1/cobrancas/{id}" : {
+      "get" : {
+        "operationId" : "buscarCobranca",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CobrancaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Detalhe da cobrança com o link de pagamento",
+        "tags" : [ "Cobranças" ]
+      }
+    },
+    "/api/v1/cobrancas/{id}/cancelamento" : {
+      "post" : {
+        "operationId" : "cancelarCobranca",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CobrancaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancela a cobrança pendente",
+        "tags" : [ "Cobranças" ]
+      }
+    },
     "/api/v1/equipamentos" : {
       "get" : {
         "operationId" : "listarEquipamentos",
@@ -2990,6 +3867,50 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/financeiro/pacientes" : {
+      "get" : {
+        "operationId" : "listarPacientesParaFinanceiro",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PacienteOpcaoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pacientes ativos (só id e nome) para escolher no orçamento e na cobrança",
+        "tags" : [ "Orçamentos" ]
+      }
+    },
+    "/api/v1/financeiro/profissionais" : {
+      "get" : {
+        "operationId" : "listarProfissionaisParaFinanceiro",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProfissionalOpcaoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Profissionais (só id e nome) para ligar a cobrança ao repasse",
+        "tags" : [ "Cobranças" ]
+      }
+    },
     "/api/v1/laudos/{id}/url" : {
       "get" : {
         "operationId" : "urlDoLaudo",
@@ -3016,6 +3937,223 @@
         },
         "summary" : "URL assinada de 5 minutos para baixar o laudo",
         "tags" : [ "Documentos do prontuário" ]
+      }
+    },
+    "/api/v1/leads" : {
+      "get" : {
+        "operationId" : "listarLeads",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "NOVO", "AVALIACAO_AGENDADA", "ORCAMENTO_ENVIADO", "CONVERTIDO", "PERDIDO" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LeadDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Leads da clínica, do mais recente ao mais antigo; filtra por etapa do funil",
+        "tags" : [ "Leads" ]
+      },
+      "post" : {
+        "operationId" : "criarLead",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cadastra um lead (etapa inicial: novo) e avisa a recepção",
+        "tags" : [ "Leads" ]
+      }
+    },
+    "/api/v1/leads/{id}" : {
+      "delete" : {
+        "operationId" : "excluirLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Exclui o lead (convertido não pode ser excluído)",
+        "tags" : [ "Leads" ]
+      },
+      "get" : {
+        "operationId" : "obterLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Um lead",
+        "tags" : [ "Leads" ]
+      },
+      "put" : {
+        "operationId" : "atualizarLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corrige os dados de contato do lead",
+        "tags" : [ "Leads" ]
+      }
+    },
+    "/api/v1/leads/{id}/conversao" : {
+      "post" : {
+        "operationId" : "converterLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConverterLeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Converte o lead em paciente (cria o cadastro com nome, telefone e email do lead)",
+        "tags" : [ "Leads" ]
+      }
+    },
+    "/api/v1/leads/{id}/status" : {
+      "post" : {
+        "operationId" : "mudarStatusDoLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MudarStatusLeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Move o lead no funil; perdido exige motivo e convertido só pela conversão",
+        "tags" : [ "Leads" ]
       }
     },
     "/api/v1/lesoes/{id}" : {
@@ -3239,6 +4377,75 @@
         "tags" : [ "Lista de espera" ]
       }
     },
+    "/api/v1/mensagens" : {
+      "get" : {
+        "operationId" : "listarMensagens",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ENVIADA", "FALHA" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MensagemDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mensagens recentes; com status FALHA, as que não puderam ser enviadas",
+        "tags" : [ "Mensagens" ]
+      }
+    },
+    "/api/v1/mensagens/{id}/resposta-simulada" : {
+      "post" : {
+        "operationId" : "simularRespostaDoPaciente",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RespostaSimuladaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MensagemDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Webhook simulado: o paciente confirmou ou cancelou. Muda o status do agendamento",
+        "tags" : [ "Mensagens" ]
+      }
+    },
     "/api/v1/modelos-termo" : {
       "get" : {
         "operationId" : "listarModelos",
@@ -3333,6 +4540,294 @@
         },
         "summary" : "Altera o modelo (mudar o texto sobe a versão) ou o desativa",
         "tags" : [ "Termos de consentimento" ]
+      }
+    },
+    "/api/v1/nps" : {
+      "get" : {
+        "operationId" : "resumoDoNps",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NpsResumoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Média do NPS e as respostas mais recentes",
+        "tags" : [ "Relacionamento" ]
+      },
+      "post" : {
+        "operationId" : "registrarNps",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NpsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NpsRespostaDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registra a nota (0 a 10) e o comentário de um paciente",
+        "tags" : [ "Relacionamento" ]
+      }
+    },
+    "/api/v1/orcamentos" : {
+      "get" : {
+        "operationId" : "listarOrcamentos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "pacienteId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "RASCUNHO", "ENVIADO", "APROVADO", "RECUSADO" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrcamentoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Orçamentos da clínica, do mais recente ao mais antigo (filtra por paciente e status)",
+        "tags" : [ "Orçamentos" ]
+      },
+      "post" : {
+        "operationId" : "criarOrcamento",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrcamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrcamentoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria um orçamento em rascunho",
+        "tags" : [ "Orçamentos" ]
+      }
+    },
+    "/api/v1/orcamentos/{id}" : {
+      "delete" : {
+        "operationId" : "excluirOrcamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Exclui o rascunho (exclusão lógica, idempotente); 422 se já foi enviado",
+        "tags" : [ "Orçamentos" ]
+      },
+      "get" : {
+        "operationId" : "buscarOrcamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrcamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Detalhe do orçamento com os itens",
+        "tags" : [ "Orçamentos" ]
+      },
+      "put" : {
+        "operationId" : "atualizarOrcamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrcamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrcamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Altera o rascunho (o paciente não muda); 422 se já foi enviado",
+        "tags" : [ "Orçamentos" ]
+      }
+    },
+    "/api/v1/orcamentos/{id}/aprovacao" : {
+      "post" : {
+        "operationId" : "aprovarOrcamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AprovacaoRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrcamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Aprova o orçamento enviado; com gerarPacotes vende um pacote por item",
+        "tags" : [ "Orçamentos" ]
+      }
+    },
+    "/api/v1/orcamentos/{id}/envio" : {
+      "post" : {
+        "operationId" : "enviarOrcamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrcamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Envia o rascunho ao paciente (RASCUNHO para ENVIADO)",
+        "tags" : [ "Orçamentos" ]
+      }
+    },
+    "/api/v1/orcamentos/{id}/recusa" : {
+      "post" : {
+        "operationId" : "recusarOrcamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrcamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Recusa o orçamento enviado",
+        "tags" : [ "Orçamentos" ]
       }
     },
     "/api/v1/pacientes" : {
@@ -4132,6 +5627,50 @@
         "tags" : [ "Pacotes" ]
       }
     },
+    "/api/v1/painel" : {
+      "get" : {
+        "operationId" : "painel",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "de",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ate",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "unidadeId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PainelDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Indicadores agregados do período (padrão: últimos 30 dias); o que o perfil não vê vem nulo",
+        "tags" : [ "Painel" ]
+      }
+    },
     "/api/v1/parametros" : {
       "get" : {
         "operationId" : "listarParametros",
@@ -4405,6 +5944,44 @@
         "tags" : [ "Catálogo" ]
       }
     },
+    "/api/v1/profissionais/{id}/percentual-repasse" : {
+      "put" : {
+        "operationId" : "definirPercentualDeRepasse",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PercentualRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LinhaDeRepasseDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Define o percentual de repasse do profissional (padrão 40%)",
+        "tags" : [ "Relatórios financeiros" ]
+      }
+    },
     "/api/v1/receitas/{id}/pdf" : {
       "get" : {
         "operationId" : "baixarReceita",
@@ -4432,6 +6009,120 @@
         },
         "summary" : "Baixa a receita em PDF, gerada na hora",
         "tags" : [ "Documentos do prontuário" ]
+      }
+    },
+    "/api/v1/relatorios/faturamento" : {
+      "get" : {
+        "operationId" : "relatorioDeFaturamento",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "de",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ate",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FaturamentoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Faturamento do período: cobranças pagas por dia (padrão: mês corrente)",
+        "tags" : [ "Relatórios financeiros" ]
+      }
+    },
+    "/api/v1/relatorios/receita-por-procedimento" : {
+      "get" : {
+        "operationId" : "relatorioDeReceitaPorProcedimento",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "de",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ate",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LinhaDeReceitaDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Receita por procedimento sobre o que foi pago no período",
+        "tags" : [ "Relatórios financeiros" ]
+      }
+    },
+    "/api/v1/relatorios/repasse" : {
+      "get" : {
+        "operationId" : "relatorioDeRepasse",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "de",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ate",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LinhaDeRepasseDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Repasse por profissional sobre o que foi pago no período",
+        "tags" : [ "Relatórios financeiros" ]
       }
     },
     "/api/v1/salas" : {
@@ -4842,6 +6533,46 @@
         },
         "summary" : "Obriga o usuário a configurar o segundo fator de novo",
         "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/webhooks/pagamentos" : {
+      "post" : {
+        "operationId" : "receberEventoDePagamento",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Webhook-Token",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EventoDePagamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Evento de pagamento do gateway (autenticado pelo cabeçalho X-Webhook-Token)",
+        "tags" : [ "Webhooks" ]
       }
     }
   },

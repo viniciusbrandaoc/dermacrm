@@ -28,6 +28,8 @@ public class Pacote extends EntidadeDaClinica {
     private LocalDate validade;
     @Column(name = "cancelado_em")
     private Instant canceladoEm;
+    @Column(name = "pago_em")
+    private Instant pagoEm;
     @Column(name = "cancelado_por")
     private UUID canceladoPor;
     @Column(name = "motivo_cancelamento")
@@ -81,6 +83,17 @@ public class Pacote extends EntidadeDaClinica {
         }
     }
 
+    /** O pagamento só chega pelo financeiro; marcar duas vezes não muda a primeira data. */
+    public void marcarPago(Instant quando) {
+        if (pagoEm == null) {
+            pagoEm = quando;
+        }
+    }
+
+    public void desmarcarPago() {
+        pagoEm = null;
+    }
+
     public void paraClinica(UUID clinicaId) {
         definirClinica(clinicaId);
     }
@@ -111,5 +124,8 @@ public class Pacote extends EntidadeDaClinica {
     }
     public Instant getCanceladoEm() {
         return canceladoEm;
+    }
+    public Instant getPagoEm() {
+        return pagoEm;
     }
 }

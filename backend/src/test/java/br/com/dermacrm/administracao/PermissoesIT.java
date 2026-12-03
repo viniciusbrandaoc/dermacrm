@@ -29,8 +29,12 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * {@link #todoEndpointDaApiEstaNaMatriz} obriga quem cria endpoint novo a acrescentar a linha aqui.
  */
 @TesteDeIntegracao
+@org.springframework.context.annotation.Import(br.com.dermacrm.financeiro.FinanceiroDeTeste.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PermissoesIT {
+
+    /** Orçamentos e cobrança da clínica de teste; preenchido em {@link #preparar()}. */
+    static br.com.dermacrm.financeiro.FinanceiroDeTeste.Ids FIN;
 
     record Caso(HttpMethod metodo, String modelo, String corpo, Set<Perfil> permitidos) {
         String uri(ClinicaDeTeste c) {
@@ -52,7 +56,13 @@ class PermissoesIT {
                     .replace("{procedimento}", c.procedimentoId().toString())
                     .replace("{produto}", c.produtoId().toString())
                     .replace("{pacote}", c.pacoteId().toString())
+                    .replace("{orcamentoexcluir}", FIN.orcamentoParaExcluirId().toString())
+                    .replace("{orcamento}", FIN.orcamentoId().toString())
+                    .replace("{cobranca}", FIN.cobrancaId().toString())
                     .replace("{modelo}", c.modeloTermoId().toString())
+                    .replace("{lead}", c.leadId().toString())
+                    .replace("{convertido}", c.leadConvertidoId().toString())
+                    .replace("{mensagem}", c.mensagemId().toString())
                     .replace("{usuario}", c.alvo().id().toString());
         }
 
@@ -78,12 +88,22 @@ class PermissoesIT {
     static final Set<Perfil> ASSINA_TERMO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
     static final Set<Perfil> LE_TERMO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM);
     static final Set<Perfil> LE_MODELO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
+    static final Set<Perfil> LE_ORCAMENTO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, RECEPCAO, FINANCEIRO);
+    static final Set<Perfil> EDITA_ORCAMENTO = EnumSet.of(ADMINISTRADOR, RECEPCAO, FINANCEIRO);
+    static final Set<Perfil> DECIDE_FINANCEIRO = EnumSet.of(ADMINISTRADOR, FINANCEIRO);
+    static final Set<Perfil> COBRANCA = EnumSet.of(ADMINISTRADOR, RECEPCAO, FINANCEIRO);
+    static final String ORCAMENTO = "{\"pacienteId\":\"{paciente}\",\"validade\":\"2035-12-31\",\"desconto\":10,\"itens\":[{\"procedimentoId\":\"{procedimento}\",\"quantidade\":2}]}";
+    static final String COBRANCA_NOVA = "{\"pacienteId\":\"{paciente}\",\"descricao\":\"Teste\",\"valor\":50.00,\"forma\":\"PIX\",\"vencimento\":\"2035-12-31\"}";
     static final String PROCEDIMENTO = "{\"nome\":\"Procedimento X%s\",\"categoria\":\"ESTETICO\",\"duracaoMinutos\":30,\"preco\":100.00}";
     static final String PRODUTO = "{\"nome\":\"Produto X%s\",\"unidadeMedida\":\"mL\"}";
     static final String VENDA_PACOTE = "{\"procedimentoId\":\"{procedimento}\",\"quantidade\":3,\"valorTotal\":500.00,\"validade\":\"2035-12-31\"}";
     static final String PRODUTO_APLICADO = "{\"produtoId\":\"{produto}\",\"lote\":\"L1\",\"validade\":\"2035-12-31\",\"quantidade\":1.5}";
     static final String MODELO_TERMO = "{\"titulo\":\"Termo X%s\",\"conteudo\":\"Texto\"}";
     static final String ASSINATURA = "{\"modeloId\":\"{modelo}\",\"nomeAssinante\":\"Paciente Fictício\",\"aceite\":true}";
+    /** Leads, mensagens, NPS e aniversariantes: leitura e escrita para os mesmos três perfis. */
+    static final Set<Perfil> CRM = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, RECEPCAO);
+    /** Mexe em dado do paciente (lê pacientes, cria cadastro ou muda a agenda): sem o administrador. */
+    static final Set<Perfil> CRM_COM_PACIENTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
     /** Corpo especial: o caso manda uma foto em multipart em vez de JSON. */
     static final String FOTO = "<foto>";
     /** Corpo especial: o caso manda um laudo PDF em multipart. */
@@ -93,6 +113,7 @@ class PermissoesIT {
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
     static final String ALTERAR_AGENDAMENTO = "{\"versao\":0,\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2031-01-06T13:00:00Z\",\"fim\":\"2031-01-06T13:30:00Z\"}";
     static final String ENTRADA_LISTA_ESPERA = "{\"pacienteId\":\"{paciente}\",\"periodo\":\"QUALQUER\",\"aPartirDe\":\"2040-01-01\"}";
+    static final String LEAD = "{\"nome\":\"Lead Teste\",\"telefone\":\"(61) 96666-0000\",\"origem\":\"SITE\"}";
     static final String PACIENTE = "{\"nome\":\"Paciente X\",\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\",\"telefone\":\"(61) 99999-1111\"}";
 
     static final String UNIDADE = "{\"nome\":\"Unidade X%s\",\"endereco\":{}}";
@@ -165,6 +186,44 @@ class PermissoesIT {
                 new Caso(HttpMethod.PUT, "/api/v1/modelos-termo/{modelo}", MODELO_TERMO, EDITA_MODELO),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/termos", null, LE_TERMO),
                 new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/termos", ASSINATURA, ASSINA_TERMO),
+                new Caso(HttpMethod.GET, "/api/v1/orcamentos", null, LE_ORCAMENTO),
+                new Caso(HttpMethod.GET, "/api/v1/orcamentos/{orcamento}", null, LE_ORCAMENTO),
+                new Caso(HttpMethod.POST, "/api/v1/orcamentos", ORCAMENTO, EDITA_ORCAMENTO),
+                new Caso(HttpMethod.PUT, "/api/v1/orcamentos/{orcamento}", ORCAMENTO, EDITA_ORCAMENTO),
+                new Caso(HttpMethod.DELETE, "/api/v1/orcamentos/{orcamentoexcluir}", null, EDITA_ORCAMENTO),
+                new Caso(HttpMethod.POST, "/api/v1/orcamentos/{orcamento}/envio", null, EDITA_ORCAMENTO),
+                new Caso(HttpMethod.POST, "/api/v1/orcamentos/{orcamento}/aprovacao", "{\"gerarPacotes\":false}",
+                        DECIDE_FINANCEIRO),
+                new Caso(HttpMethod.POST, "/api/v1/orcamentos/{orcamento}/recusa", null, DECIDE_FINANCEIRO),
+                new Caso(HttpMethod.GET, "/api/v1/financeiro/pacientes", null, EDITA_ORCAMENTO),
+                new Caso(HttpMethod.GET, "/api/v1/financeiro/profissionais", null, COBRANCA),
+                new Caso(HttpMethod.GET, "/api/v1/cobrancas", null, COBRANCA),
+                new Caso(HttpMethod.GET, "/api/v1/cobrancas/{cobranca}", null, COBRANCA),
+                new Caso(HttpMethod.POST, "/api/v1/cobrancas", COBRANCA_NOVA, COBRANCA),
+                new Caso(HttpMethod.POST, "/api/v1/cobrancas/{cobranca}/cancelamento", null, DECIDE_FINANCEIRO),
+                new Caso(HttpMethod.GET, "/api/v1/relatorios/faturamento", null, DECIDE_FINANCEIRO),
+                new Caso(HttpMethod.GET, "/api/v1/relatorios/repasse", null, DECIDE_FINANCEIRO),
+                new Caso(HttpMethod.GET, "/api/v1/relatorios/receita-por-procedimento", null, DECIDE_FINANCEIRO),
+                new Caso(HttpMethod.PUT, "/api/v1/profissionais/{profissional}/percentual-repasse",
+                        "{\"percentual\":40}", DECIDE_FINANCEIRO),
+                // Os cinco perfis entram; o que cada um enxerga dentro do painel é conferido no PainelIT.
+                new Caso(HttpMethod.GET, "/api/v1/painel", null, TODOS),
+                new Caso(HttpMethod.GET, "/api/v1/leads", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/leads/{lead}", null, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads", LEAD, CRM),
+                new Caso(HttpMethod.PUT, "/api/v1/leads/{lead}", LEAD, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads/{lead}/status", "{\"status\":\"AVALIACAO_AGENDADA\"}", CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads/{lead}/conversao",
+                        "{\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\"}", CRM_COM_PACIENTE),
+                // Lead já convertido: o perfil permitido chega à regra (422) sem apagar nada entre as chamadas.
+                new Caso(HttpMethod.DELETE, "/api/v1/leads/{convertido}", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/aniversariantes", null, CRM_COM_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/nps", null, CRM_COM_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/nps", "{\"pacienteId\":\"{paciente}\",\"nota\":9}",
+                        CRM_COM_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/mensagens", null, CRM_COM_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/mensagens/{mensagem}/resposta-simulada",
+                        "{\"resposta\":\"CONFIRMOU\"}", CRM_COM_PACIENTE),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario/evolucoes-resumo", null,
                         EDITA_PRONTUARIO),
@@ -197,13 +256,17 @@ class PermissoesIT {
     /** Endpoints abertos de propósito (sem token). */
     static final Set<String> PUBLICOS = Set.of("GET /api/v1/sistema/info", "POST /api/v1/auth/login",
             "POST /api/v1/auth/totp", "POST /api/v1/auth/refresh", "POST /api/v1/auth/logout",
-            "POST /api/v1/auth/senha/esqueci", "POST /api/v1/auth/senha/redefinir");
+            "POST /api/v1/auth/senha/esqueci", "POST /api/v1/auth/senha/redefinir",
+            "POST /api/v1/webhooks/pagamentos");
 
     @Autowired
     MockMvcTester mvc;
 
     @Autowired
     Cenario cenario;
+
+    @Autowired
+    br.com.dermacrm.financeiro.FinanceiroDeTeste financeiro;
 
     @Autowired
     @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
@@ -217,6 +280,7 @@ class PermissoesIT {
     @BeforeAll
     void preparar() throws Exception {
         clinica = cenario.novaClinica();
+        FIN = financeiro.criar(clinica);
         String base = "/api/v1/pacientes/" + clinica.pacienteId();
         receitaId = criar(base + "/receitas", RECEITA);
         atestadoId = criar(base + "/atestados", ATESTADO);

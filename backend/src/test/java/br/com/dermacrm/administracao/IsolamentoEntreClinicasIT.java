@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Pronto da fase 1: a clínica A não lê nem altera nada da clínica B. */
 @TesteDeIntegracao
+@org.springframework.context.annotation.Import(br.com.dermacrm.financeiro.FinanceiroDeTeste.class)
 class IsolamentoEntreClinicasIT {
 
     @Autowired
@@ -23,6 +24,9 @@ class IsolamentoEntreClinicasIT {
 
     @Autowired
     Cenario cenario;
+
+    @Autowired
+    br.com.dermacrm.financeiro.FinanceiroDeTeste financeiro;
 
     ClinicaDeTeste a;
     ClinicaDeTeste b;
@@ -168,6 +172,38 @@ class IsolamentoEntreClinicasIT {
                         "{\"procedimentoId\":\"" + procedimentoDeA
                                 + "\",\"quantidade\":1,\"valorTotal\":10,\"validade\":\"2035-12-31\"}"))
                 .as("procedimento de outra clínica").hasStatus(422);
+    }
+
+    @Test
+    void financeiroNaoCruzaClinicas() {
+        var ids = financeiro.criar(a);
+        String token = b.token(Perfil.FINANCEIRO);
+        assertThat(get("/api/v1/orcamentos/" + ids.orcamentoId(), token)).hasStatus(404);
+        assertThat(get("/api/v1/orcamentos", token)).bodyText().doesNotContain(ids.orcamentoId().toString());
+        assertThat(get("/api/v1/cobrancas/" + ids.cobrancaId(), token)).hasStatus(404);
+        assertThat(get("/api/v1/cobrancas", token)).bodyText().doesNotContain(ids.cobrancaId().toString());
+        assertThat(mvc.post().uri("/api/v1/orcamentos/" + ids.orcamentoId() + "/envio").header("Authorization",
+                "Bearer " + token)).hasStatus(404);
+        assertThat(mvc.post().uri("/api/v1/cobrancas/" + ids.cobrancaId() + "/cancelamento").header(
+                "Authorization", "Bearer " + token)).hasStatus(404);
+        assertThat(mvc.post().uri("/api/v1/cobrancas").header("Authorization", "Bearer " + token).contentType(
+                MediaType.APPLICATION_JSON).content(
+                        "{\"pacienteId\":\"" + a.pacienteId()
+                                + "\",\"descricao\":\"x\",\"valor\":10,\"forma\":\"PIX\",\"vencimento\":\"2035-12-31\"}"))
+                .as("paciente de outra clínica").hasStatus(422);
+    }
+
+    @Test
+    void leadsEMensagensNaoCruzamClinicas() {
+        String leadDeA = a.leadId().toString();
+        assertThat(get("/api/v1/leads", a.token(RECEPCAO))).bodyText().contains(leadDeA);
+        assertThat(get("/api/v1/leads", b.token(RECEPCAO))).bodyText().doesNotContain(leadDeA);
+        assertThat(get("/api/v1/leads/" + leadDeA, b.token(RECEPCAO))).hasStatus(404);
+        assertThat(mvc.delete().uri("/api/v1/leads/" + leadDeA).header("Authorization", "Bearer " + b.token(
+                RECEPCAO))).hasStatus(404);
+        assertThat(get("/api/v1/mensagens", b.token(RECEPCAO))).bodyText().doesNotContain(a.mensagemId()
+                .toString());
+        assertThat(get("/api/v1/leads/" + leadDeA, a.token(RECEPCAO))).as("o lead de A segue lá").hasStatus(200);
     }
 
     private org.springframework.test.web.servlet.assertj.MvcTestResult get(String uri, String token) {

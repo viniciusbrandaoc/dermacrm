@@ -112,6 +112,9 @@ public class SegurancaConfig {
                                 "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/auth/senha/esqueci",
                                 "/api/v1/auth/senha/redefinir")
                         .permitAll()
+                        // O gateway não tem usuário: o webhook se autentica pelo token do cabeçalho.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/pagamentos")
+                        .permitAll()
                         .anyRequest()
                         .authenticated())
                 .oauth2ResourceServer(o -> o.bearerTokenResolver(resolvedor)

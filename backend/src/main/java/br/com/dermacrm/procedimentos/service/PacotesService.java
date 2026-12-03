@@ -5,6 +5,7 @@ import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.procedimentos.ProcedimentoRealizado;
 import br.com.dermacrm.procedimentos.ProcedimentosApi;
 import br.com.dermacrm.procedimentos.domain.Pacote;
+import br.com.dermacrm.procedimentos.domain.Procedimento;
 import br.com.dermacrm.procedimentos.domain.SessaoPacote;
 import br.com.dermacrm.procedimentos.domain.StatusPacote;
 import br.com.dermacrm.procedimentos.repository.PacoteRepository;
@@ -14,8 +15,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +54,39 @@ public class PacotesService implements ProcedimentosApi {
     public List<Pacote> doPaciente(UUID pacienteId) {
         exigirPaciente(pacienteId);
         return pacotes.doPaciente(pacienteId);
+    }
+
+    @Override
+    public UUID venderPacote(UUID pacienteId, UUID procedimentoId, int quantidade, BigDecimal valorTotal,
+            LocalDate validade) {
+        return vender(pacienteId, procedimentoId, quantidade, valorTotal, validade).getId();
+    }
+
+    @Override
+    public void marcarPacotesPagos(Collection<UUID> pacoteIds, Instant pagoEm) {
+        pacotes.findAllById(pacoteIds).forEach(p -> p.marcarPago(pagoEm));
+    }
+
+    @Override
+    public void desmarcarPacotesPagos(Collection<UUID> pacoteIds) {
+        pacotes.findAllById(pacoteIds).forEach(Pacote::desmarcarPago);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProcedimentoResumo> ativos() {
+        return procedimentos.listar(false).stream().map(PacotesService::resumo).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, ProcedimentoResumo> resumos(Collection<UUID> ids) {
+        return procedimentos.findAllById(ids).stream().collect(Collectors.toMap(Procedimento::getId,
+                PacotesService::resumo));
+    }
+
+    private static ProcedimentoResumo resumo(Procedimento p) {
+        return new ProcedimentoResumo(p.getId(), p.getNome(), p.getPreco(), p.isAtivo());
     }
 
     public Pacote vender(UUID pacienteId, UUID procedimentoId, int quantidade, BigDecimal valorTotal,

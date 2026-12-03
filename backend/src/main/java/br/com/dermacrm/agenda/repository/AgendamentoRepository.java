@@ -23,6 +23,10 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, UUID> 
             """)
     List<Agendamento> noPeriodo(Instant inicio, Instant fim, UUID profissionalId, UUID salaId, UUID equipamentoId);
 
+    /** Agendamentos cujo início cai em [de, ate): base dos indicadores do painel. */
+    @Query("select a from Agendamento a where a.inicio >= :de and a.inicio < :ate")
+    List<Agendamento> comInicioNoPeriodo(Instant de, Instant ate);
+
     /** Agendamentos nos status dados cujo início cai em (depois, ate]: candidatos a lembrete. */
     @Query("""
             select a from Agendamento a
