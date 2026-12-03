@@ -98,7 +98,7 @@ class FinanceiroIT {
         String id = campo(orcamento, "$.id");
         assertThat(campo(orcamento, "$.total")).isEqualTo("390.0");
 
-        // Recepção cria e envia, mas não decide; a decisão é do financeiro ou do administrador.
+        // Recepção cria e envia, mas não decide; a decisão é do financeiro.
         assertThat(post("/api/v1/orcamentos/" + id + "/aprovacao", "{\"gerarPacotes\":true}", c.token(RECEPCAO)))
                 .hasStatus(403);
         assertThat(post("/api/v1/orcamentos/" + id + "/aprovacao", "{\"gerarPacotes\":true}", c.token(FINANCEIRO)))
