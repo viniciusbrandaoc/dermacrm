@@ -10,5 +10,8 @@ public interface ArmazenamentoDeArquivos {
 
     String urlTemporaria(String chave);
 
+    /** Como {@link #urlTemporaria(String)}, mas o S3 responde como download de PDF com este nome. */
+    String urlDeDownload(String chave, String nomeDoArquivo, String tipoConteudo);
+
     byte[] ler(String chave);
 }

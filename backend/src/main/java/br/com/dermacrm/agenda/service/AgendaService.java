@@ -17,6 +17,7 @@ import java.util.Objects;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -146,7 +147,9 @@ public class AgendaService {
     private void gravar(Agendamento a) {
         try {
             agendamentos.saveAndFlush(a);
-        } catch (DataIntegrityViolationException e) {
+        } catch (DataIntegrityViolationException | PessimisticLockingFailureException e) {
+            // Reservas simultâneas no mesmo horário: o Postgres pode escolher uma como vítima de deadlock na
+            // checagem das constraints de exclusão. Para o cliente é o mesmo caso de horário já reservado.
             throw new Erros.Conflito("horario-ocupado", "Este horário acabou de ser reservado. Escolha outro.");
         }
     }

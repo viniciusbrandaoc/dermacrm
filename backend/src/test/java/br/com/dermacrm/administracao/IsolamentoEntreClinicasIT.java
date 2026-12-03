@@ -84,6 +84,40 @@ class IsolamentoEntreClinicasIT {
     }
 
     @Test
+    void documentosDoProntuarioDeOutraClinicaDevolvem404() throws Exception {
+        String base = "/api/v1/pacientes/" + b.pacienteId();
+        String tokenB = b.token(Perfil.DERMATOLOGISTA);
+        var receita = mvc.post().uri(base + "/receitas").header("Authorization", "Bearer " + tokenB)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"itens\":[{\"medicamento\":\"X\","
+                        + "\"posologia\":\"Y\",\"quantidade\":\"1\",\"uso\":\"ORAL\"}]}")
+                .exchange();
+        String id = com.jayway.jsonpath.JsonPath.read(receita.getResponse().getContentAsString(
+                java.nio.charset.StandardCharsets.UTF_8), "$.id");
+        String tokenA = a.token(Perfil.DERMATOLOGISTA);
+        assertThat(get("/api/v1/receitas/" + id + "/pdf", tokenB)).hasStatus(200);
+        assertThat(get("/api/v1/receitas/" + id + "/pdf", tokenA)).hasStatus(404);
+        assertThat(get(base + "/receitas", tokenA)).hasStatus(404);
+        var atestado = mvc.post().uri(base + "/atestados").header("Authorization", "Bearer " + tokenB)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"diasAfastamento\":1,\"data\":\"2031-01-06\"}")
+                .exchange();
+        String idAtestado = com.jayway.jsonpath.JsonPath.read(atestado.getResponse().getContentAsString(
+                java.nio.charset.StandardCharsets.UTF_8), "$.id");
+        assertThat(get("/api/v1/atestados/" + idAtestado + "/pdf", tokenB)).hasStatus(200);
+        assertThat(get("/api/v1/atestados/" + idAtestado + "/pdf", tokenA)).hasStatus(404);
+        var laudo = mvc.post().uri(base + "/laudos").multipart()
+                .file(new org.springframework.mock.web.MockMultipartFile(
+                        "arquivo", "l.pdf", "application/pdf", "%PDF-1.4 x\n%%EOF".getBytes()))
+                .file(new org.springframework.mock.web.MockMultipartFile("titulo", null, "text/plain",
+                        "Laudo".getBytes()))
+                .header("Authorization", "Bearer " + tokenB).exchange();
+        String idLaudo = com.jayway.jsonpath.JsonPath.read(laudo.getResponse().getContentAsString(
+                java.nio.charset.StandardCharsets.UTF_8), "$.id");
+        assertThat(get("/api/v1/laudos/" + idLaudo + "/url", tokenB)).hasStatus(200);
+        assertThat(get("/api/v1/laudos/" + idLaudo + "/url", tokenA)).hasStatus(404);
+        assertThat(get(base + "/laudos", tokenA)).hasStatus(404);
+    }
+
+    @Test
     void cadaUmVeASuaPropriaClinica() {
         assertThat(get("/api/v1/clinica", b.token(Perfil.RECEPCAO))).bodyJson().extractingPath("$.id").isEqualTo(b
                 .id().toString());
