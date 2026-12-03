@@ -1,0 +1,91 @@
+/*
+ * Tema DermaCRM · paleta CEUB para o shadcn/ui (Tailwind 4).
+ * Gerado de docs/design-system/tokens.json. Substitui os blocos :root e .dark de frontend/src/index.css.
+ * Cores oficiais CEUB: #43054e roxo escuro, #662c92 roxo, #bf0087 lilás, #ec0089 magenta, #fde100 amarelo.
+ * Contraste conferido (WCAG 2.1 AA): texto acima de 4,5:1, bordas de campo e anel de foco acima de 3:1.
+ */
+
+:root {
+  /* paleta oficial CEUB */
+  --ceub-roxo-escuro: #43054e;
+  --ceub-roxo: #662c92;
+  --ceub-lilas: #bf0087;
+  --ceub-magenta: #ec0089;
+  --ceub-amarelo: #fde100;
+
+  /* destaque de marca e faixa amarela, fora do conjunto padrão do shadcn */
+  --brand-accent: var(--ceub-lilas);
+  --highlight: var(--ceub-amarelo);
+  --highlight-foreground: var(--ceub-roxo-escuro);
+  --success: #1e7a4f;
+
+  --background: #ffffff;
+  --foreground: #1f0a26;
+  --card: #ffffff;
+  --card-foreground: #1f0a26;
+  --popover: #ffffff;
+  --popover-foreground: #1f0a26;
+  --primary: var(--ceub-roxo);
+  --primary-foreground: #ffffff;
+  --secondary: #f7f2f8;
+  --secondary-foreground: var(--ceub-roxo-escuro);
+  --muted: #f7f2f8;
+  --muted-foreground: #5e4e66;
+  --accent: #f1e6f5;
+  --accent-foreground: var(--ceub-roxo-escuro);
+  --destructive: #b3261e;
+  --border: #e6dcea;
+  --input: #8a7592;
+  --ring: var(--ceub-magenta);
+  --chart-1: var(--ceub-roxo);
+  --chart-2: var(--ceub-lilas);
+  --chart-3: var(--ceub-roxo-escuro);
+  --chart-4: var(--ceub-magenta);
+  --chart-5: #5e4e66;
+  --radius: 0.75rem;
+  --sidebar: var(--ceub-roxo-escuro);
+  --sidebar-foreground: #f8f2fa;
+  --sidebar-primary: var(--ceub-amarelo);
+  --sidebar-primary-foreground: var(--ceub-roxo-escuro);
+  --sidebar-accent: #5a1866;
+  --sidebar-accent-foreground: #f8f2fa;
+  --sidebar-border: #5a2366;
+  --sidebar-ring: var(--ceub-magenta);
+}
+
+.dark {
+  --brand-accent: #ff5cb8;
+  --success: #5fd39b;
+
+  --background: #1f0225;
+  --foreground: #f8f2fa;
+  --card: var(--ceub-roxo-escuro);
+  --card-foreground: #f8f2fa;
+  --popover: var(--ceub-roxo-escuro);
+  --popover-foreground: #f8f2fa;
+  --primary: #d4a8f0;
+  --primary-foreground: #1f0225;
+  --secondary: var(--ceub-roxo-escuro);
+  --secondary-foreground: #f8f2fa;
+  --muted: var(--ceub-roxo-escuro);
+  --muted-foreground: #cdb9d4;
+  --accent: #5a1866;
+  --accent-foreground: #f8f2fa;
+  --destructive: #ff8a80;
+  --border: #5a2366;
+  --input: #8e6a9a;
+  --ring: var(--ceub-magenta);
+  --chart-1: #d4a8f0;
+  --chart-2: #ff5cb8;
+  --chart-3: var(--ceub-magenta);
+  --chart-4: var(--ceub-amarelo);
+  --chart-5: #cdb9d4;
+  --sidebar: #2a0331;
+  --sidebar-foreground: #f8f2fa;
+  --sidebar-primary: var(--ceub-amarelo);
+  --sidebar-primary-foreground: var(--ceub-roxo-escuro);
+  --sidebar-accent: #5a1866;
+  --sidebar-accent-foreground: #f8f2fa;
+  --sidebar-border: #5a2366;
+  --sidebar-ring: var(--ceub-magenta);
+}
