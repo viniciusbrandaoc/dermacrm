@@ -2,6 +2,7 @@ package br.com.dermacrm.lgpd.controller;
 
 import br.com.dermacrm.compartilhado.web.Pagina;
 import br.com.dermacrm.lgpd.controller.LgpdDtos.*;
+import br.com.dermacrm.lgpd.domain.PedidoDoTitular;
 import br.com.dermacrm.lgpd.service.ExportacaoDoTitularService;
 import br.com.dermacrm.lgpd.service.PedidosDoTitularService;
 import br.com.dermacrm.lgpd.service.RelatorioDpoService;
@@ -65,7 +66,7 @@ public class LgpdController {
     @PreAuthorize("hasAuthority('PACIENTE_LER')")
     @Operation(summary = "Pedidos de correção cadastral do titular")
     public List<PedidoDto> listarPedidosDoTitular(@PathVariable UUID pacienteId) {
-        return pedidos.doPaciente(pacienteId).stream().map(PedidoDto::de).toList();
+        return pedidos.doPaciente(pacienteId).stream().map(this::dto).toList();
     }
 
     @PostMapping("/pacientes/{pacienteId}/pedidos-do-titular")
@@ -73,14 +74,14 @@ public class LgpdController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Registra o pedido de correção feito pelo titular")
     public PedidoDto registrarPedidoDoTitular(@PathVariable UUID pacienteId, @Valid @RequestBody PedidoRequest r) {
-        return PedidoDto.de(pedidos.registrar(pacienteId, r.campo(), r.valorPedido()));
+        return dto(pedidos.registrar(pacienteId, r.campo(), r.valorPedido()));
     }
 
     @PostMapping("/pacientes/{pacienteId}/pedidos-do-titular/{pedidoId}/atendimento")
     @PreAuthorize("hasAuthority('PACIENTE_EDITAR')")
     @Operation(summary = "Marca o pedido como atendido (a mudança já foi feita na edição do paciente)")
     public PedidoDto atenderPedidoDoTitular(@PathVariable UUID pacienteId, @PathVariable UUID pedidoId) {
-        return PedidoDto.de(pedidos.atender(pacienteId, pedidoId));
+        return dto(pedidos.atender(pacienteId, pedidoId));
     }
 
     @PostMapping("/pacientes/{pacienteId}/pedidos-do-titular/{pedidoId}/recusa")
@@ -88,7 +89,7 @@ public class LgpdController {
     @Operation(summary = "Recusa o pedido, com motivo")
     public PedidoDto recusarPedidoDoTitular(@PathVariable UUID pacienteId, @PathVariable UUID pedidoId,
             @Valid @RequestBody RecusaRequest r) {
-        return PedidoDto.de(pedidos.recusar(pacienteId, pedidoId, r.motivo()));
+        return dto(pedidos.recusar(pacienteId, pedidoId, r.motivo()));
     }
 
     @GetMapping("/lgpd/relatorio-dpo")
@@ -99,5 +100,9 @@ public class LgpdController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate,
             @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "50") int tamanho) {
         return relatorio.acessos(pacienteId, de, ate, pagina, tamanho);
+    }
+
+    private PedidoDto dto(PedidoDoTitular p) {
+        return PedidoDto.de(p, pedidos.valorParaExibir(p));
     }
 }

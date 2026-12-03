@@ -1,5 +1,7 @@
 package br.com.dermacrm.lgpd.service;
 
+import br.com.dermacrm.compartilhado.log.Mascara;
+import br.com.dermacrm.compartilhado.seguranca.Cifrador;
 import br.com.dermacrm.compartilhado.seguranca.UsuarioAtual;
 import br.com.dermacrm.compartilhado.web.Erros;
 import br.com.dermacrm.lgpd.domain.CampoCadastral;
@@ -14,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Pedidos de correção cadastral do titular. A recepção aplica a mudança pela tela de edição do paciente e só
- * então marca o pedido: este serviço não altera o cadastro.
+ * então marca o pedido: este serviço não altera o cadastro. O CPF pedido é guardado cifrado e só sai mascarado.
  */
 @Service
 @Transactional
@@ -22,10 +24,20 @@ public class PedidosDoTitularService {
 
     private final PedidoDoTitularRepository pedidos;
     private final PacientesApi pacientes;
+    private final Cifrador cifrador;
 
-    PedidosDoTitularService(PedidoDoTitularRepository pedidos, PacientesApi pacientes) {
+    PedidosDoTitularService(PedidoDoTitularRepository pedidos, PacientesApi pacientes, Cifrador cifrador) {
         this.pedidos = pedidos;
         this.pacientes = pacientes;
+        this.cifrador = cifrador;
+    }
+
+    /** O valor do pedido para mostrar: CPF mascarado, os demais campos como o titular escreveu. */
+    public String valorParaExibir(PedidoDoTitular pedido) {
+        if (pedido.getCampo() == CampoCadastral.CPF) {
+            return Mascara.cpf(cifrador.decifrar(pedido.getValorPedido()));
+        }
+        return pedido.getValorPedido();
     }
 
     @Transactional(readOnly = true)
@@ -36,7 +48,8 @@ public class PedidosDoTitularService {
 
     public PedidoDoTitular registrar(UUID pacienteId, CampoCadastral campo, String valorPedido) {
         exigirPaciente(pacienteId);
-        return pedidos.save(new PedidoDoTitular(pacienteId, campo, valorPedido, UsuarioAtual.obrigatorio().id()));
+        String guardado = campo == CampoCadastral.CPF ? cifrador.cifrar(valorPedido.trim()) : valorPedido;
+        return pedidos.save(new PedidoDoTitular(pacienteId, campo, guardado, UsuarioAtual.obrigatorio().id()));
     }
 
     public PedidoDoTitular atender(UUID pacienteId, UUID pedidoId) {

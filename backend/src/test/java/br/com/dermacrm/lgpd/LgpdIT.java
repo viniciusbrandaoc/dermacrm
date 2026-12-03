@@ -94,6 +94,20 @@ class LgpdIT {
     }
 
     @Test
+    void pedidoDeCpfFicaCifradoNoBancoEMascaradoNaApi() throws Exception {
+        String base = "/api/v1/pacientes/" + c.pacienteId() + "/pedidos-do-titular";
+        var criado = post(base, RECEPCAO, "{\"campo\":\"CPF\",\"valorPedido\":\"529.982.247-25\"}");
+
+        assertThat(criado).hasStatus(201).bodyJson().extractingPath("$.valorPedido").isEqualTo("***.***.247-**");
+        String guardado = jdbc.queryForObject("select valor_pedido from pedido_titular where paciente_id = ?",
+                String.class, c.pacienteId());
+        assertThat(guardado).doesNotContain("52998224725").doesNotContain("529.982.247-25");
+        assertThat(get(base, RECEPCAO)).hasStatusOk().bodyJson().extractingPath("$[0].valorPedido").isEqualTo(
+                "***.***.247-**");
+        assertThat(get(base, FINANCEIRO)).hasStatusOk();
+    }
+
+    @Test
     void recusarPedidoExigeMotivo() throws Exception {
         String base = "/api/v1/pacientes/" + c.pacienteId() + "/pedidos-do-titular";
         String id = JsonPath.read(post(base, RECEPCAO, "{\"campo\":\"NOME\",\"valorPedido\":\"Nome Correto\"}")

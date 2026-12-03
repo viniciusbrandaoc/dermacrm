@@ -23,8 +23,8 @@ public final class LgpdDtos {
     public record PedidoDto(UUID id, UUID pacienteId, CampoCadastral campo, String valorPedido, StatusPedido status,
             String motivoRecusa, Instant criadoEm, Instant atendidoEm) {
 
-        static PedidoDto de(PedidoDoTitular p) {
-            return new PedidoDto(p.getId(), p.getPacienteId(), p.getCampo(), p.getValorPedido(), p.getStatus(), p
+        static PedidoDto de(PedidoDoTitular p, String valorParaExibir) {
+            return new PedidoDto(p.getId(), p.getPacienteId(), p.getCampo(), valorParaExibir, p.getStatus(), p
                     .getMotivoRecusa(), p.getCriadoEm(), p.getAtendidoEm());
         }
     }
