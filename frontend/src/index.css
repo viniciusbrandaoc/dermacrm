@@ -98,6 +98,15 @@
   --sidebar-accent-foreground: #f8f2fa;
   --sidebar-border: #5a2366;
   --sidebar-ring: var(--ceub-magenta);
+
+  /* status da agenda: fundos escuros com texto branco nos dois temas, sempre acompanhados do rótulo */
+  --status-agendado: var(--ceub-roxo);
+  --status-confirmado: #1e7a4f;
+  --status-em-atendimento: var(--ceub-lilas);
+  --status-realizado: #5e4e66;
+  --status-faltou: #b3261e;
+  --status-cancelado: #7a6683;
+  --status-foreground: #ffffff;
 }
 
 .dark {
