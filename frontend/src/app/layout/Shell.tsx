@@ -1,12 +1,19 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
+import { LogOut, Plus } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { sairMutation } from '@/api/gerado/@tanstack/react-query.gen';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { nomeDoPerfil } from '@/lib/rotulos';
 import { useSessao } from '@/stores/sessao';
-import { ITENS_DO_MENU } from './menu';
+import { GRUPOS_DO_MENU, ITENS_DO_MENU } from './menu';
+
+const iniciais = (nome?: string) =>
+  (nome ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
 
 export function Shell() {
   const usuario = useSessao((s) => s.usuario);
@@ -27,63 +34,83 @@ export function Shell() {
   );
 
   return (
-    <div className="flex min-h-svh">
+    <div className="flex min-h-svh flex-col md:flex-row">
       <a
         href="#conteudo"
         className="focus:bg-background sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2"
       >
         Pular para o conteúdo
       </a>
-      <aside className="bg-sidebar text-sidebar-foreground hidden w-60 shrink-0 border-r md:block">
-        <div className="p-4 text-xl font-extrabold">DermaCRM</div>
-        <nav aria-label="Menu principal" className="space-y-1 px-2">
-          {itens.map(({ para, rotulo, icone: Icone }) => (
-            <NavLink
-              key={para}
-              to={para}
-              end={para === '/'}
-              className={({ isActive }) =>
-                cn(
-                  'hover:bg-sidebar-accent flex items-center gap-2 rounded-md px-3 py-2 text-sm',
-                  isActive &&
-                    'bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary font-medium',
-                )
-              }
-            >
-              <Icone aria-hidden="true" className="size-4" />
-              {rotulo}
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b px-4 py-3">
-          <nav aria-label="Menu compacto" className="flex gap-1 overflow-x-auto md:hidden">
-            {itens.map(({ para, rotulo }) => (
-              <NavLink
-                key={para}
-                to={para}
-                end={para === '/'}
-                className="rounded px-2 py-1 text-sm whitespace-nowrap"
-              >
-                {rotulo}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="ml-auto text-right text-sm">
-            <p className="font-medium">{usuario?.nome}</p>
-            <p className="text-muted-foreground">
-              {usuario?.clinicaNome} · {usuario?.perfis?.map(nomeDoPerfil).join(', ')}
-            </p>
+      <aside className="bg-sidebar text-sidebar-foreground flex shrink-0 flex-col gap-6 p-4 md:sticky md:top-0 md:h-svh md:w-64 md:overflow-y-auto md:py-6">
+        <div className="flex items-center gap-2.5 px-2">
+          <div
+            aria-hidden="true"
+            className="bg-sidebar-primary text-sidebar-primary-foreground grid size-9 place-items-center rounded-[10px]"
+          >
+            <Plus className="size-5" strokeWidth={2.4} />
           </div>
-          <Button variant="outline" size="sm" onClick={() => sair.mutate({})} disabled={sair.isPending}>
-            <LogOut aria-hidden="true" /> Sair
-          </Button>
-        </header>
-        <main id="conteudo" className="flex-1 p-4 md:p-6">
-          <Outlet />
-        </main>
-      </div>
+          <div className="min-w-0">
+            <p className="text-lg leading-tight font-extrabold text-white">DermaCRM</p>
+            {usuario?.clinicaNome && <p className="truncate text-xs text-[#e3d3e9]">{usuario.clinicaNome}</p>}
+          </div>
+        </div>
+        <nav aria-label="Menu principal" className="flex flex-col gap-5">
+          {GRUPOS_DO_MENU.map((grupo) => {
+            const doGrupo = itens.filter((i) => i.grupo === grupo);
+            if (doGrupo.length === 0) return null;
+            return (
+              <div key={grupo} className="flex flex-col gap-1.5">
+                <p className="mb-1 px-2 text-[11px] font-bold tracking-wider text-[#e3d3e9] uppercase">
+                  {grupo}
+                </p>
+                <div className="grid grid-cols-2 gap-1 md:flex md:flex-col">
+                  {doGrupo.map(({ para, rotulo, icone: Icone }) => (
+                    <NavLink
+                      key={para}
+                      to={para}
+                      end={para === '/'}
+                      className={({ isActive }) =>
+                        cn(
+                          'hover:bg-sidebar-accent flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium',
+                          isActive &&
+                            'bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary font-bold',
+                        )
+                      }
+                    >
+                      <Icone aria-hidden="true" className="size-5 shrink-0" />
+                      {rotulo}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+        <div className="bg-sidebar-accent flex items-center gap-2.5 rounded-[14px] p-3 md:mt-auto">
+          <div
+            aria-hidden="true"
+            className="bg-accent text-primary grid size-9 shrink-0 place-items-center rounded-full text-[13px] font-extrabold"
+          >
+            {iniciais(usuario?.nome)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-bold text-white">{usuario?.nome}</p>
+            <p className="truncate text-xs text-[#e3d3e9]">{usuario?.perfis?.map(nomeDoPerfil).join(', ')}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Sair"
+            onClick={() => sair.mutate({})}
+            disabled={sair.isPending}
+            className="hover:bg-sidebar grid size-11 shrink-0 place-items-center rounded-[10px] disabled:opacity-50"
+          >
+            <LogOut aria-hidden="true" className="size-[18px]" />
+          </button>
+        </div>
+      </aside>
+      <main id="conteudo" className="min-w-0 flex-1 p-4 md:px-10 md:py-7">
+        <Outlet />
+      </main>
     </div>
   );
 }

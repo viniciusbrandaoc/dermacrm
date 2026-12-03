@@ -45,4 +45,4 @@ export function CampoTexto({
 }
 
 export const classeSelect =
-  'border-input bg-background focus-visible:ring-ring/50 h-8 w-full rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]';
+  'border-input bg-card focus-visible:border-ring focus-visible:ring-ring/50 h-[42px] w-full rounded-[10px] border px-3 text-sm outline-none focus-visible:ring-[3px]';

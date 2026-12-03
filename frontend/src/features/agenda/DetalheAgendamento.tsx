@@ -7,6 +7,7 @@ import { mudarStatusAgendamentoMutation } from '@/api/gerado/@tanstack/react-que
 import type { AgendamentoDto, EntradaListaEsperaDto } from '@/api/gerado/types.gen';
 import { Campo } from '@/components/Campo';
 import { Badge } from '@/components/ui/badge';
+import { StatusPilula } from './StatusPilula';
 import { Button } from '@/components/ui/button';
 import { useSessao } from '@/stores/sessao';
 import { CandidatosDoHorario } from './CandidatosDoHorario';
@@ -53,9 +54,7 @@ export function DetalheAgendamento({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Badge style={{ backgroundColor: STATUS[status].cor, color: 'var(--status-foreground)' }}>
-          {STATUS[status].rotulo}
-        </Badge>
+        <StatusPilula status={status} />
         <Badge variant="outline">{TIPOS[a.tipo ?? 'CONSULTA']}</Badge>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">

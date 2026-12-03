@@ -66,7 +66,7 @@
   --highlight-foreground: var(--ceub-roxo-escuro);
   --success: #1e7a4f;
 
-  --background: #ffffff;
+  --background: #f7f2f8;
   --foreground: #1f0a26;
   --card: #ffffff;
   --card-foreground: #1f0a26;
@@ -99,14 +99,20 @@
   --sidebar-border: #5a2366;
   --sidebar-ring: var(--ceub-magenta);
 
-  /* status da agenda: fundos escuros com texto branco nos dois temas, sempre acompanhados do rótulo */
-  --status-agendado: var(--ceub-roxo);
-  --status-confirmado: #1e7a4f;
-  --status-em-atendimento: var(--ceub-lilas);
-  --status-realizado: #5e4e66;
-  --status-faltou: #b3261e;
-  --status-cancelado: #7a6683;
-  --status-foreground: #ffffff;
+  /* status da agenda em pílula suave: par de fundo e texto, sempre com o nome escrito (contraste AA) */
+  --status-agendado: #f1e6f5;
+  --status-agendado-texto: #43054e;
+  --status-confirmado: #e3f3ea;
+  --status-confirmado-texto: #1e7a4f;
+  --status-em-atendimento: #fde100;
+  --status-em-atendimento-texto: #43054e;
+  --status-realizado: #efedf0;
+  --status-realizado-texto: #4a3f50;
+  --status-faltou: #fbe4e2;
+  --status-faltou-texto: #8e1e17;
+  --status-cancelado: #ffffff;
+  --status-cancelado-texto: #5e4e66;
+  --titulo: var(--ceub-roxo-escuro);
 }
 
 .dark {
@@ -144,6 +150,20 @@
   --sidebar-accent-foreground: #f8f2fa;
   --sidebar-border: #5a2366;
   --sidebar-ring: var(--ceub-magenta);
+
+  --titulo: #f8f2fa;
+  --status-agendado: #5a1866;
+  --status-agendado-texto: #f1e6f5;
+  --status-confirmado: #12432d;
+  --status-confirmado-texto: #a8e8c6;
+  --status-em-atendimento: #fde100;
+  --status-em-atendimento-texto: #43054e;
+  --status-realizado: #3a2443;
+  --status-realizado-texto: #e3d3e9;
+  --status-faltou: #5c1410;
+  --status-faltou-texto: #ffc9c4;
+  --status-cancelado: #2a0331;
+  --status-cancelado-texto: #cdb9d4;
 }
 
 @layer base {
@@ -162,4 +182,40 @@
   h4 {
     @apply font-heading font-bold;
   }
+  h1 {
+    @apply text-[30px] leading-tight font-extrabold;
+    color: var(--titulo);
+  }
+  h2 {
+    @apply text-lg font-bold;
+    color: var(--titulo);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* agenda: dia de hoje destacado e eventos com contorno interno do status */
+/* FullCalendar 7 (tema clássico): paleta CEUB pelas variáveis do próprio tema */
+:root {
+  --fc-classic-button: var(--card);
+  --fc-classic-button-border: var(--input);
+  --fc-classic-button-strong: var(--accent);
+  --fc-classic-button-strong-border: var(--ceub-roxo);
+  --fc-classic-button-outline: var(--ceub-magenta);
+  --fc-classic-button-foreground: var(--secondary-foreground);
+  --fc-classic-primary: var(--ceub-roxo);
+  --fc-classic-primary-foreground: #ffffff;
+  --fc-classic-highlight: color-mix(in srgb, var(--ceub-roxo) 12%, transparent);
+  --fc-classic-today: var(--accent);
+  --fc-classic-now: var(--ceub-magenta);
+  --fc-classic-background: var(--card);
+  --fc-classic-foreground: var(--foreground);
+  --fc-classic-muted-foreground: var(--muted-foreground);
+  --fc-classic-border: var(--border);
+}
+.fc .fc-event {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
 }

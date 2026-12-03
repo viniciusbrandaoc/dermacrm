@@ -3,17 +3,43 @@ import type { AgendamentoDto } from '@/api/gerado/types.gen';
 export type Status = NonNullable<AgendamentoDto['status']>;
 export type Tipo = NonNullable<AgendamentoDto['tipo']>;
 
-export const STATUS: Record<Status, { rotulo: string; cor: string; acao: string }> = {
-  AGENDADO: { rotulo: 'Agendado', cor: 'var(--status-agendado)', acao: 'Voltar para agendado' },
-  CONFIRMADO: { rotulo: 'Confirmado', cor: 'var(--status-confirmado)', acao: 'Confirmar presença' },
+export const STATUS: Record<Status, { rotulo: string; fundo: string; texto: string; acao: string }> = {
+  AGENDADO: {
+    rotulo: 'Agendado',
+    fundo: 'var(--status-agendado)',
+    texto: 'var(--status-agendado-texto)',
+    acao: 'Voltar para agendado',
+  },
+  CONFIRMADO: {
+    rotulo: 'Confirmado',
+    fundo: 'var(--status-confirmado)',
+    texto: 'var(--status-confirmado-texto)',
+    acao: 'Confirmar presença',
+  },
   EM_ATENDIMENTO: {
     rotulo: 'Em atendimento',
-    cor: 'var(--status-em-atendimento)',
+    fundo: 'var(--status-em-atendimento)',
+    texto: 'var(--status-em-atendimento-texto)',
     acao: 'Iniciar atendimento',
   },
-  REALIZADO: { rotulo: 'Realizado', cor: 'var(--status-realizado)', acao: 'Concluir atendimento' },
-  FALTOU: { rotulo: 'Faltou', cor: 'var(--status-faltou)', acao: 'Marcar falta' },
-  CANCELADO: { rotulo: 'Cancelado', cor: 'var(--status-cancelado)', acao: 'Cancelar agendamento' },
+  REALIZADO: {
+    rotulo: 'Realizado',
+    fundo: 'var(--status-realizado)',
+    texto: 'var(--status-realizado-texto)',
+    acao: 'Concluir atendimento',
+  },
+  FALTOU: {
+    rotulo: 'Faltou',
+    fundo: 'var(--status-faltou)',
+    texto: 'var(--status-faltou-texto)',
+    acao: 'Marcar falta',
+  },
+  CANCELADO: {
+    rotulo: 'Cancelado',
+    fundo: 'var(--status-cancelado)',
+    texto: 'var(--status-cancelado-texto)',
+    acao: 'Cancelar agendamento',
+  },
 };
 
 export const TIPOS: Record<Tipo, string> = {

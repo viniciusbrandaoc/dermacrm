@@ -41,5 +41,5 @@ export async function entrar(page: Page, email: string, totp = false) {
     await page.getByLabel('Código de 6 dígitos').fill(codigoTotp(TOTP_DEMO, Date.now(), 1));
     await page.getByRole('button', { name: 'Confirmar' }).click();
   }
-  await expect(page.getByRole('heading', { level: 1, name: /Olá/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /Bom dia|Boa tarde|Boa noite/ })).toBeVisible();
 }

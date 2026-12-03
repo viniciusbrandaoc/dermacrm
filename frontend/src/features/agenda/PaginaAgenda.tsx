@@ -1,4 +1,5 @@
 import FullCalendar, { type EventChangeInfo, type EventInput } from '@fullcalendar/react';
+import { StatusPilula } from './StatusPilula';
 import interactionPlugin from '@fullcalendar/react/interaction';
 import ptBr from '@fullcalendar/react/locales/pt-br';
 import classicThemePlugin from '@fullcalendar/react/themes/classic';
@@ -81,8 +82,8 @@ export function PaginaAgenda() {
             title: `${a.pacienteNome ?? ''} · ${TIPOS[a.tipo ?? 'CONSULTA']}`,
             start: a.inicio,
             end: a.fim,
-            color: STATUS[status].cor,
-            contrastColor: 'var(--status-foreground)',
+            color: STATUS[status].fundo,
+            contrastColor: STATUS[status].texto,
             editable: podeEditar && remarcavel(a),
             extendedProps: { agendamento: a },
           };
@@ -188,14 +189,9 @@ export function PaginaAgenda() {
         </label>
       </div>
       <ul aria-label="Legenda dos status" className="mb-3 flex flex-wrap gap-3 text-xs">
-        {Object.entries(STATUS).map(([chave, s]) => (
-          <li key={chave} className="flex items-center gap-1">
-            <span
-              aria-hidden="true"
-              className="inline-block size-3 rounded-sm"
-              style={{ backgroundColor: s.cor }}
-            />
-            {s.rotulo}
+        {(Object.keys(STATUS) as Status[]).map((chave) => (
+          <li key={chave}>
+            <StatusPilula status={chave} />
           </li>
         ))}
       </ul>

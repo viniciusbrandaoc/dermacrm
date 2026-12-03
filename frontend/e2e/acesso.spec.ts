@@ -57,5 +57,7 @@ test('administrador entra com TOTP, vê as telas de administração e cria uma s
 test('a sessão sobrevive a recarregar a página (refresh pelo cookie)', async ({ page }) => {
   await entrar(page, USUARIOS.financeiro);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: /Olá, Fernanda/ })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: /(Bom dia|Boa tarde|Boa noite), Fernanda/ }),
+  ).toBeVisible();
 });
