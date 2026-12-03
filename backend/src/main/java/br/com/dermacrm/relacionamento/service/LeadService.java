@@ -44,7 +44,8 @@ public class LeadService {
     }
 
     public Lead criar(Dados d) {
-        Lead lead = leads.save(regra(() -> new Lead(d.nome(), d.telefone(), d.email(), d.origem(), d.interesse())));
+        Lead lead = leads
+                .saveAndFlush(regra(() -> new Lead(d.nome(), d.telefone(), d.email(), d.origem(), d.interesse())));
         eventos.publishEvent(new LeadCriado(lead.getId(), lead.getClinicaId()));
         return lead;
     }

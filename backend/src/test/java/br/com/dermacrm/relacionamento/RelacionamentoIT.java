@@ -26,6 +26,8 @@ class RelacionamentoIT {
     MockMvcTester mvc;
     @Autowired
     Cenario cenario;
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     ClinicaDeTeste clinica;
     String token;
@@ -58,6 +60,20 @@ class RelacionamentoIT {
         assertThat(status(id, "NOVO", null)).as("convertido não volta").isEqualTo(422);
         assertThat(mvc.delete().uri("/api/v1/leads/" + id).header("Authorization", "Bearer " + token).exchange()
                 .getResponse().getStatus()).as("convertido não é excluído").isEqualTo(422);
+    }
+
+    /** O evento sai com a clínica já preenchida: o ouvinte assíncrono grava o aviso na clínica certa. */
+    @Test
+    void leadNovoGeraAvisoNaClinicaCerta() throws Exception {
+        criarLead("Aviso Teste");
+        String sql = "select count(*) from mensagem_enviada where tipo = 'AVISO_LEAD' and clinica_id = ?";
+        long fim = System.currentTimeMillis() + 10_000;
+        Integer avisos = 0;
+        while (avisos == 0 && System.currentTimeMillis() < fim) {
+            Thread.sleep(100);
+            avisos = jdbc.queryForObject(sql, Integer.class, clinica.id());
+        }
+        assertThat(avisos).as("aviso gravado na clínica do lead").isEqualTo(1);
     }
 
     @Test
