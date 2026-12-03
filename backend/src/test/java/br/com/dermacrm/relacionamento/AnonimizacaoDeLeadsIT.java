@@ -98,6 +98,19 @@ class AnonimizacaoDeLeadsIT {
         assertThat(n.getMotivoPerda()).isNull();
     }
 
+    @Test
+    void usaAUltimaAtividadeDoLeadParaOsDoisAnos() {
+        ClinicaDeTeste c = cenario.novaClinica();
+        UUID comAtividadeRecente = novoLead(c, "Lead Reativado", null);
+        envelhecer(comAtividadeRecente, 1100);
+        jdbc.update("update lead set atualizado_em = ? where id = ?", java.sql.Timestamp.from(Instant.now().minus(30,
+                ChronoUnit.DAYS)), comAtividadeRecente);
+
+        anonimizacao.anonimizarAntigos(Instant.now());
+
+        assertThat(leitura(c, comAtividadeRecente).getAnonimizadoEm()).isNull();
+    }
+
     private UUID novoLead(ClinicaDeTeste c, String nome, UUID pacienteConvertido) {
         return sistema.comoClinica(c.id(), () -> {
             Lead l = new Lead(nome, "(61) 95555-0000", nome + "@teste.local", OrigemLead.SITE, "Botox");
@@ -109,10 +122,10 @@ class AnonimizacaoDeLeadsIT {
         });
     }
 
-    /** O criado_em é gravado pelo Hibernate; para simular o passado, atualiza direto no banco. */
+    /** Criado_em e atualizado_em são gravados pelo Hibernate; para simular o passado, atualiza direto no banco. */
     private void envelhecer(UUID leadId, int dias) {
-        jdbc.update("update lead set criado_em = ? where id = ?", java.sql.Timestamp.from(Instant.now().minus(dias,
-                ChronoUnit.DAYS)), leadId);
+        var data = java.sql.Timestamp.from(Instant.now().minus(dias, ChronoUnit.DAYS));
+        jdbc.update("update lead set criado_em = ?, atualizado_em = ? where id = ?", data, data, leadId);
     }
 
     private Lead leitura(ClinicaDeTeste c, UUID id) {
