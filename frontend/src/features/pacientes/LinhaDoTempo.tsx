@@ -58,7 +58,7 @@ export function LinhaDoTempo({ pacienteId }: { pacienteId: string }) {
         detalhe: [a.profissionalNome, a.motivoCancelamento && `Motivo: ${a.motivoCancelamento}`]
           .filter(Boolean)
           .join(' · '),
-        cor: STATUS[status].cor,
+        cor: STATUS[status].texto,
       };
     }),
     ...(prontuario.data ?? []).map((e) => ({
