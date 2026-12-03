@@ -53,7 +53,9 @@ export function DetalheAgendamento({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Badge style={{ backgroundColor: STATUS[status].cor, color: '#fff' }}>{STATUS[status].rotulo}</Badge>
+        <Badge style={{ backgroundColor: STATUS[status].cor, color: 'var(--status-foreground)' }}>
+          {STATUS[status].rotulo}
+        </Badge>
         <Badge variant="outline">{TIPOS[a.tipo ?? 'CONSULTA']}</Badge>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ClipboardList, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { sairMutation } from '@/api/gerado/@tanstack/react-query.gen';
 import { Button } from '@/components/ui/button';
@@ -33,9 +33,7 @@ export function Shell() {
         Pular para o conteúdo
       </a>
       <aside className="bg-sidebar text-sidebar-foreground hidden w-60 shrink-0 border-r md:block">
-        <div className="flex items-center gap-2 p-4 font-semibold">
-          <ClipboardList aria-hidden="true" className="size-5" /> DermaCRM
-        </div>
+        <div className="p-4 text-xl font-extrabold">DermaCRM</div>
         <nav aria-label="Menu principal" className="space-y-1 px-2">
           {itens.map(({ para, rotulo, icone: Icone }) => (
             <NavLink
@@ -45,7 +43,8 @@ export function Shell() {
               className={({ isActive }) =>
                 cn(
                   'hover:bg-sidebar-accent flex items-center gap-2 rounded-md px-3 py-2 text-sm',
-                  isActive && 'bg-sidebar-accent font-medium',
+                  isActive &&
+                    'bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary font-medium',
                 )
               }
             >

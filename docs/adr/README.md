@@ -12,5 +12,6 @@ ADR 001 a 003 vêm do documento de arquitetura (seção 10) e não mudam. As seg
 | [006](006-versoes-e-ferramentas.md) | Versões das bibliotecas e formatador | Aceito | Sim (detalhes de ferramenta) |
 | [007](007-autenticacao-e-isolamento.md) | Autenticação, isolamento por clínica e auditoria | Aceito | Não (detalha 6.1, 6.2 e 6.4) |
 | [008](008-prontuario-e-fotos.md) | Prontuário, fotos recodificadas no servidor e imutabilidade no banco | Aceito | Sim (upload pela API, 4.3) |
+| [009](009-documentos-do-prontuario.md) | Documentos do prontuário: receita, atestado e laudo em PDF | Aceito | Sim (leitura de laudos pela enfermagem, ADR 008 item 4) |
 
 Modelo: Contexto, Decisão, Alternativas, Consequências.

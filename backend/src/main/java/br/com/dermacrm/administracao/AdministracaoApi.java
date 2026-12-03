@@ -14,7 +14,15 @@ public interface AdministracaoApi {
     record Recurso(UUID id, UUID unidadeId, String nome, String tipo, boolean ativo) {
     }
 
+    /** Quem assina e onde: cabeçalho de receita e atestado. CRM e UF vêm nulos se não cadastrados. */
+    record CabecalhoDeDocumento(String clinicaNome, String clinicaCnpj, String clinicaTelefone,
+            String profissionalNome, String crm, String crmUf) {
+    }
+
     List<Profissional> profissionais();
+
+    /** Dados de emissão do profissional na clínica atual. */
+    Optional<CabecalhoDeDocumento> cabecalhoDeDocumento(UUID profissionalId);
 
     Optional<Profissional> profissional(UUID id);
 
