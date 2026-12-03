@@ -1,0 +1,8 @@
+# Copie para homologacao.tfvars (ignorado pelo git) e ajuste. Não há segredo aqui.
+ambiente                 = "homologacao"
+dominio                  = "homologacao.dermacrm.exemplo.com.br"
+zona_route53_id          = "Z0000000000000"
+tarefas_minimas          = 2
+tarefas_maximas          = 3
+classe_banco             = "db.t4g.medium"
+protecao_contra_exclusao = false

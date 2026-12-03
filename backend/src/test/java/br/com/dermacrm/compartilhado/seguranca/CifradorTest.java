@@ -11,7 +11,7 @@ class CifradorTest {
     private final Cifrador cifrador = new Cifrador(props(CHAVE, CHAVE));
 
     static PropriedadesDeSeguranca props(String cifra, String hash) {
-        return new PropriedadesDeSeguranca(null, null, true, cifra, hash, true, null, null, null);
+        return new PropriedadesDeSeguranca(null, null, true, cifra, hash, true, true, null, null, null, null);
     }
 
     @Test

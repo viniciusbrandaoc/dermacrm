@@ -1,0 +1,43 @@
+# Deploy da produção na AWS (ECR e ECS Fargate). DESLIGADO: só roda à mão, só a partir da main e
+# só depois de definir a variável de repositório DEPLOY_PRODUCAO_HABILITADO=true. O ambiente
+# "producao" deve exigir aprovação de revisor no GitHub. OIDC da AWS, sem chave permanente.
+name: Deploy produção
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: sa-east-1
+  ECR_API: dermacrm-producao-api
+  ECS_CLUSTER: dermacrm-producao
+  ECS_SERVICO_API: dermacrm-producao-api
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_PRODUCAO_HABILITADO == 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: producao
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_PRODUCAO }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Imagem da API
+        run: |
+          REGISTRO=${{ steps.ecr.outputs.registry }}
+          docker build -t "$REGISTRO/$ECR_API:${{ github.sha }}" backend
+          docker push "$REGISTRO/$ECR_API:${{ github.sha }}"
+      - name: Nova revisão no ECS e espera estabilizar
+        run: |
+          aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICO_API" --force-new-deployment
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICO_API"
+# A SPA vai para o bucket S3 atrás do CloudFront (build do frontend e `aws s3 sync`), passo a
+# acrescentar quando o terraform existir; a imagem web do compose é só para a demo local.

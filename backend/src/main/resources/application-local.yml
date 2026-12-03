@@ -31,3 +31,6 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+
+# A SPA em dev chama a API pelo proxy do Vite; a origem fica liberada caso se chame direto.
+dermacrm.seguranca.cors-origens: http://localhost:5173

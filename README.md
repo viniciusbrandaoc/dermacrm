@@ -33,9 +33,9 @@ Para desligar: `make down`.
 
 As senhas acima valem só para a máquina local e a demo; são os padrões do `infra/docker/docker-compose.yml`. Para trocar, crie um `.env` na raiz com as mesmas variáveis (veja a seção Variáveis).
 
-Usuários da demo (perfil `demo`, dados 100% fictícios). Senha de todos: `DermaDemo2026`.
+Usuários da demo (perfil `demo`, dados 100% fictícios). Senha de todos no ambiente local: `DermaDemo2026`. Na hospedagem (`make prod-up`) a senha é outra, gerada por `gerar-segredos.sh` (`DEMO_SENHA`).
 
-| Perfil | Email | Segundo fator |
+| Perfil | Email | Segundo fator (com `TOTP_OBRIGATORIO=true`) |
 |---|---|---|
 | Administrador | `admin@demo.dermacrm.local` | sim |
 | Dermatologista | `helena@demo.dermacrm.local` (e `rafael@...`) | sim |
@@ -44,7 +44,9 @@ Usuários da demo (perfil `demo`, dados 100% fictícios). Senha de todos: `Derma
 | Financeiro | `financeiro@demo.dermacrm.local` | não |
 | Administrador de outra clínica (para ver o isolamento) | `admin@vizinha.dermacrm.local` | sim |
 
-Para quem tem segundo fator, cadastre no app autenticador (Google Authenticator, Authy, 1Password) a chave **`JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`** (conta "DermaCRM demo"). Essa chave só existe na demo. Emails de recuperação de senha e de convite chegam no Mailpit (http://localhost:8025).
+**Hospedagem de servidor único e `make api` (perfil `demo`): o segundo fator vem desligado** (`dermacrm.seguranca.totp-obrigatorio=false`), então administrador e dermatologista entram só com email e senha, e a API registra um aviso na subida. O `make up` (usado pelo e2e) mantém o segundo fator ligado; para desligar lá, `TOTP_OBRIGATORIO=false make up`. Nunca desligue fora da demo com dados fictícios.
+
+Para quem tem segundo fator ligado, cadastre no app autenticador (Google Authenticator, Authy, 1Password) a chave **`JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`** (conta "DermaCRM demo"). Essa chave só existe na demo. Emails de recuperação de senha e de convite chegam no Mailpit (http://localhost:8025).
 
 ## Desenvolver
 

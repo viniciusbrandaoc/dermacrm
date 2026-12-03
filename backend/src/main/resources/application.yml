@@ -63,10 +63,18 @@ logging:
     org.hibernate.SQL: WARN
 
 management:
+  server:
+    # Porta de gestão separada da API: o ALB só publica a 8080; o Prometheus alcança a 9090 pela rede interna.
+    port: ${MANAGEMENT_PORT:9090}
   endpoints:
     web:
       exposure:
         include: health,info,prometheus
+  metrics:
+    distribution:
+      # Histograma para o p95 por endpoint no Prometheus (histogram_quantile).
+      percentiles-histogram:
+        http.server.requests: true
   endpoint:
     health:
       probes:
@@ -106,8 +114,11 @@ dermacrm:
     gerar-chaves-se-ausentes: false
     chave-cifra: ${CHAVE_CIFRA:}
     chave-hash: ${CHAVE_HASH:}
-    cookie-seguro: true
+    # false só em demonstração por HTTP simples (sem domínio); com HTTPS fica true.
+    cookie-seguro: ${COOKIE_SEGURO:true}
     url-frontend: ${URL_FRONTEND:http://localhost:5173}
+    # Origens do navegador permitidas (separadas por vírgula). Vazio: só mesma origem. Nunca curinga.
+    cors-origens: ${CORS_ORIGENS:}
   # Fotos e laudos: bucket privado (S3; RustFS no local). O endpoint público é o que o navegador
   # enxerga na URL assinada; dentro do Docker a API fala com o endpoint interno.
   arquivos:
