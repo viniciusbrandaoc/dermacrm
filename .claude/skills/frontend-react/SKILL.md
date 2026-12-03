@@ -20,6 +20,15 @@ src/
 e2e/               Playwright com axe
 ```
 
+## Features existentes (`src/features/`)
+`admin`, `agenda`, `auth`, `financeiro`, `leads`, `mensagens`, `pacientes`, `painel`, `procedimentos`, `prontuario`, `relacionamento`, `sistema`. Cada uma tem `Pagina<Area>.tsx` na rota, componentes de apoio e `<Area>.test.tsx` ao lado. Abas usam `components/Abas.tsx`; abas que dependem de permissão são montadas condicionalmente (veja `PaginaPaciente.tsx` e `PaginaFinanceiro.tsx`).
+
+## Menu e rotas
+`app/layout/menu.ts` lista os itens e a permissão de cada um; `app/rotas.tsx` protege cada rota com `<RotaProtegida permissao=...>` (aceita lista: basta uma; duas exigências aninham dois `RotaProtegida`). Item novo precisa das duas coisas e da linha correspondente no e2e de acesso. As permissões espelham `Permissoes.java`; quem decide é a API.
+
+## Tema
+Paleta CEUB em tokens (ADR 010): use `bg-primary`, `text-brand-accent`, `bg-highlight` etc., nunca cor fixa (`#...` ou `text-purple-600`). Fonte `DT Jakob` com reserva Plus Jakarta Sans. O logo é só texto. Estado nunca só por cor.
+
 ## Dados do servidor
 * Sempre pelo cliente gerado: `useQuery(xxxOptions())`, `useMutation(xxxMutation())`. Nunca `axios.get('/api/...')` escrito à mão.
 * Mudou o backend? `make api-client` exporta o contrato e regenera.
@@ -44,7 +53,7 @@ Rotas protegidas e menu por perfil só melhoram a experiência; a decisão é do
 * Layout confortável de 768 px (tablet) a desktop.
 
 ## Segurança
-Sem `dangerouslySetInnerHTML` (ESLint bloqueia). Token de acesso só em memória (Zustand sem persistência); refresh em cookie HttpOnly que o JS não lê. Nenhum dado de paciente em `localStorage`.
+Sem `dangerouslySetInnerHTML` (ESLint bloqueia). Token de acesso só em memória (Zustand sem persistência); refresh em cookie HttpOnly que o JS não lê. Nenhum dado de paciente em `localStorage`. Ações de demonstração (simular pagamento, simular resposta do paciente) só aparecem quando a API informa que está em modo demo e a permissão existe; esconder o botão não protege: a API também recusa fora de `local` e `demo`.
 
 ## Testes
 Vitest e Testing Library. `renderizar(ui)` dá QueryClient e Router; `simularApi(fn)` troca o transporte do axios. Cobertura mínima 70%.
