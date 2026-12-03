@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { semViolacoesWcag } from './acessibilidade';
 import { entrar, USUARIOS } from './demo';
+import { pngSintetico } from './imagemSintetica';
 
 /** Abre o prontuário do primeiro paciente da lista (o seed dá prontuário aos três primeiros). */
 async function abrirPrimeiroProntuario(page: Page) {
@@ -35,7 +36,7 @@ test('dermatologista vê o mapa, compara fotos, registra e assina evolução', a
     await page.screenshot({ path: '../docs/manual/capturas/prontuario-fotos.png', fullPage: true });
   }
 
-  const foto = await page.screenshot({ clip: { x: 0, y: 0, width: 320, height: 240 } });
+  const foto = pngSintetico();
   await page.getByLabel(/Arquivo/).setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: foto });
   await page.getByRole('button', { name: 'Enviar foto' }).click();
   await expect(page.getByText('Foto enviada sem metadados de localização')).toBeVisible();
