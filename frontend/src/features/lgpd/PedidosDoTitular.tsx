@@ -24,7 +24,7 @@ import { useSessao } from '@/stores/sessao';
 
 type CampoDoPedido = NonNullable<PedidoDto['campo']>;
 
-export const CAMPOS: Record<CampoDoPedido, string> = {
+const CAMPOS: Record<CampoDoPedido, string> = {
   NOME: 'Nome',
   NOME_SOCIAL: 'Nome social',
   DATA_NASCIMENTO: 'Data de nascimento',
