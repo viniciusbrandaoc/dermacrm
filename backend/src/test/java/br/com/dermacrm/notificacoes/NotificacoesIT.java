@@ -12,6 +12,7 @@ import br.com.dermacrm.agenda.AgendamentoCriado;
 import br.com.dermacrm.agenda.domain.StatusAgendamento;
 import br.com.dermacrm.agenda.repository.AgendamentoRepository;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
+import br.com.dermacrm.compartilhado.seguranca.Perfil;
 import br.com.dermacrm.notificacoes.domain.MensagemEnviada;
 import br.com.dermacrm.notificacoes.repository.MensagemRepository;
 import br.com.dermacrm.notificacoes.service.NotificacoesService;
@@ -97,6 +98,8 @@ class NotificacoesIT {
                 .getStatus()).isEqualTo(404);
         assertThat(simular(clinica.token(ENFERMAGEM), clinica.mensagemId().toString(), "CONFIRMOU").getResponse()
                 .getStatus()).isEqualTo(403);
+        assertThat(simular(clinica.token(Perfil.ADMINISTRADOR), clinica.mensagemId().toString(), "CONFIRMOU")
+                .getResponse().getStatus()).as("administrador não mexe na agenda").isEqualTo(403);
         assertThat(statusDoAgendamento()).isEqualTo(StatusAgendamento.AGENDADO);
     }
 

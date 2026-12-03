@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import br.com.dermacrm.Cenario;
 import br.com.dermacrm.Cenario.ClinicaDeTeste;
 import br.com.dermacrm.TesteDeIntegracao;
+import br.com.dermacrm.compartilhado.seguranca.Perfil;
 import com.jayway.jsonpath.JsonPath;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,6 +71,33 @@ class RelacionamentoIT {
                 .getResponse().getStatus()).isEqualTo(204);
         assertThat(mvc.get().uri("/api/v1/leads/" + id).header("Authorization", "Bearer " + token).exchange()
                 .getResponse().getStatus()).isEqualTo(404);
+    }
+
+    @Test
+    void administradorNaoConverteLeadENenhumPacienteNasce() throws Exception {
+        String id = criarLead("Lead do Admin");
+        String antes = chamar(HttpMethod.GET, "/api/v1/pacientes?tamanho=100", null);
+        var r = mvc.post().uri("/api/v1/leads/" + id + "/conversao").header("Authorization",
+                "Bearer " + clinica.token(Perfil.ADMINISTRADOR)).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"dataNascimento\":\"1992-06-15\",\"sexo\":\"FEMININO\"}")
+                .exchange();
+        assertThat(r.getResponse().getStatus()).isEqualTo(403);
+        assertThat(chamar(HttpMethod.GET, "/api/v1/pacientes?tamanho=100", null)).isEqualTo(antes).doesNotContain(
+                "Lead do Admin");
+    }
+
+    @Test
+    void sexoInvalidoETelefoneInvalidoViram400SemVazarDetalhe() throws Exception {
+        String id = criarLead("Lead Validacao");
+        var r = mvc.post().uri("/api/v1/leads/" + id + "/conversao").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"dataNascimento\":\"1992-06-15\",\"sexo\":\"XYZ\"}")
+                .exchange();
+        assertThat(r.getResponse().getStatus()).isEqualTo(400);
+        assertThat(r.getResponse().getContentAsString(StandardCharsets.UTF_8)).doesNotContain("br.com.dermacrm");
+        var tel = mvc.post().uri("/api/v1/leads").header("Authorization", "Bearer " + token).contentType(
+                MediaType.APPLICATION_JSON).content("{\"nome\":\"A\",\"telefone\":\"abc\",\"origem\":\"SITE\"}")
+                .exchange();
+        assertThat(tel.getResponse().getStatus()).isEqualTo(400);
     }
 
     @Test

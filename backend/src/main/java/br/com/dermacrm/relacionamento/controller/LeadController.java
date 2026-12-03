@@ -75,7 +75,7 @@ public class LeadController {
     }
 
     @PostMapping("/{id}/conversao")
-    @PreAuthorize("hasAuthority('LEAD_EDITAR')")
+    @PreAuthorize("hasAuthority('LEAD_EDITAR') and hasAuthority('PACIENTE_EDITAR')")
     @Operation(summary = "Converte o lead em paciente (cria o cadastro com nome, telefone e email do lead)")
     public LeadDto converterLead(@PathVariable UUID id, @Valid @RequestBody ConverterLeadRequest r) {
         return dto(leads.converter(id, r.dataNascimento(), r.sexo()));

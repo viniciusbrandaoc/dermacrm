@@ -68,7 +68,7 @@ public class LeadService {
     }
 
     /** Cadastra o paciente com os dados do lead e fecha o lead como convertido, na mesma transação. */
-    public Lead converter(UUID id, LocalDate dataNascimento, String sexo) {
+    public Lead converter(UUID id, LocalDate dataNascimento, PacientesApi.Sexo sexo) {
         Lead lead = obter(id);
         if (lead.getStatus() == StatusLead.CONVERTIDO || lead.getStatus() == StatusLead.PERDIDO) {
             throw new Erros.RegraViolada("regra-do-lead", "Só lead em aberto pode ser convertido.");

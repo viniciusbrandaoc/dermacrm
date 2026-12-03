@@ -1,11 +1,14 @@
 package br.com.dermacrm.relacionamento.controller;
 
+import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.relacionamento.domain.OrigemLead;
 import br.com.dermacrm.relacionamento.domain.StatusLead;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -17,14 +20,15 @@ public final class RelacionamentoDtos {
     private RelacionamentoDtos() {
     }
 
-    public record LeadRequest(@NotBlank @Size(max = 160) String nome, @NotBlank @Size(max = 30) String telefone,
-            @Size(max = 160) String email, @NotNull OrigemLead origem, @Size(max = 200) String interesse) {
+    public record LeadRequest(@NotBlank @Size(max = 160) String nome,
+            @NotBlank @Pattern(regexp = "^[\\d()+\\-\\s]{10,20}$", message = "Telefone com DDD") String telefone,
+            @Email @Size(max = 160) String email, @NotNull OrigemLead origem, @Size(max = 200) String interesse) {
     }
 
     public record MudarStatusLeadRequest(@NotNull StatusLead status, @Size(max = 300) String motivo) {
     }
 
-    public record ConverterLeadRequest(@NotNull LocalDate dataNascimento, @NotBlank String sexo) {
+    public record ConverterLeadRequest(@NotNull LocalDate dataNascimento, @NotNull PacientesApi.Sexo sexo) {
     }
 
     public record LeadDto(UUID id, String nome, String telefone, String email, OrigemLead origem, String interesse,

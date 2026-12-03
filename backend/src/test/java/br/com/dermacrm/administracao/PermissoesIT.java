@@ -70,6 +70,8 @@ class PermissoesIT {
     static final Set<Perfil> EDITA_PRONTUARIO = EnumSet.of(DERMATOLOGISTA);
     /** Leads, mensagens, NPS e aniversariantes: leitura e escrita para os mesmos três perfis. */
     static final Set<Perfil> CRM = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, RECEPCAO);
+    /** Mexe em dado do paciente (lê pacientes, cria cadastro ou muda a agenda): sem o administrador. */
+    static final Set<Perfil> CRM_COM_PACIENTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
     /** Corpo especial: o caso manda uma foto em multipart em vez de JSON. */
     static final String FOTO = "<foto>";
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
@@ -135,15 +137,16 @@ class PermissoesIT {
                 new Caso(HttpMethod.PUT, "/api/v1/leads/{lead}", LEAD, CRM),
                 new Caso(HttpMethod.POST, "/api/v1/leads/{lead}/status", "{\"status\":\"AVALIACAO_AGENDADA\"}", CRM),
                 new Caso(HttpMethod.POST, "/api/v1/leads/{lead}/conversao",
-                        "{\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\"}", CRM),
+                        "{\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\"}", CRM_COM_PACIENTE),
                 // Lead já convertido: o perfil permitido chega à regra (422) sem apagar nada entre as chamadas.
                 new Caso(HttpMethod.DELETE, "/api/v1/leads/{convertido}", null, CRM),
-                new Caso(HttpMethod.GET, "/api/v1/aniversariantes", null, CRM),
-                new Caso(HttpMethod.GET, "/api/v1/nps", null, CRM),
-                new Caso(HttpMethod.POST, "/api/v1/nps", "{\"pacienteId\":\"{paciente}\",\"nota\":9}", CRM),
-                new Caso(HttpMethod.GET, "/api/v1/mensagens", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/aniversariantes", null, CRM_COM_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/nps", null, CRM_COM_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/nps", "{\"pacienteId\":\"{paciente}\",\"nota\":9}",
+                        CRM_COM_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/mensagens", null, CRM_COM_PACIENTE),
                 new Caso(HttpMethod.POST, "/api/v1/mensagens/{mensagem}/resposta-simulada",
-                        "{\"resposta\":\"CONFIRMOU\"}", CRM),
+                        "{\"resposta\":\"CONFIRMOU\"}", CRM_COM_PACIENTE),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario/evolucoes-resumo", null,
                         EDITA_PRONTUARIO),

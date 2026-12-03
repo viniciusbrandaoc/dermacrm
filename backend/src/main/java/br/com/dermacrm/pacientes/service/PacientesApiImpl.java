@@ -2,7 +2,6 @@ package br.com.dermacrm.pacientes.service;
 
 import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.pacientes.domain.Paciente;
-import br.com.dermacrm.pacientes.domain.Sexo;
 import br.com.dermacrm.pacientes.repository.PacienteRepository;
 import java.util.Collection;
 import java.util.List;
@@ -47,8 +46,11 @@ class PacientesApiImpl implements PacientesApi {
     @Override
     @Transactional
     public PacienteResumo cadastrar(NovoPaciente n) {
-        var dados = new Paciente.Dados(n.nome(), null, n.dataNascimento(), Sexo.valueOf(n.sexo()), n.telefone(), n
-                .email(), null, null, null, null, null, null, null, null, null, null, null, null, false, false,
+        var dados = new Paciente.Dados(n.nome(), null, n.dataNascimento(),
+                br.com.dermacrm.pacientes.domain.Sexo.valueOf(n.sexo().name()), n.telefone(),
+                n
+                        .email(),
+                null, null, null, null, null, null, null, null, null, null, null, null, false, false,
                 true);
         return resumo(servico.criar(dados, null));
     }

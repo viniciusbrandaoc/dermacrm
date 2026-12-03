@@ -5,8 +5,6 @@ import br.com.dermacrm.notificacoes.service.MensagemService;
 import br.com.dermacrm.pacientes.PacientesApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -14,9 +12,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,9 +27,6 @@ public class MensagemController {
             boolean aceitaResposta, Instant criadoEm) {
     }
 
-    public record RespostaSimuladaRequest(@NotNull MensagemEnviada.Resposta resposta) {
-    }
-
     private final MensagemService mensagens;
     private final PacientesApi pacientes;
 
@@ -44,18 +36,14 @@ public class MensagemController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('LEAD_LER')")
+    @PreAuthorize("hasAuthority('LEAD_LER') and hasAuthority('PACIENTE_LER')")
     @Operation(summary = "Mensagens recentes; com status FALHA, as que não puderam ser enviadas")
     public List<MensagemDto> listarMensagens(@RequestParam(required = false) MensagemEnviada.Status status) {
         return dtos(mensagens.listar(status));
     }
 
-    @PostMapping("/{id}/resposta-simulada")
-    @PreAuthorize("hasAuthority('LEAD_EDITAR')")
-    @Operation(summary = "Webhook simulado: o paciente confirmou ou cancelou. Muda o status do agendamento")
-    public MensagemDto simularRespostaDoPaciente(@PathVariable UUID id,
-            @Valid @RequestBody RespostaSimuladaRequest r) {
-        return dtos(List.of(mensagens.simularResposta(id, r.resposta()))).getFirst();
+    MensagemDto dto(MensagemEnviada m) {
+        return dtos(List.of(m)).getFirst();
     }
 
     private List<MensagemDto> dtos(List<MensagemEnviada> lista) {

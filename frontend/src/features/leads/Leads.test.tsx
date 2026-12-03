@@ -26,7 +26,7 @@ describe('funil de leads', () => {
   let chamadas: Chamada[] = [];
   beforeEach(() => {
     chamadas = [];
-    logarComo(['LEAD_LER', 'LEAD_EDITAR'], ['RECEPCAO']);
+    logarComo(['LEAD_LER', 'LEAD_EDITAR', 'AGENDA_EDITAR', 'PACIENTE_EDITAR'], ['RECEPCAO']);
     restaurar = simularApi((c) => {
       if (c.method !== 'get') {
         chamadas.push({

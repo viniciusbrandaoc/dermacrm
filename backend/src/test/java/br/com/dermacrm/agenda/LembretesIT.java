@@ -227,14 +227,18 @@ class LembretesIT {
     }
 
     private int eventos(UUID agendamentoId, int horas) {
-        return jdbc.queryForObject("select count(distinct serialized_event) from event_publication where event_type like '%LembreteDevido' "
-                + "and serialized_event like ? and serialized_event like ?", Integer.class, "%" + agendamentoId + "%",
+        return jdbc.queryForObject(
+                "select count(distinct serialized_event) from event_publication where event_type like '%LembreteDevido' "
+                        + "and serialized_event like ? and serialized_event like ?",
+                Integer.class, "%" + agendamentoId + "%",
                 "%\"antecedenciaHoras\":" + horas + "}%");
     }
 
     private int eventosDoAgendamento(UUID agendamentoId) {
-        return jdbc.queryForObject("select count(distinct serialized_event) from event_publication where event_type like '%LembreteDevido' "
-                + "and serialized_event like ?", Integer.class, "%" + agendamentoId + "%");
+        return jdbc.queryForObject(
+                "select count(distinct serialized_event) from event_publication where event_type like '%LembreteDevido' "
+                        + "and serialized_event like ?",
+                Integer.class, "%" + agendamentoId + "%");
     }
 
     private int registrados(UUID agendamentoId) {

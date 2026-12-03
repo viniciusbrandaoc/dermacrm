@@ -44,7 +44,7 @@ public class RelacionamentoController {
     }
 
     @GetMapping("/aniversariantes")
-    @PreAuthorize("hasAuthority('LEAD_LER')")
+    @PreAuthorize("hasAuthority('LEAD_LER') and hasAuthority('PACIENTE_LER')")
     @Operation(summary = "Pacientes ativos que fazem aniversário no mês (padrão: o mês atual)")
     public List<AniversarianteDto> aniversariantes(@RequestParam(required = false) Integer mes) {
         LocalDate hoje = LocalDate.now(FUSO);
@@ -57,7 +57,7 @@ public class RelacionamentoController {
     }
 
     @GetMapping("/nps")
-    @PreAuthorize("hasAuthority('LEAD_LER')")
+    @PreAuthorize("hasAuthority('LEAD_LER') and hasAuthority('PACIENTE_LER')")
     @Operation(summary = "Média do NPS e as respostas mais recentes")
     public NpsResumoDto resumoDoNps() {
         List<NpsResposta> recentes = nps.recentes();
@@ -71,7 +71,7 @@ public class RelacionamentoController {
     }
 
     @PostMapping("/nps")
-    @PreAuthorize("hasAuthority('LEAD_EDITAR')")
+    @PreAuthorize("hasAuthority('LEAD_EDITAR') and hasAuthority('PACIENTE_LER')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Registra a nota (0 a 10) e o comentário de um paciente")
     public NpsRespostaDto registrarNps(@Valid @RequestBody NpsRequest r) {

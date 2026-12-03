@@ -38,7 +38,10 @@ function ErroDaOperacao({ erro }: { erro: unknown }) {
 
 const esquemaDoLead = z.object({
   nome: z.string().trim().min(1, 'Informe o nome').max(160),
-  telefone: z.string().trim().min(8, 'Informe o telefone').max(30),
+  telefone: z
+    .string()
+    .trim()
+    .regex(/^[\d()+\-\s]{10,20}$/, 'Telefone com DDD'),
   email: z.union([z.literal(''), z.email('Email inválido')]),
   origem: z.enum(['INSTAGRAM', 'INDICACAO', 'SITE', 'GOOGLE', 'WHATSAPP', 'OUTRO']),
   interesse: z.string().trim().max(200),

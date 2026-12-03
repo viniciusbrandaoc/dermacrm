@@ -88,8 +88,8 @@ class AgendaIT {
             status.add(f.get());
         }
         pool.shutdown();
-        assertThat(status).filteredOn(s -> s == 201).hasSize(1);
-        assertThat(status).filteredOn(s -> s == 409).hasSize(3);
+        assertThat(status).as("statuses %s", status).filteredOn(s -> s == 201).hasSize(1);
+        assertThat(status).as("statuses %s", status).filteredOn(s -> s == 409).hasSize(3);
     }
 
     @Test

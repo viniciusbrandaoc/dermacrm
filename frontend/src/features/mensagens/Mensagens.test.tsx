@@ -37,7 +37,7 @@ describe('mensagens', () => {
   afterEach(() => restaurar());
 
   it('lista enviadas e com falha, e simula a resposta do paciente', async () => {
-    logarComo(['LEAD_LER', 'LEAD_EDITAR'], ['RECEPCAO']);
+    logarComo(['LEAD_LER', 'LEAD_EDITAR', 'AGENDA_EDITAR', 'PACIENTE_EDITAR'], ['RECEPCAO']);
     const posts: { url?: string; corpo?: Record<string, unknown> }[] = [];
     restaurar = simularApi((c) => {
       if (c.method === 'post') {
@@ -64,7 +64,7 @@ describe('mensagens', () => {
   });
 
   it('mostra o erro da API ao simular e o estado vazio', async () => {
-    logarComo(['LEAD_LER', 'LEAD_EDITAR'], ['RECEPCAO']);
+    logarComo(['LEAD_LER', 'LEAD_EDITAR', 'AGENDA_EDITAR', 'PACIENTE_EDITAR'], ['RECEPCAO']);
     restaurar = simularApi((c) =>
       c.method === 'post'
         ? { status: 422, data: { detail: 'O agendamento já foi cancelado.' } }

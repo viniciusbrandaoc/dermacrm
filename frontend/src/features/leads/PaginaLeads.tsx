@@ -34,6 +34,7 @@ const TITULO: Record<'novo' | 'editar' | 'perda' | 'conversao' | 'exclusao', str
 /** Funil de leads em colunas por etapa, com filtro por etapa, mudança de etapa, conversão e exclusão. */
 export function PaginaLeads() {
   const podeEditar = useSessao((s) => s.pode('LEAD_EDITAR'));
+  const podeConverter = useSessao((s) => s.pode('PACIENTE_EDITAR'));
   const [filtro, setFiltro] = useState<StatusDoLead | ''>('');
   const consulta = useQuery(listarLeadsOptions());
   const [dialogo, setDialogo] = useState<Dialogo>(null);
@@ -85,7 +86,13 @@ export function PaginaLeads() {
                   ) : (
                     <ul className="space-y-3">
                       {daEtapa.map((l) => (
-                        <CartaoDoLead key={l.id} lead={l} podeEditar={podeEditar} abrir={setDialogo} />
+                        <CartaoDoLead
+                          key={l.id}
+                          lead={l}
+                          podeEditar={podeEditar}
+                          podeConverter={podeConverter}
+                          abrir={setDialogo}
+                        />
                       ))}
                     </ul>
                   )}
@@ -114,10 +121,12 @@ export function PaginaLeads() {
 function CartaoDoLead({
   lead,
   podeEditar,
+  podeConverter,
   abrir,
 }: {
   lead: LeadDto;
   podeEditar: boolean;
+  podeConverter: boolean;
   abrir: (d: Dialogo) => void;
 }) {
   const queryClient = useQueryClient();
@@ -175,7 +184,7 @@ function CartaoDoLead({
               </select>
             </>
           )}
-          {status !== 'CONVERTIDO' && status !== 'PERDIDO' && (
+          {podeConverter && status !== 'CONVERTIDO' && status !== 'PERDIDO' && (
             <Button
               size="sm"
               aria-label={`Converter ${lead.nome} em paciente`}

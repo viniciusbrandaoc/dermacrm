@@ -22,7 +22,9 @@ export function Shell() {
       void navegar('/entrar', { replace: true });
     },
   });
-  const itens = ITENS_DO_MENU.filter((i) => !i.permissao || pode(i.permissao));
+  const itens = ITENS_DO_MENU.filter(
+    (i) => (!i.permissao || pode(i.permissao)) && (!i.tambem || pode(i.tambem)),
+  );
 
   return (
     <div className="flex min-h-svh">

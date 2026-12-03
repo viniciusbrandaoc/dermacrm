@@ -26,7 +26,11 @@ public interface PacientesApi {
     }
 
     /** Dados mínimos para cadastrar um paciente a partir de um lead; o resto se completa depois. */
-    record NovoPaciente(String nome, LocalDate dataNascimento, String sexo, String telefone, String email) {
+    enum Sexo {
+        FEMININO, MASCULINO, OUTRO, NAO_INFORMADO
+    }
+
+    record NovoPaciente(String nome, LocalDate dataNascimento, Sexo sexo, String telefone, String email) {
     }
 
     Optional<PacienteResumo> resumo(UUID id);

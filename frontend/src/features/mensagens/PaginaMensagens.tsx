@@ -29,7 +29,7 @@ const horario = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle
 
 /** Mensagens enviadas (ou que falharam) e a simulação da resposta do paciente pelo "webhook" de demonstração. */
 export function PaginaMensagens() {
-  const podeEditar = useSessao((s) => s.pode('LEAD_EDITAR'));
+  const podeEditar = useSessao((s) => s.pode('LEAD_EDITAR') && s.pode('AGENDA_EDITAR'));
   const [filtro, setFiltro] = useState<'' | 'ENVIADA' | 'FALHA'>('');
   const consulta = useQuery(listarMensagensOptions({ query: { status: filtro || undefined } }));
   const queryClient = useQueryClient();

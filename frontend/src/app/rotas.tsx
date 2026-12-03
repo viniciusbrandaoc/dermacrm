@@ -76,7 +76,9 @@ export const definicaoDeRotas: RouteObject[] = [
         path: 'mensagens',
         element: (
           <RotaProtegida permissao="LEAD_LER">
-            <PaginaMensagens />
+            <RotaProtegida permissao="PACIENTE_LER">
+              <PaginaMensagens />
+            </RotaProtegida>
           </RotaProtegida>
         ),
       },
@@ -84,7 +86,9 @@ export const definicaoDeRotas: RouteObject[] = [
         path: 'relacionamento',
         element: (
           <RotaProtegida permissao="LEAD_LER">
-            <PaginaRelacionamento />
+            <RotaProtegida permissao="PACIENTE_LER">
+              <PaginaRelacionamento />
+            </RotaProtegida>
           </RotaProtegida>
         ),
       },

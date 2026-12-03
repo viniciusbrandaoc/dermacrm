@@ -46,7 +46,7 @@ class SeedDemoNotificacoes implements ApplicationRunner {
             }
             var ativos = pacientes.ativos(3);
             mensagens.save(registro(Canal.SISTEMA, Tipo.AVISO_LEAD, "Recepção",
-                    "Novo lead: Carolina Mendes (origem INSTAGRAM), interesse em Limpeza de pele. Entre em contato.",
+                    "Novo lead: Carolina Mendes (origem INSTAGRAM). Entre em contato.",
                     null, 1, null));
             for (int i = 0; i < ativos.size(); i++) {
                 var p = ativos.get(i);
