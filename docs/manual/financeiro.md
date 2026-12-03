@@ -11,6 +11,8 @@ Menu **Financeiro**, aba **Orçamentos**.
 3. **Aprovar orçamento** quando o paciente aceitar: os pacotes dos itens são criados. Se recusar, marque como recusado.
 4. **Excluir orçamento** só vale para rascunho (exclusão lógica; o registro fica).
 
+![Orçamentos](capturas/financeiro-orcamentos.png)
+
 ## Cobranças
 
 Aba **Cobranças**.
@@ -21,13 +23,19 @@ Aba **Cobranças**.
 4. **Cancelar** uma cobrança pendente que não vale mais.
 5. Na **demonstração**, o botão **Simular pagamento** faz o gateway falso avisar o sistema, para mostrar o fluxo. Ele não existe em ambiente real.
 
+![Cobranças](capturas/financeiro-cobrancas.png)
+
 ## Relatórios
 
 Aba **Relatórios**: **Faturado**, **Receita por procedimento**, **Pagamentos** no período e **Repasse** por profissional (percentual sobre o que foi pago). Só entra o que está pago.
 
+![Relatórios](capturas/financeiro-relatorios.png)
+
 ## Financeiro de um paciente
 
 No paciente, a aba **Financeiro** reúne orçamentos e cobranças dele.
+
+![Financeiro do paciente](capturas/paciente-financeiro.png)
 
 ## Painel
 
