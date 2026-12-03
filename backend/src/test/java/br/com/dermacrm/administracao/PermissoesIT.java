@@ -76,6 +76,7 @@ class PermissoesIT {
     static final Set<Perfil> REGISTRA_PROCEDIMENTO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM);
     static final Set<Perfil> EDITA_MODELO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA);
     static final Set<Perfil> ASSINA_TERMO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
+    static final Set<Perfil> LE_TERMO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM);
     static final Set<Perfil> LE_MODELO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
     static final String PROCEDIMENTO = "{\"nome\":\"Procedimento X%s\",\"categoria\":\"ESTETICO\",\"duracaoMinutos\":30,\"preco\":100.00}";
     static final String PRODUTO = "{\"nome\":\"Produto X%s\",\"unidadeMedida\":\"mL\"}";
@@ -149,7 +150,8 @@ class PermissoesIT {
                 new Caso(HttpMethod.PUT, "/api/v1/produtos/{produto}", PRODUTO, EDITA_CATALOGO),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/pacotes", null, LE_PACOTE),
                 new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/pacotes", VENDA_PACOTE, VENDE_PACOTE),
-                new Caso(HttpMethod.POST, "/api/v1/pacotes/{pacote}/cancelamento", null, VENDE_PACOTE),
+                new Caso(HttpMethod.POST, "/api/v1/pacotes/{pacote}/cancelamento", "{\"motivo\":\"Desistência\"}",
+                        VENDE_PACOTE),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/produtos-aplicados", null,
                         REGISTRA_PROCEDIMENTO),
                 new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/produtos-aplicados", PRODUTO_APLICADO,
@@ -157,7 +159,7 @@ class PermissoesIT {
                 new Caso(HttpMethod.GET, "/api/v1/modelos-termo", null, LE_MODELO),
                 new Caso(HttpMethod.POST, "/api/v1/modelos-termo", MODELO_TERMO, EDITA_MODELO),
                 new Caso(HttpMethod.PUT, "/api/v1/modelos-termo/{modelo}", MODELO_TERMO, EDITA_MODELO),
-                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/termos", null, ASSINA_TERMO),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/termos", null, LE_TERMO),
                 new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/termos", ASSINATURA, ASSINA_TERMO),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario/evolucoes-resumo", null,

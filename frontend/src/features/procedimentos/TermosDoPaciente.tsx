@@ -16,6 +16,7 @@ import { Cabecalho, ListaComEstados } from '@/components/ListaComEstados';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useSessao } from '@/stores/sessao';
 import { daOperacao, formatarDataHora } from './formato';
 
 const dosTermos = daOperacao('listarTermos');
@@ -29,7 +30,9 @@ type Dados = z.infer<typeof esquema>;
 
 /** Aba "Termos" do paciente: termos assinados e coleta de nova assinatura (nome digitado e aceite). */
 export function TermosDoPaciente({ pacienteId }: { pacienteId: string }) {
-  const consulta = useQuery(listarTermosOptions({ path: { pacienteId } }));
+  // Ler o texto assinado é dado clínico: só quem tem TERMO_LER vê a lista; a recepção só colhe a assinatura.
+  const podeLer = useSessao((s) => s.pode('TERMO_LER'));
+  const consulta = useQuery({ ...listarTermosOptions({ path: { pacienteId } }), enabled: podeLer });
   const [assinando, setAssinando] = useState(false);
   const [vendo, setVendo] = useState<TermoAssinadoDto | null>(null);
   return (
@@ -39,43 +42,50 @@ export function TermosDoPaciente({ pacienteId }: { pacienteId: string }) {
         descricao="Termos assinados pelo paciente. O texto assinado fica guardado como estava."
         acao={<Button onClick={() => setAssinando(true)}>Colher assinatura</Button>}
       />
-      <ListaComEstados consulta={consulta} vazio="Nenhum termo assinado">
-        {(lista) => (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Termo</TableHead>
-                <TableHead>Versão</TableHead>
-                <TableHead>Assinado por</TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead>
-                  <span className="sr-only">Ações</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lista.map((t) => (
-                <TableRow key={t.id}>
-                  <TableCell className="font-medium">{t.titulo}</TableCell>
-                  <TableCell>v{t.versaoTexto}</TableCell>
-                  <TableCell>{t.nomeAssinante}</TableCell>
-                  <TableCell>{formatarDataHora(t.assinadoEm)}</TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`Ver ${t.titulo}`}
-                      onClick={() => setVendo(t)}
-                    >
-                      Ver
-                    </Button>
-                  </TableCell>
+      {podeLer ? (
+        <ListaComEstados consulta={consulta} vazio="Nenhum termo assinado">
+          {(lista) => (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Termo</TableHead>
+                  <TableHead>Versão</TableHead>
+                  <TableHead>Assinado por</TableHead>
+                  <TableHead>Data</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Ações</span>
+                  </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </ListaComEstados>
+              </TableHeader>
+              <TableBody>
+                {lista.map((t) => (
+                  <TableRow key={t.id}>
+                    <TableCell className="font-medium">{t.titulo}</TableCell>
+                    <TableCell>v{t.versaoTexto}</TableCell>
+                    <TableCell>{t.nomeAssinante}</TableCell>
+                    <TableCell>{formatarDataHora(t.assinadoEm)}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Ver ${t.titulo}`}
+                        onClick={() => setVendo(t)}
+                      >
+                        Ver
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </ListaComEstados>
+      ) : (
+        <p className="text-muted-foreground text-sm">
+          Os termos assinados não aparecem para o seu perfil. Use o botão acima para colher uma nova
+          assinatura.
+        </p>
+      )}
       <Dialog open={assinando} onOpenChange={setAssinando}>
         <DialogContent>
           <DialogHeader>
