@@ -8,6 +8,7 @@ import br.com.dermacrm.TesteDeIntegracao;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
 import br.com.dermacrm.relacionamento.domain.Lead;
 import br.com.dermacrm.relacionamento.domain.OrigemLead;
+import br.com.dermacrm.relacionamento.domain.StatusLead;
 import br.com.dermacrm.relacionamento.repository.LeadRepository;
 import br.com.dermacrm.relacionamento.service.AnonimizacaoDeLeads;
 import java.time.Instant;
@@ -71,6 +72,30 @@ class AnonimizacaoDeLeadsIT {
         anonimizacao.anonimizarAntigos(Instant.now().plus(1, ChronoUnit.DAYS));
 
         assertThat(leitura(c, antigo).getAnonimizadoEm()).isEqualTo(primeira);
+    }
+
+    @Test
+    void anonimizaLeadPerdidoSemViolarOCheckDeMotivo() {
+        ClinicaDeTeste c = cenario.novaClinica();
+        UUID perdido = novoLead(c, "Lead Perdido", null);
+        UUID novo = novoLead(c, "Lead Novo", null);
+        sistema.comoClinica(c.id(), () -> {
+            Lead l = leads.findById(perdido).orElseThrow();
+            l.mudarStatus(StatusLead.PERDIDO, "Achou caro");
+            return leads.save(l);
+        });
+        envelhecer(perdido, 1100);
+        envelhecer(novo, 1100);
+
+        anonimizacao.anonimizarAntigos(Instant.now());
+
+        var p = leitura(c, perdido);
+        assertThat(p.getAnonimizadoEm()).isNotNull();
+        assertThat(p.getStatus()).isEqualTo(StatusLead.PERDIDO);
+        assertThat(p.getMotivoPerda()).isEqualTo("anonimizado");
+        var n = leitura(c, novo);
+        assertThat(n.getAnonimizadoEm()).isNotNull();
+        assertThat(n.getMotivoPerda()).isNull();
     }
 
     private UUID novoLead(ClinicaDeTeste c, String nome, UUID pacienteConvertido) {
