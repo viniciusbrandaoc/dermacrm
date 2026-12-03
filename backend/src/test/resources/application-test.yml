@@ -1,5 +1,7 @@
 # Perfil dos testes automatizados. Chaves fixas só de teste.
 dermacrm:
+  financeiro:
+    webhook-token: token-de-webhook-so-para-teste
   arquivos:
     criar-bucket: true
   seguranca:
