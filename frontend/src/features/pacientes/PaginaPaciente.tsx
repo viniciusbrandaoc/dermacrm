@@ -21,6 +21,7 @@ import { Carregando, ErroAoCarregar } from '@/components/EstadoDaTela';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LinhaDoTempo } from './LinhaDoTempo';
 import { apenasDigitos, cpfValido, formatarCpf, formatarTelefone } from '@/lib/mascaras';
 import { useSessao } from '@/stores/sessao';
 
@@ -102,6 +103,8 @@ export function PaginaPaciente() {
   const novo = !id || id === 'novo';
   const consulta = useQuery({ ...obterPacienteOptions({ path: { id: id ?? '' } }), enabled: !novo });
   const podeVerProntuario = useSessao((s) => s.pode('PRONTUARIO_LER') || s.pode('PRONTUARIO_LER_LIMITADO'));
+  const podeVerAgenda = useSessao((s) => s.pode('AGENDA_LER'));
+  const [aba, setAba] = useState<'cadastro' | 'linha-do-tempo'>('cadastro');
   return (
     <section className="max-w-4xl">
       <Link
@@ -134,7 +137,46 @@ export function PaginaPaciente() {
               </Button>
             )}
           </div>
-          <FormularioPaciente paciente={consulta.data} />
+          {podeVerAgenda && (
+            <div role="tablist" aria-label="Seções do paciente" className="mb-4 flex gap-1 border-b">
+              {(
+                [
+                  ['cadastro', 'Cadastro'],
+                  ['linha-do-tempo', 'Linha do tempo'],
+                ] as const
+              ).map(([valor, rotulo]) => (
+                <button
+                  key={valor}
+                  type="button"
+                  role="tab"
+                  id={`aba-${valor}`}
+                  aria-selected={aba === valor}
+                  aria-controls={`painel-${valor}`}
+                  className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
+                    aba === valor
+                      ? 'border-primary text-foreground'
+                      : 'text-muted-foreground border-transparent'
+                  }`}
+                  onClick={() => setAba(valor)}
+                >
+                  {rotulo}
+                </button>
+              ))}
+            </div>
+          )}
+          {aba === 'linha-do-tempo' && podeVerAgenda ? (
+            <div role="tabpanel" id="painel-linha-do-tempo" aria-labelledby="aba-linha-do-tempo">
+              <LinhaDoTempo pacienteId={id ?? ''} />
+            </div>
+          ) : (
+            <div
+              role="tabpanel"
+              id="painel-cadastro"
+              aria-labelledby={podeVerAgenda ? 'aba-cadastro' : undefined}
+            >
+              <FormularioPaciente paciente={consulta.data} />
+            </div>
+          )}
         </>
       )}
     </section>

@@ -4,11 +4,12 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { mensagemDeErro } from '@/api/erros';
 import { mudarStatusAgendamentoMutation } from '@/api/gerado/@tanstack/react-query.gen';
-import type { AgendamentoDto } from '@/api/gerado/types.gen';
+import type { AgendamentoDto, EntradaListaEsperaDto } from '@/api/gerado/types.gen';
 import { Campo } from '@/components/Campo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useSessao } from '@/stores/sessao';
+import { CandidatosDoHorario } from './CandidatosDoHorario';
 import { descreverHorario, ehListaDaAgenda, remarcavel, STATUS, TIPOS, type Status } from './agenda';
 
 /** Detalhes de um agendamento com as próximas ações que a API permite (campo `proximos`). */
@@ -16,10 +17,13 @@ export function DetalheAgendamento({
   agendamento: a,
   aoEditar,
   aoMudar,
+  aoOcupar,
 }: {
   agendamento: AgendamentoDto;
   aoEditar: () => void;
   aoMudar: (novo: AgendamentoDto) => void;
+  /** Agendar alguém da lista de espera neste horário; sem ele, a seção de candidatos não aparece. */
+  aoOcupar?: (entrada: EntradaListaEsperaDto) => void;
 }) {
   const queryClient = useQueryClient();
   const podeEditar = useSessao((s) => s.pode('AGENDA_EDITAR'));
@@ -89,6 +93,9 @@ export function DetalheAgendamento({
           </>
         )}
       </dl>
+      {status === 'CANCELADO' && a.id && aoOcupar && (
+        <CandidatosDoHorario agendamentoId={a.id} aoOcupar={aoOcupar} />
+      )}
       {podeVerProntuario && a.pacienteId && (
         <Button size="sm" variant="outline" asChild>
           <Link to={`/pacientes/${a.pacienteId}/prontuario`}>Abrir prontuário</Link>

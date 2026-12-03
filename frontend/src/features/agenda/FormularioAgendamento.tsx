@@ -49,12 +49,15 @@ function useAtrasado(valor: string, ms = 300) {
  */
 export function FormularioAgendamento({
   agendamento,
+  paciente,
   inicio,
   fim,
   profissionalId,
   aoSalvar,
 }: {
   agendamento?: AgendamentoDto;
+  /** Paciente já escolhido (vindo da lista de espera): dispensa a busca. */
+  paciente?: { id: string; nome: string };
   inicio?: Date;
   fim?: Date;
   profissionalId?: string;
@@ -66,13 +69,13 @@ export function FormularioAgendamento({
   const termo = useAtrasado(busca.trim());
   const pacientes = useQuery({
     ...buscarPacientesOptions({ query: { busca: termo || undefined, tamanho: 10 } }),
-    enabled: !agendamento,
+    enabled: !agendamento && !paciente,
     placeholderData: keepPreviousData,
   });
   const form = useForm<Dados>({
     resolver: zodResolver(esquema),
     defaultValues: {
-      pacienteId: agendamento?.pacienteId ?? '',
+      pacienteId: agendamento?.pacienteId ?? paciente?.id ?? '',
       profissionalId: agendamento?.profissionalId ?? profissionalId ?? '',
       salaId: agendamento?.salaId ?? '',
       equipamentoId: agendamento?.equipamentoId ?? '',
@@ -119,9 +122,9 @@ export function FormularioAgendamento({
           {mensagemDeErro(erro)}
         </p>
       )}
-      {agendamento ? (
+      {agendamento || paciente ? (
         <p className="text-sm">
-          Paciente: <strong>{agendamento.pacienteNome}</strong>
+          Paciente: <strong>{agendamento?.pacienteNome ?? paciente?.nome}</strong>
         </p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

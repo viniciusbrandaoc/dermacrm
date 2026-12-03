@@ -15,7 +15,7 @@ import {
   listarAgendamentosOptions,
   recursosDaAgendaOptions,
 } from '@/api/gerado/@tanstack/react-query.gen';
-import type { AgendamentoDto } from '@/api/gerado/types.gen';
+import type { AgendamentoDto, EntradaListaEsperaDto } from '@/api/gerado/types.gen';
 import { Campo, classeSelect } from '@/components/Campo';
 import { ErroAoCarregar } from '@/components/EstadoDaTela';
 import { Cabecalho } from '@/components/ListaComEstados';
@@ -24,10 +24,18 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useSessao } from '@/stores/sessao';
 import { DetalheAgendamento } from './DetalheAgendamento';
 import { FormularioAgendamento } from './FormularioAgendamento';
+import { ListaDeEspera } from './ListaDeEspera';
 import { ehListaDaAgenda, remarcavel, STATUS, TIPOS, type Status } from './agenda';
 
 type Janela =
-  | { modo: 'novo'; inicio?: Date; fim?: Date }
+  | {
+      modo: 'novo';
+      inicio?: Date;
+      fim?: Date;
+      profissionalId?: string;
+      paciente?: { id: string; nome: string };
+    }
+  | { modo: 'espera' }
   | { modo: 'ver'; agendamento: AgendamentoDto }
   | { modo: 'editar'; agendamento: AgendamentoDto }
   | null;
@@ -114,6 +122,16 @@ export function PaginaAgenda() {
     );
   };
 
+  /** Abre o novo agendamento no horário do cancelado, já com a pessoa da lista de espera. */
+  const ocupar = (vago: AgendamentoDto, e: EntradaListaEsperaDto) =>
+    setJanela({
+      modo: 'novo',
+      inicio: vago.inicio ? new Date(vago.inicio) : undefined,
+      fim: vago.fim ? new Date(vago.fim) : undefined,
+      profissionalId: vago.profissionalId,
+      paciente: e.pacienteId ? { id: e.pacienteId, nome: e.pacienteNome ?? '' } : undefined,
+    });
+
   const r = recursos.data;
   const filtroSelect = (
     campo: keyof typeof filtro,
@@ -143,11 +161,16 @@ export function PaginaAgenda() {
         titulo="Agenda"
         descricao="Clique num horário livre para agendar; arraste para remarcar."
         acao={
-          podeEditar && (
-            <Button onClick={() => setJanela({ modo: 'novo', inicio: proximaMeiaHora() })}>
-              Novo agendamento
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setJanela({ modo: 'espera' })}>
+              Lista de espera
             </Button>
-          )
+            {podeEditar && (
+              <Button onClick={() => setJanela({ modo: 'novo', inicio: proximaMeiaHora() })}>
+                Novo agendamento
+              </Button>
+            )}
+          </div>
         }
       />
       <div className="mb-3 flex flex-wrap items-end gap-3">
@@ -228,22 +251,28 @@ export function PaginaAgenda() {
                 ? 'Novo agendamento'
                 : janela?.modo === 'editar'
                   ? 'Remarcar ou editar'
-                  : 'Agendamento'}
+                  : janela?.modo === 'espera'
+                    ? 'Lista de espera'
+                    : 'Agendamento'}
             </DialogTitle>
             <DialogDescription>
-              {janela?.modo === 'ver'
-                ? 'Confirme, inicie o atendimento, marque falta ou cancele.'
-                : 'A agenda não aceita dois agendamentos para o mesmo profissional, sala ou equipamento no mesmo horário.'}
+              {janela?.modo === 'espera'
+                ? 'Quem aguarda um horário. Ao cancelar um agendamento, os compatíveis aparecem no detalhe dele.'
+                : janela?.modo === 'ver'
+                  ? 'Confirme, inicie o atendimento, marque falta ou cancele.'
+                  : 'A agenda não aceita dois agendamentos para o mesmo profissional, sala ou equipamento no mesmo horário.'}
             </DialogDescription>
           </DialogHeader>
           {janela?.modo === 'novo' && (
             <FormularioAgendamento
               inicio={janela.inicio}
               fim={janela.fim ?? (janela.inicio && new Date(janela.inicio.getTime() + 30 * 60_000))}
-              profissionalId={filtro.profissionalId || undefined}
+              paciente={janela.paciente}
+              profissionalId={janela.profissionalId ?? (filtro.profissionalId || undefined)}
               aoSalvar={() => setJanela(null)}
             />
           )}
+          {janela?.modo === 'espera' && <ListaDeEspera />}
           {janela?.modo === 'editar' && (
             <FormularioAgendamento agendamento={janela.agendamento} aoSalvar={() => setJanela(null)} />
           )}
@@ -252,6 +281,7 @@ export function PaginaAgenda() {
               agendamento={janela.agendamento}
               aoEditar={() => setJanela({ modo: 'editar', agendamento: janela.agendamento })}
               aoMudar={(novo) => setJanela({ modo: 'ver', agendamento: novo })}
+              aoOcupar={(e) => ocupar(janela.agendamento, e)}
             />
           )}
         </DialogContent>
