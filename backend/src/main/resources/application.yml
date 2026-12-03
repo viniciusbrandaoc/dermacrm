@@ -119,4 +119,11 @@ dermacrm:
     secret-key: ${S3_SECRET_KEY:}
     validade-url: 5m
     criar-bucket: false
-
+  # Gateway de pagamento: falso (padrão) ou asaas. O webhook fica fechado sem token configurado.
+  financeiro:
+    gateway: ${GATEWAY_PAGAMENTO:falso}
+    webhook-token: ${WEBHOOK_PAGAMENTOS_TOKEN:}
+    asaas:
+      url: ${ASAAS_URL:https://sandbox.asaas.com/api}
+      chave: ${ASAAS_CHAVE:}
+      cliente-padrao: ${ASAAS_CLIENTE_PADRAO:}

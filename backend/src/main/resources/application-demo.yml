@@ -4,6 +4,8 @@ dermacrm:
   arquivos:
     endpoint-publico: ${S3_ENDPOINT_PUBLICO:http://localhost:9000}
   demo: true
+  financeiro:
+    webhook-token: ${WEBHOOK_PAGAMENTOS_TOKEN:token-de-webhook-so-para-demo}
   seguranca:
     gerar-chaves-se-ausentes: true
     chave-cifra: ${CHAVE_CIFRA:vvgQye/cfUkZFQ1EREj3eyN9ZoBzOOWC544gRyzzPf4=}
