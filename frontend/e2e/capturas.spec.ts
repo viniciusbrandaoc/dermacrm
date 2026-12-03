@@ -53,6 +53,8 @@ test('recepção: agenda, lista de espera, paciente, leads, mensagens e campanha
   await page.keyboard.press('Escape');
 
   await irPara(page, 'Pacientes', 'Pacientes');
+  // A busca tem espera (debounce): só captura quando a tabela já tem linhas.
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
   await capturar(page, 'pacientes-lista');
   await page.getByRole('link', { name: 'Novo paciente' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Novo paciente' })).toBeVisible();
