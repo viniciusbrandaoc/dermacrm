@@ -22,13 +22,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Abas, type DefinicaoDeAba } from '@/components/Abas';
+import { FinanceiroDoPaciente } from '@/features/financeiro/FinanceiroDoPaciente';
 import { PacotesDoPaciente } from '@/features/procedimentos/PacotesDoPaciente';
 import { TermosDoPaciente } from '@/features/procedimentos/TermosDoPaciente';
 import { LinhaDoTempo } from './LinhaDoTempo';
 import { apenasDigitos, cpfValido, formatarCpf, formatarTelefone } from '@/lib/mascaras';
 import { useSessao } from '@/stores/sessao';
 
-type AbaDoPaciente = 'cadastro' | 'linha-do-tempo' | 'pacotes' | 'termos';
+type AbaDoPaciente = 'cadastro' | 'linha-do-tempo' | 'pacotes' | 'termos' | 'financeiro';
 
 const SEXOS = {
   FEMININO: 'Feminino',
@@ -111,12 +112,14 @@ export function PaginaPaciente() {
   const podeVerAgenda = useSessao((s) => s.pode('AGENDA_LER'));
   const podeVerPacotes = useSessao((s) => s.pode('PACOTE_LER'));
   const podeVerTermos = useSessao((s) => s.pode('TERMO_ASSINAR'));
+  const podeVerFinanceiro = useSessao((s) => s.pode('ORCAMENTO_LER') || s.pode('COBRANCA_LER'));
   const [aba, setAba] = useState<AbaDoPaciente>('cadastro');
   const abas: DefinicaoDeAba<AbaDoPaciente>[] = [
     { valor: 'cadastro', rotulo: 'Cadastro' },
     ...(podeVerAgenda ? [{ valor: 'linha-do-tempo' as const, rotulo: 'Linha do tempo' }] : []),
     ...(podeVerPacotes ? [{ valor: 'pacotes' as const, rotulo: 'Pacotes' }] : []),
     ...(podeVerTermos ? [{ valor: 'termos' as const, rotulo: 'Termos' }] : []),
+    ...(podeVerFinanceiro ? [{ valor: 'financeiro' as const, rotulo: 'Financeiro' }] : []),
   ];
   const abaAtiva = abas.some((a) => a.valor === aba) ? aba : 'cadastro';
   return (
@@ -155,6 +158,7 @@ export function PaginaPaciente() {
             {abaAtiva === 'linha-do-tempo' && <LinhaDoTempo pacienteId={id ?? ''} />}
             {abaAtiva === 'pacotes' && <PacotesDoPaciente pacienteId={id ?? ''} />}
             {abaAtiva === 'termos' && <TermosDoPaciente pacienteId={id ?? ''} />}
+            {abaAtiva === 'financeiro' && <FinanceiroDoPaciente pacienteId={id ?? ''} />}
             {abaAtiva === 'cadastro' && <FormularioPaciente paciente={consulta.data} />}
           </Abas>
         </>

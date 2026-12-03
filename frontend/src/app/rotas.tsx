@@ -11,6 +11,7 @@ import { PaginaSalas } from '@/features/admin/PaginaSalas';
 import { PaginaUnidades } from '@/features/admin/PaginaUnidades';
 import { PaginaUsuarios } from '@/features/admin/PaginaUsuarios';
 import { PaginaEntrar } from '@/features/auth/PaginaEntrar';
+import { PaginaFinanceiro } from '@/features/financeiro/PaginaFinanceiro';
 import { PaginaProcedimentos } from '@/features/procedimentos/PaginaProcedimentos';
 import { PaginaProntuario } from '@/features/prontuario/PaginaProntuario';
 import { PaginaPaciente } from '@/features/pacientes/PaginaPaciente';
@@ -67,6 +68,14 @@ export const definicaoDeRotas: RouteObject[] = [
         element: (
           <RotaProtegida permissao="CATALOGO_LER">
             <PaginaProcedimentos />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'financeiro',
+        element: (
+          <RotaProtegida permissao={['ORCAMENTO_LER', 'COBRANCA_LER', 'FINANCEIRO_LER']}>
+            <PaginaFinanceiro />
           </RotaProtegida>
         ),
       },
