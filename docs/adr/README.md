@@ -16,5 +16,6 @@ ADR 001 a 003 vêm do documento de arquitetura (seção 10) e não mudam. As seg
 | [010](010-paleta-ceub-e-fonte-plus-jakarta-sans.md) | Paleta CEUB e fonte Plus Jakarta Sans no lugar da DT Jakob | Aceito | Não |
 | [011](011-hospedagem-em-servidor-unico-com-caddy.md) | Hospedagem em servidor único com Caddy e TOTP desligável no perfil demo | Aceito | Não (usa a observação acadêmica da 4.4) |
 | [012](012-testes-minimos-na-entrega.md) | Testes reduzidos ao mínimo exigido pelo build na entrega de 03/12 | Aceito | Não (diverge do plano de fases) |
+| [013](013-divergencias-da-entrega.md) | Divergências do documento de arquitetura na entrega de 03/12 | Aceito | Sim (5.3, 6.1, 7.2 e outras) |
 
 Modelo: Contexto, Decisão, Alternativas, Consequências.

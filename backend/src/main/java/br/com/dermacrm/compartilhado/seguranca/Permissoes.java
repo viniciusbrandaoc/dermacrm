@@ -16,11 +16,13 @@ public final class Permissoes {
 
     private static final Map<Perfil, Set<Permissao>> POR_PERFIL = new EnumMap<>(Perfil.class);
 
+    // O administrador cuida de usuários, configuração e relatórios: lê o financeiro, nunca cria nem
+    // edita.
     static {
         POR_PERFIL.put(Perfil.ADMINISTRADOR, EnumSet.of(CLINICA_LER, CLINICA_EDITAR, ESTRUTURA_LER, ESTRUTURA_EDITAR,
                 USUARIO_LER, USUARIO_EDITAR, PARAMETRO_LER, PARAMETRO_EDITAR, AUDITORIA_LER, RELATORIO_GERENCIAL,
                 LEAD_LER, LEAD_EDITAR, CAMPANHA_EDITAR, CATALOGO_LER, CATALOGO_EDITAR, TERMO_MODELO_EDITAR,
-                FINANCEIRO_LER, FINANCEIRO_EDITAR, ORCAMENTO_LER, ORCAMENTO_EDITAR, COBRANCA_LER, COBRANCA_CRIAR,
+                FINANCEIRO_LER, ORCAMENTO_LER, COBRANCA_LER,
                 PAINEL_AGENDA, PAINEL_FALTAS, PAINEL_RETENCAO, PAINEL_CONVERSAO, PAINEL_RECEITA,
                 LGPD_ADMINISTRAR));
         POR_PERFIL.put(Perfil.DERMATOLOGISTA, EnumSet.of(CLINICA_LER, ESTRUTURA_LER, PACIENTE_LER, PACIENTE_EDITAR,

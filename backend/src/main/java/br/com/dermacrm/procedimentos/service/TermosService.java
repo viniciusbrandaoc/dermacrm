@@ -93,8 +93,9 @@ public class TermosService {
                 () -> new Erros.RegraViolada("paciente-inexistente", "Paciente não encontrado ou inativo."));
         ModeloTermo modelo = modelos.findById(modeloId).filter(m -> m.isAtivo()).orElseThrow(
                 () -> new Erros.RegraViolada("modelo-inexistente", "Modelo de termo não encontrado ou desativado."));
-        TermoConsentimento t = termos.save(new TermoConsentimento(pacienteId, modelo, nomeAssinante, ipSeguro(ip),
-                colhidoPor));
+        TermoConsentimento t = termos
+                .saveAndFlush(new TermoConsentimento(pacienteId, modelo, nomeAssinante, ipSeguro(ip),
+                        colhidoPor));
         acessos.registrar("termo", t.getId(), pacienteId, AcaoDeAcesso.CRIACAO);
         eventos.publishEvent(new TermoAssinado(t.getId(), t.getClinicaId(), pacienteId, modeloId, t
                 .getAssinadoEm()));

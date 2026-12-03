@@ -92,9 +92,12 @@ class PermissoesIT {
     static final Set<Perfil> LE_TERMO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM);
     static final Set<Perfil> LE_MODELO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
     static final Set<Perfil> LE_ORCAMENTO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, RECEPCAO, FINANCEIRO);
-    static final Set<Perfil> EDITA_ORCAMENTO = EnumSet.of(ADMINISTRADOR, RECEPCAO, FINANCEIRO);
-    static final Set<Perfil> DECIDE_FINANCEIRO = EnumSet.of(ADMINISTRADOR, FINANCEIRO);
-    static final Set<Perfil> COBRANCA = EnumSet.of(ADMINISTRADOR, RECEPCAO, FINANCEIRO);
+    /** O administrador só lê o financeiro como relatório gerencial (seção 6.1); não cria nem edita. */
+    static final Set<Perfil> EDITA_ORCAMENTO = EnumSet.of(RECEPCAO, FINANCEIRO);
+    static final Set<Perfil> DECIDE_FINANCEIRO = EnumSet.of(FINANCEIRO);
+    static final Set<Perfil> LE_FINANCEIRO = EnumSet.of(ADMINISTRADOR, FINANCEIRO);
+    static final Set<Perfil> LE_COBRANCA = EnumSet.of(ADMINISTRADOR, RECEPCAO, FINANCEIRO);
+    static final Set<Perfil> COBRANCA = EnumSet.of(RECEPCAO, FINANCEIRO);
     static final String ORCAMENTO = "{\"pacienteId\":\"{paciente}\",\"validade\":\"2035-12-31\",\"desconto\":10,\"itens\":[{\"procedimentoId\":\"{procedimento}\",\"quantidade\":2}]}";
     static final String COBRANCA_NOVA = "{\"pacienteId\":\"{paciente}\",\"descricao\":\"Teste\",\"valor\":50.00,\"forma\":\"PIX\",\"vencimento\":\"2035-12-31\"}";
     static final String PROCEDIMENTO = "{\"nome\":\"Procedimento X%s\",\"categoria\":\"ESTETICO\",\"duracaoMinutos\":30,\"preco\":100.00}";
@@ -221,13 +224,13 @@ class PermissoesIT {
                 new Caso(HttpMethod.POST, "/api/v1/orcamentos/{orcamento}/recusa", null, DECIDE_FINANCEIRO),
                 new Caso(HttpMethod.GET, "/api/v1/financeiro/pacientes", null, EDITA_ORCAMENTO),
                 new Caso(HttpMethod.GET, "/api/v1/financeiro/profissionais", null, COBRANCA),
-                new Caso(HttpMethod.GET, "/api/v1/cobrancas", null, COBRANCA),
-                new Caso(HttpMethod.GET, "/api/v1/cobrancas/{cobranca}", null, COBRANCA),
+                new Caso(HttpMethod.GET, "/api/v1/cobrancas", null, LE_COBRANCA),
+                new Caso(HttpMethod.GET, "/api/v1/cobrancas/{cobranca}", null, LE_COBRANCA),
                 new Caso(HttpMethod.POST, "/api/v1/cobrancas", COBRANCA_NOVA, COBRANCA),
                 new Caso(HttpMethod.POST, "/api/v1/cobrancas/{cobranca}/cancelamento", null, DECIDE_FINANCEIRO),
-                new Caso(HttpMethod.GET, "/api/v1/relatorios/faturamento", null, DECIDE_FINANCEIRO),
-                new Caso(HttpMethod.GET, "/api/v1/relatorios/repasse", null, DECIDE_FINANCEIRO),
-                new Caso(HttpMethod.GET, "/api/v1/relatorios/receita-por-procedimento", null, DECIDE_FINANCEIRO),
+                new Caso(HttpMethod.GET, "/api/v1/relatorios/faturamento", null, LE_FINANCEIRO),
+                new Caso(HttpMethod.GET, "/api/v1/relatorios/repasse", null, LE_FINANCEIRO),
+                new Caso(HttpMethod.GET, "/api/v1/relatorios/receita-por-procedimento", null, LE_FINANCEIRO),
                 new Caso(HttpMethod.PUT, "/api/v1/profissionais/{profissional}/percentual-repasse",
                         "{\"percentual\":40}", DECIDE_FINANCEIRO),
                 // Os cinco perfis entram; o que cada um enxerga dentro do painel é conferido no PainelIT.

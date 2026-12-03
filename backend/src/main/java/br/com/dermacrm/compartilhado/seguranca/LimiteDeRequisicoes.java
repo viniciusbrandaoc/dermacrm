@@ -26,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Limite de requisições com Bucket4j e Redis (seção 6.4), compartilhado entre instâncias. Mais rígido
- * em login, segundo fator e recuperação de senha; um teto geral por usuário ou IP no resto da API.
+ * em login, segundo fator e recuperação de senha, e no webhook de pagamentos (público, por IP); um teto geral por usuário ou IP no resto da API.
  */
 @Component
 public class LimiteDeRequisicoes extends OncePerRequestFilter implements DisposableBean {
@@ -40,6 +40,7 @@ public class LimiteDeRequisicoes extends OncePerRequestFilter implements Disposa
     }
 
     static final Regra SENHA = new Regra("senha", 5, Duration.ofMinutes(15));
+    static final Regra WEBHOOK = new Regra("webhook", 30, Duration.ofMinutes(1));
     static final Regra GERAL = new Regra("api", 300, Duration.ofMinutes(1));
 
     private final RedisClient cliente;
@@ -97,6 +98,9 @@ public class LimiteDeRequisicoes extends OncePerRequestFilter implements Disposa
         String uri = req.getRequestURI();
         if (uri.startsWith("/api/v1/auth/senha/")) {
             return SENHA;
+        }
+        if (uri.equals("/api/v1/webhooks/pagamentos")) {
+            return WEBHOOK;
         }
         if (uri.equals("/api/v1/auth/login") || uri.equals("/api/v1/auth/totp")) {
             return login;

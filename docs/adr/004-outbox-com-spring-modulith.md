@@ -1,3 +1,5 @@
+> Parcialmente substituído pelo ADR 013 (fila morta e consumidores).
+
 # ADR 004: Outbox pelo registro de eventos do Spring Modulith
 
 * Status: aceito
