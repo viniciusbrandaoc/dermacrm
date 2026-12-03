@@ -243,6 +243,30 @@
         },
         "type" : "object"
       },
+      "AniversarianteDto" : {
+        "properties" : {
+          "dataNascimento" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "dia" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "idade" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ClinicaDto" : {
         "properties" : {
           "cnpj" : {
@@ -305,6 +329,20 @@
           }
         },
         "required" : [ "nome" ],
+        "type" : "object"
+      },
+      "ConverterLeadRequest" : {
+        "properties" : {
+          "dataNascimento" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "sexo" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "dataNascimento", "sexo" ],
         "type" : "object"
       },
       "DadosProfissionaisDto" : {
@@ -738,6 +776,76 @@
         },
         "type" : "object"
       },
+      "LeadDto" : {
+        "properties" : {
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "interesse" : {
+            "type" : "string"
+          },
+          "motivoPerda" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "origem" : {
+            "enum" : [ "INSTAGRAM", "INDICACAO", "SITE", "GOOGLE", "WHATSAPP", "OUTRO" ],
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "NOVO", "AVALIACAO_AGENDADA", "ORCAMENTO_ENVIADO", "CONVERTIDO", "PERDIDO" ],
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LeadRequest" : {
+        "properties" : {
+          "email" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "interesse" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "origem" : {
+            "enum" : [ "INSTAGRAM", "INDICACAO", "SITE", "GOOGLE", "WHATSAPP", "OUTRO" ],
+            "type" : "string"
+          },
+          "telefone" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "nome", "origem", "telefone" ],
+        "type" : "object"
+      },
       "LesaoDto" : {
         "properties" : {
           "criadoEm" : {
@@ -825,6 +933,77 @@
             "$ref" : "#/components/schemas/UsuarioLogadoDto"
           }
         },
+        "type" : "object"
+      },
+      "MensagemDto" : {
+        "properties" : {
+          "aceitaResposta" : {
+            "type" : "boolean"
+          },
+          "agendamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "canal" : {
+            "enum" : [ "WHATSAPP", "EMAIL", "SISTEMA" ],
+            "type" : "string"
+          },
+          "conteudo" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "destino" : {
+            "type" : "string"
+          },
+          "erro" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          },
+          "resposta" : {
+            "enum" : [ "CONFIRMOU", "CANCELOU" ],
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ENVIADA", "FALHA" ],
+            "type" : "string"
+          },
+          "tentativas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tipo" : {
+            "enum" : [ "CONFIRMACAO", "LEMBRETE", "CANCELAMENTO", "AVISO_LEAD" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MudarStatusLeadRequest" : {
+        "properties" : {
+          "motivo" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "NOVO", "AVALIACAO_AGENDADA", "ORCAMENTO_ENVIADO", "CONVERTIDO", "PERDIDO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
         "type" : "object"
       },
       "MudarStatusRequest" : {
@@ -936,6 +1115,73 @@
           }
         },
         "required" : [ "fim", "inicio", "pacienteId", "profissionalId", "salaId", "tipo" ],
+        "type" : "object"
+      },
+      "NpsRequest" : {
+        "properties" : {
+          "comentario" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nota" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "nota", "pacienteId" ],
+        "type" : "object"
+      },
+      "NpsRespostaDto" : {
+        "properties" : {
+          "comentario" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nota" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NpsResumoDto" : {
+        "properties" : {
+          "media" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "recentes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NpsRespostaDto"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "PacienteDoProntuarioDto" : {
@@ -1410,6 +1656,16 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "RespostaSimuladaRequest" : {
+        "properties" : {
+          "resposta" : {
+            "enum" : [ "CONFIRMOU", "CANCELOU" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "resposta" ],
         "type" : "object"
       },
       "SalaDto" : {
@@ -1890,6 +2146,37 @@
         },
         "summary" : "Confirma, inicia, conclui, registra falta ou cancela",
         "tags" : [ "Agenda" ]
+      }
+    },
+    "/api/v1/aniversariantes" : {
+      "get" : {
+        "operationId" : "aniversariantes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "mes",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AniversarianteDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pacientes ativos que fazem aniversário no mês (padrão: o mês atual)",
+        "tags" : [ "Relacionamento" ]
       }
     },
     "/api/v1/auditoria/acessos" : {
@@ -2442,6 +2729,223 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/leads" : {
+      "get" : {
+        "operationId" : "listarLeads",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "NOVO", "AVALIACAO_AGENDADA", "ORCAMENTO_ENVIADO", "CONVERTIDO", "PERDIDO" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LeadDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Leads da clínica, do mais recente ao mais antigo; filtra por etapa do funil",
+        "tags" : [ "Leads" ]
+      },
+      "post" : {
+        "operationId" : "criarLead",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cadastra um lead (etapa inicial: novo) e avisa a recepção",
+        "tags" : [ "Leads" ]
+      }
+    },
+    "/api/v1/leads/{id}" : {
+      "delete" : {
+        "operationId" : "excluirLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Exclui o lead (convertido não pode ser excluído)",
+        "tags" : [ "Leads" ]
+      },
+      "get" : {
+        "operationId" : "obterLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Um lead",
+        "tags" : [ "Leads" ]
+      },
+      "put" : {
+        "operationId" : "atualizarLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corrige os dados de contato do lead",
+        "tags" : [ "Leads" ]
+      }
+    },
+    "/api/v1/leads/{id}/conversao" : {
+      "post" : {
+        "operationId" : "converterLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConverterLeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Converte o lead em paciente (cria o cadastro com nome, telefone e email do lead)",
+        "tags" : [ "Leads" ]
+      }
+    },
+    "/api/v1/leads/{id}/status" : {
+      "post" : {
+        "operationId" : "mudarStatusDoLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MudarStatusLeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Move o lead no funil; perdido exige motivo e convertido só pela conversão",
+        "tags" : [ "Leads" ]
+      }
+    },
     "/api/v1/lesoes/{id}" : {
       "put" : {
         "operationId" : "alterarLesao",
@@ -2661,6 +3165,121 @@
         },
         "summary" : "Remove a entrada da lista de espera (a entrada fica registrada como removida)",
         "tags" : [ "Lista de espera" ]
+      }
+    },
+    "/api/v1/mensagens" : {
+      "get" : {
+        "operationId" : "listarMensagens",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ENVIADA", "FALHA" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MensagemDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mensagens recentes; com status FALHA, as que não puderam ser enviadas",
+        "tags" : [ "Mensagens" ]
+      }
+    },
+    "/api/v1/mensagens/{id}/resposta-simulada" : {
+      "post" : {
+        "operationId" : "simularRespostaDoPaciente",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RespostaSimuladaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MensagemDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Webhook simulado: o paciente confirmou ou cancelou. Muda o status do agendamento",
+        "tags" : [ "Mensagens" ]
+      }
+    },
+    "/api/v1/nps" : {
+      "get" : {
+        "operationId" : "resumoDoNps",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NpsResumoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Média do NPS e as respostas mais recentes",
+        "tags" : [ "Relacionamento" ]
+      },
+      "post" : {
+        "operationId" : "registrarNps",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NpsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NpsRespostaDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registra a nota (0 a 10) e o comentário de um paciente",
+        "tags" : [ "Relacionamento" ]
       }
     },
     "/api/v1/pacientes" : {
