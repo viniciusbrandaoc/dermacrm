@@ -107,6 +107,22 @@ dermacrm:
   ambiente: ${DERMACRM_AMBIENTE:}
   email:
     remetente: ${EMAIL_REMETENTE:nao-responda@dermacrm.local}
+  # Seção 5.2: retentativa com espera crescente e circuit breaker por integração. O timeout de cada
+  # tentativa fica no cliente do adaptador. Sem entrada, valem os padrões (3 tentativas, 500 ms x2).
+  resiliencia:
+    integracoes:
+      viacep:
+        tentativas: 3
+        espera: 300ms
+        abertoPor: 30s
+      gateway-pagamento:
+        tentativas: 3
+        espera: 1s
+        abertoPor: 30s
+      email:
+        tentativas: 3
+        espera: 1s
+        abertoPor: 30s
   seguranca:
     # Sem padrão fora dos perfis local, demo e test: a aplicação não sobe sem estas variáveis.
     jwt-chave-privada: ${JWT_CHAVE_PRIVADA:}
