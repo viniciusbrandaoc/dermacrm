@@ -137,7 +137,7 @@ services:
       s3: { condition: service_healthy }
     healthcheck:
       # API de administração do Caddy, só dentro do contêiner.
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:2019/config/ || exit 1"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:2019/config/ || exit 1"]
       interval: 15s
       retries: 10
 
