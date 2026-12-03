@@ -122,7 +122,7 @@ Dado de saúde é dado pessoal sensível (art. 11). O projeto trata assim:
 | Fotos sem localização | A API recodifica a imagem e descarta EXIF e GPS antes de gravar (ADR 008) | `ProcessadorDeImagemTest`, `ProntuarioIT` |
 | Fotos privadas | Bucket privado, URL assinada de 5 minutos | `ProntuarioIT` |
 | Dado de teste | Nenhum dado real fora do seed fictício | regra do `CLAUDE.md` |
-| Direitos do titular (acesso e exportação dos dados) | Em andamento: a fase 8 (LGPD) ainda não foi integrada a esta base | |
+| Direitos do titular (acesso e exportação dos dados) | Implementado no módulo `lgpd` (fase 8): exportação, pedidos do titular, relatório do DPO | |
 
 ## Auditorias de segurança feitas por fase
 

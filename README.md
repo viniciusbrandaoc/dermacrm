@@ -159,6 +159,7 @@ Os testes de permissão cobrem cada perfil em cada endpoint, inclusive os negado
 Controle por controle, com o arquivo e o teste que o provam, em [docs/seguranca/owasp-top10.md](docs/seguranca/owasp-top10.md).
 
 * Dado de saúde é sensível (LGPD art. 11): todo acesso a dado clínico grava `log_acesso`, que o banco não deixa alterar. Prontuário nunca é apagado (triggers).
+* Direitos do titular (módulo `lgpd`): exportação dos dados do paciente, pedidos do titular com atendimento e recusa, relatório de acessos para o DPO e anonimização agendada de leads.
 * O backend decide o acesso: `@PreAuthorize` em todo endpoint. O frontend só esconde botões.
 * A clínica vem do token, nunca do cliente. Uma clínica não vê dado de outra.
 * CPF cifrado (AES-256-GCM) com hash de busca. Logs com CPF e telefone mascarados.

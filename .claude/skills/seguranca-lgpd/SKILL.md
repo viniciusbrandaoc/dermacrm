@@ -38,7 +38,7 @@ O webhook de pagamento não tem usuário: autentica pelo cabeçalho `X-Webhook-T
 * Painel: cada indicador exige a própria permissão (`PAINEL_*`); receita só para administrador e financeiro.
 
 ## Auditoria e LGPD
-Auditoria por fase, com os achados corrigidos, em `docs/seguranca/owasp-top10.md`. Direitos do titular (exportação, correção, anonimização) estão na fase 8; enquanto não integrada, mexer em dado pessoal exige avisar o dono.
+Auditoria por fase, com os achados corrigidos, em `docs/seguranca/owasp-top10.md`. Direitos do titular (exportação, correção, anonimização) estão no módulo `lgpd` (fase 8, migration V13): exportação do titular, pedidos do titular com atendimento e recusa, relatório do DPO (`/api/v1/lgpd/relatorio-dpo`), limpeza de arquivos órfãos e anonimização agendada de leads.
 
 ## Checklist do PR (OWASP Top 10)
 - [ ] Todo endpoint novo com `@PreAuthorize` e teste por perfil, inclusive negado (403).

@@ -44,7 +44,7 @@ Tabelas em snake_case singular. Toda tabela de negócio tem `clinica_id` (herdad
 * Agendar a partir de pacote reserva a sessão na mesma transação (`ProcedimentosApi.reservarSessao`). Saldo zero ou pacote vencido devolve 422 e nada é gravado.
 * Cancelar ou faltar devolve a sessão.
 * `PagamentoConfirmado` (só pelo webhook) marca os pacotes do orçamento como pagos; o estorno desfaz.
-* `ProcedimentoRealizado` e `TermoAssinado` são publicados; os consumidores (orientações, campanha de retorno, PDF do termo) ainda não existem.
+* `ProcedimentoRealizado` e `TermoAssinado` são publicados; os consumidores existem: campanha de retorno (`relacionamento`, `RetornosService`) e PDF do termo e do orçamento (`compartilhado/pdf/DocumentoPdf`). Orientações pós procedimento ainda não.
 
 ## Orçamento e cobrança
 * `Orcamento`: `RASCUNHO`, `ENVIADO`, `APROVADO`, `RECUSADO`. Aprovar gera os pacotes. Excluir rascunho é lógico.
@@ -55,7 +55,7 @@ Tabelas em snake_case singular. Toda tabela de negócio tem `clinica_id` (herdad
 * Funil de leads: `NOVO` → `AVALIACAO_AGENDADA` → `ORCAMENTO_ENVIADO` → `CONVERTIDO` ou `PERDIDO` (com motivo). Converter exige `LEAD_EDITAR` e `PACIENTE_EDITAR`. `LeadCriado` avisa a recepção.
 * NPS (`NpsResposta`) e aniversariantes do mês exigem também `PACIENTE_LER`.
 * Notificações: consumidores idempotentes de `AgendamentoCriado`, `LembreteDevido`, `AgendamentoCancelado` e `LeadCriado`. Canais `WHATSAPP` (falso por padrão) e `EMAIL`; até 3 tentativas; status `ENVIADA` ou `FALHA`.
-* Campanhas de retorno (intervalo por procedimento) são do documento, mas não estão implementadas; só existe a permissão `CAMPANHA_EDITAR`. Não invente classe `Campanha` sem tarefa para isso.
+* Campanhas de retorno (intervalo por procedimento) estão implementadas no módulo `relacionamento`: regras por procedimento em `/api/v1/campanhas/regras`, retornos programados em `/api/v1/campanhas/retornos` e envio pela tarefa agendada `RetornosAgendados` (mensagem do tipo RETORNO). Permissão `CAMPANHA_EDITAR`. Migration V14.
 
 ## Painel
 `painel` só lê (`AdministracaoApi`, `AgendaApi`, `RelacionamentoApi`, `FinanceiroApi`). Indicadores por período e unidade, com permissão por indicador (`PAINEL_AGENDA`, `PAINEL_FALTAS`, `PAINEL_RETENCAO`, `PAINEL_CONVERSAO`, `PAINEL_RECEITA`). Ocupação = realizados sobre agendados.

@@ -67,7 +67,7 @@ Decisões, erros do agente e como o harness foi ajustado depois de cada um. Quan
 
 **Como foi feito:** cinco implementadores em worktrees, cada fase terminando com o `auditor-seguranca`, e um integrador para juntar as branches. Cada auditoria achou algo: dois médios na fase 2, dois nos documentos, três nos termos, o conjunto de permissões do CRM, um alto no financeiro (cobrança e estorno), um alto na hospedagem (senha pública com o segundo fator desligado). Todos corrigidos com teste antes do PR.
 
-**Divergências registradas:** sem fila morta própria no RabbitMQ (falha de envio fica com status FALHA); campanhas de retorno e webhook real da Meta ficam para a próxima onda; ocupação do painel calculada sobre os agendados porque as salas não têm horário de disponibilidade; PDF do termo adiado; Resilience4j não adicionado.
+**Divergências registradas:** sem fila morta própria no RabbitMQ (falha de envio fica com status FALHA); webhook real da Meta fica para a próxima onda (campanhas de retorno foram implementadas depois, na integração final); ocupação do painel calculada sobre os agendados porque as salas não têm horário de disponibilidade; PDF do termo adiado e depois implementado na integração final; Resilience4j não adicionado.
 
 **O que o harness segurou:** ver `harness.md`, seção de hoje.
 

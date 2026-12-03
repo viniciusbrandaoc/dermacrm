@@ -22,7 +22,7 @@ description: Convenções do backend do DermaCRM (Spring Boot 4, Spring Modulith
 
 Sensores: `ModularidadeTest` (Spring Modulith) e `ArquiteturaTest` (ArchUnit). Se falharem, corrija o desenho, nunca o teste.
 
-Módulos reais: `administracao`, `pacientes`, `agenda`, `prontuario`, `procedimentos`, `relacionamento`, `financeiro`, `notificacoes`, `painel` e `compartilhado`. Dependências conferidas em `docs/arquitetura-c4/03-componentes-backend.md`. `painel` só lê pelas `*Api` dos outros e não tem tabela nem migration. `prontuario` e `notificacoes` não expõem `*Api`.
+Módulos reais: `administracao`, `pacientes`, `agenda`, `prontuario`, `procedimentos`, `relacionamento`, `financeiro`, `notificacoes`, `painel`, `lgpd` e `compartilhado`. Dependências conferidas em `docs/arquitetura-c4/03-componentes-backend.md`. `painel` só lê pelas `*Api` dos outros e não tem tabela nem migration. `prontuario` e `notificacoes` não expõem `*Api`.
 
 ## Regras
 * Controller só fala com service; recebe e devolve DTO (record), nunca entidade.
