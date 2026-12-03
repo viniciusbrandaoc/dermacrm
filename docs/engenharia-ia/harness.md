@@ -45,3 +45,18 @@ Harness Engineering: montar, antes do código, o ambiente que faz o agente acert
 | `revisor-seguranca`, `revisor-arquitetura`, `pesquisa` | Subagentes só de leitura, usados nos casos de `workflows.md`. Na fase 1 o revisor de segurança achou 2 altos e 6 médios que os testes não pegavam (Bearer vencido no refresh, corrida no refresh, perfil demo numa staging) |
 | `TestDermaCrmApplication` | Sobe a API com a infraestrutura em Testcontainers, sem compose |
 | Cliente gerado (`@hey-api/openapi-ts`) | Front nunca escreve chamada HTTP à mão; contrato quebrado vira erro de tipo |
+
+## 5. O que o harness pegou em 03/12
+
+| Camada | O que pegou | Efeito |
+|---|---|---|
+| Guarda global do dono (`~/.claude/hooks/guarda.py`) | Tentativa de push forçado; tentativa de merge na `main`; escrita em arquivo `.env` | Bloqueou com motivo. O agente seguiu pelo caminho permitido: pendência anotada no PR em vez do arquivo de exemplo das variáveis (PR #10) |
+| Classificador de permissões | Tentativa de afrouxar o Trivy no CI para passar a esteira | Bloqueado. A vulnerabilidade alta corrigível segue reprovando; a triagem é do dono |
+| `proteger.py` | Edição de migration já na `main` e de `docs/arquitetura/` | Bloqueou; novas mudanças viraram migrations novas (V8 a V12) e ADR |
+| `auditor-seguranca`, fase 6 | 1 alto: cobrança de orçamento com valor diferente do total, estorno que deixava o pacote pago, token de demonstração previsível | Corrigido com teste em `FinanceiroIT` antes do PR |
+| `auditor-seguranca`, hospedagem | 1 alto: senha da demo pública com o segundo fator desligado, mais 1 médio (IP atrás do túnel) e baixos de HSTS e CSP | Senha gerada por instalação, recusa da senha padrão em `prod`, `CF-Connecting-IP` só da rede privada |
+| `auditor-seguranca`, fases 2, 3 e 4 | 7 médios no total e 8 baixos | Corrigidos com teste |
+| Testes de arquitetura e de permissão | `PermissoesIT.todoEndpointDaApiEstaNaMatriz` obriga linha para endpoint novo; `ModularidadeTest` e `EndpointsProtegidosTest` seguraram as fronteiras com cinco frentes mexendo ao mesmo tempo | Nenhuma violação chegou ao PR |
+| CI | Contrato OpenAPI desatualizado e Prettier fora do padrão | Regenerado e formatado |
+
+Lição que virou regra: com paralelismo, cada frente tem um dono por arquivo de contrato e por número de migration; o integrador é quem regenera `docs/api/openapi.json`.

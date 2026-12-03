@@ -59,3 +59,16 @@ Decisões, erros do agente e como o harness foi ajustado depois de cada um. Quan
 
 **Teste com infraestrutura real:** o S3 (RustFS) entrou no Testcontainers; o teste baixa a foto pela URL assinada, confere que não tem GPS e que sem assinatura o bucket responde 403.
 
+## 2026-12-03, fases 2 a 9 em paralelo e entrega
+
+**Pedido do dono:** terminar todas as fases até a entrega de hoje, com paralelismo, sem perder a segurança. Os testes foram reduzidos ao mínimo do build (ADR 012).
+
+**O que entrou:** lembretes de 24 h e 2 h com ShedLock, lista de espera e linha do tempo (PR #6); identidade visual CEUB (PR #7, ADR 010); receita, atestado e laudo em PDF (PR #8); catálogo, pacotes e termos, com agendamento por pacote (PR #9); hospedagem em servidor único com Caddy (PR #10, ADR 011); leads, notificações, financeiro com webhook e painel (PR #11). Depois, a documentação final: C4, ADRs, runbooks, manual, OpenAPI estático, segurança.
+
+**Como foi feito:** cinco implementadores em worktrees, cada fase terminando com o `auditor-seguranca`, e um integrador para juntar as branches. Cada auditoria achou algo: dois médios na fase 2, dois nos documentos, três nos termos, o conjunto de permissões do CRM, um alto no financeiro (cobrança e estorno), um alto na hospedagem (senha pública com o segundo fator desligado). Todos corrigidos com teste antes do PR.
+
+**Divergências registradas:** sem fila morta própria no RabbitMQ (falha de envio fica com status FALHA); campanhas de retorno e webhook real da Meta ficam para a próxima onda; ocupação do painel calculada sobre os agendados porque as salas não têm horário de disponibilidade; PDF do termo adiado; Resilience4j não adicionado.
+
+**O que o harness segurou:** ver `harness.md`, seção de hoje.
+
+**O que aprendi:** o paralelismo funcionou porque o contrato e as migrations tinham dono; o que mais custou foi integrar (contrato OpenAPI regenerado, ordem das migrations). Os testes mínimos (permissão por perfil e isolamento) foram suficientes para o auditor achar o resto; sem eles o risco seria maior.
