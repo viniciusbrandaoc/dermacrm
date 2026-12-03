@@ -66,14 +66,13 @@ class LgpdIT {
     }
 
     @Test
-    void administradorTambemExportaMasRecepcaoFinanceiroEEnfermagemNao() throws Exception {
+    void somenteDermatologiaExportaEAdministradorRecepcaoFinanceiroEEnfermagemNao() throws Exception {
         String uri = "/api/v1/pacientes/" + c.pacienteId() + "/exportacao";
-        assertThat(get(uri, ADMINISTRADOR)).hasStatusOk();
-        for (Perfil negado : List.of(RECEPCAO, FINANCEIRO, ENFERMAGEM)) {
+        for (Perfil negado : List.of(ADMINISTRADOR, RECEPCAO, FINANCEIRO, ENFERMAGEM)) {
             assertThat(get(uri, negado)).as(negado.name()).hasStatus(403);
         }
         Integer exportacoesNegadas = jdbc.queryForObject("select count(*) from log_acesso where paciente_id = ? and"
-                + " usuario_id in (?, ?, ?)", Integer.class, c.pacienteId(), c.usuario(RECEPCAO).id(),
+                + " usuario_id in (?, ?, ?, ?)", Integer.class, c.pacienteId(), c.usuario(ADMINISTRADOR).id(), c.usuario(RECEPCAO).id(),
                 c.usuario(
                         FINANCEIRO).id(),
                 c.usuario(ENFERMAGEM).id());

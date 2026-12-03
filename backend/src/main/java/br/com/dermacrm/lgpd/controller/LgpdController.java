@@ -31,8 +31,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Direitos do titular. Exportar dados: dermatologia e administrador (a escolha: o dado exportado inclui
- * prontuário, então fica com quem responde pelo prontuário e pelo tratamento, não com recepção ou financeiro).
+ * Direitos do titular. Exportar dados: só dermatologia (o dado exportado inclui prontuário e CPF
+ * decifrado, e o administrador não acessa conteúdo clínico).
  * Pedidos de correção: lê quem lê paciente, registra e atende quem edita paciente. Relatório do DPO: administrador.
  */
 @RestController

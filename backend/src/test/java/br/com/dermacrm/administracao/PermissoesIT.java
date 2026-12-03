@@ -73,8 +73,8 @@ class PermissoesIT {
 
     static final Set<Perfil> TODOS = EnumSet.allOf(Perfil.class);
     static final Set<Perfil> ADMIN = EnumSet.of(ADMINISTRADOR);
-    /** Exportação do titular: o dado inclui prontuário, então só dermatologia e administrador. */
-    static final Set<Perfil> EXPORTA_DADOS = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA);
+    /** Exportação do titular: o dado inclui prontuário, então só dermatologia. */
+    static final Set<Perfil> EXPORTA_DADOS = EnumSet.of(DERMATOLOGISTA);
     static final String PEDIDO_DO_TITULAR = "{\"campo\":\"TELEFONE\",\"valorPedido\":\"(61) 98888-0000\"}";
     static final Set<Perfil> LE_PACIENTE = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO, FINANCEIRO);
     static final Set<Perfil> EDITA_PACIENTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
