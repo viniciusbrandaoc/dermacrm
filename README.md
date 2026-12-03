@@ -17,6 +17,9 @@ Todos os dados são fictícios (seed). Na demo o segundo fator está desligado: 
 | Enfermagem | `enfermagem@demo.dermacrm.local` | Leitura limitada do prontuário, registro de procedimentos |
 | Financeiro | `financeiro@demo.dermacrm.local` | Orçamentos, cobranças, simular pagamento, relatórios |
 | Administrador | `admin@demo.dermacrm.local` | Painel completo, usuários, parâmetros, trilha de auditoria |
+| **Avaliação (os cinco perfis)** | `avaliador@demo.dermacrm.local` | Tudo numa conta só: agenda, prontuário, financeiro e administração. Existe só no perfil demo; o acesso ao prontuário continua gravando `log_acesso` |
+
+**Conta de avaliação:** junta os cinco perfis só para a banca testar tudo com um login, sobre dados 100% fictícios. Ela nasce do seed do perfil `demo`, que nunca deve ser ativado numa clínica real: sem `demo` a conta não existe.
 
 **Senha da demo hospedada:** é gerada na instalação (`DEMO_SENHA`) e entregue por fora do repositório, junto com a URL. No ambiente local a senha é `DermaDemo2026` (veja Credenciais).
 
@@ -83,6 +86,7 @@ Usuários da demo (perfil `demo`, dados 100% fictícios). Os emails são os mesm
 | Enfermagem | `enfermagem@demo.dermacrm.local` | não |
 | Recepção | `recepcao@demo.dermacrm.local` | não |
 | Financeiro | `financeiro@demo.dermacrm.local` | não |
+| Avaliação, com os cinco perfis (só no perfil demo) | `avaliador@demo.dermacrm.local` | sim |
 | Administrador de outra clínica (para ver o isolamento) | `admin@vizinha.dermacrm.local` | sim |
 
 Na hospedagem o segundo fator vem desligado (`TOTP_OBRIGATORIO=false`, só no perfil demo; ADR 011): entra-se só com email e senha. No ambiente local ele vale. Para quem tem segundo fator, cadastre no app autenticador (Google Authenticator, Authy, 1Password) a chave **`JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`** (conta "DermaCRM demo"). Essa chave só existe na demo. Emails de recuperação de senha e de convite chegam no Mailpit (http://localhost:8025).
