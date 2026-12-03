@@ -62,6 +62,12 @@
   </dependencyManagement>
 
   <dependencies>
+    <!-- PDF de receita e atestado -->
+    <dependency>
+      <groupId>com.github.librepdf</groupId>
+      <artifactId>openpdf</artifactId>
+      <version>2.2.2</version>
+    </dependency>
     <!-- Web, validação e observabilidade -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
