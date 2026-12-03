@@ -48,6 +48,7 @@ class PermissoesIT {
                     .replace("{sala}", c.salaId().toString())
                     .replace("{lesao}", c.lesaoId().toString())
                     .replace("{evolucao}", c.evolucaoId().toString())
+                    .replace("{entrada}", c.listaEsperaId().toString())
                     .replace("{usuario}", c.alvo().id().toString());
         }
 
@@ -68,6 +69,7 @@ class PermissoesIT {
     static final String FOTO = "<foto>";
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
     static final String ALTERAR_AGENDAMENTO = "{\"versao\":0,\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2031-01-06T13:00:00Z\",\"fim\":\"2031-01-06T13:30:00Z\"}";
+    static final String ENTRADA_LISTA_ESPERA = "{\"pacienteId\":\"{paciente}\",\"periodo\":\"QUALQUER\",\"aPartirDe\":\"2040-01-01\"}";
     static final String PACIENTE = "{\"nome\":\"Paciente X\",\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\",\"telefone\":\"(61) 99999-1111\"}";
 
     static final String UNIDADE = "{\"nome\":\"Unidade X%s\",\"endereco\":{}}";
@@ -116,6 +118,11 @@ class PermissoesIT {
                 new Caso(HttpMethod.POST, "/api/v1/agendamentos/{agendamento}/status", "{\"status\":\"CONFIRMADO\"}",
                         EDITA_AGENDA),
                 new Caso(HttpMethod.GET, "/api/v1/agenda/recursos", null, LE_AGENDA),
+                new Caso(HttpMethod.GET, "/api/v1/lista-espera", null, LE_AGENDA),
+                new Caso(HttpMethod.POST, "/api/v1/lista-espera", ENTRADA_LISTA_ESPERA, EDITA_AGENDA),
+                new Caso(HttpMethod.POST, "/api/v1/lista-espera/{entrada}/remocao", null, EDITA_AGENDA),
+                new Caso(HttpMethod.GET, "/api/v1/agendamentos/{agendamento}/candidatos", null, LE_AGENDA),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/historico-agenda", null, LE_AGENDA),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
                 new Caso(HttpMethod.PUT, "/api/v1/pacientes/{paciente}/anamnese", "{\"campos\":{}}",
                         EDITA_PRONTUARIO),
