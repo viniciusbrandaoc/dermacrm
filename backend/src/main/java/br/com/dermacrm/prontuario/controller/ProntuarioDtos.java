@@ -58,6 +58,11 @@ public final class ProntuarioDtos {
             String motivoInvalidacao, boolean minha, Long versao) {
     }
 
+    /** Só o que a linha do tempo mostra de uma evolução assinada: nada do texto livre. */
+    public record EvolucaoResumoDto(UUID id, Instant assinadaEm, String profissionalNome, String hipoteseCid,
+            String hipoteseDescricao) {
+    }
+
     public record NovaLesaoRequest(@NotNull Vista vista,
             @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal x,
             @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal y, @NotBlank @Size(max = 80) String regiao,

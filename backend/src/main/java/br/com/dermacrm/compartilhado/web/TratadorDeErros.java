@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -45,6 +46,14 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     ProblemDetail versao(ObjectOptimisticLockingFailureException e) {
         return problema(
                 HttpStatus.CONFLICT, "versao-desatualizada", "O registro foi alterado por outra pessoa. Recarregue.");
+    }
+
+    /** Deadlock ou trava não obtida entre transações concorrentes: o cliente pode tentar de novo. */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    ProblemDetail concorrencia(PessimisticLockingFailureException e) {
+        log.warn("Conflito de concorrência: {}", e.getClass().getSimpleName());
+        return problema(HttpStatus.CONFLICT, "conflito-concorrente",
+                "Outra operação usou este registro agora. Tente de novo.");
     }
 
     /** Restrição do banco (nome repetido, por exemplo) é conflito do cliente, não erro do servidor. */

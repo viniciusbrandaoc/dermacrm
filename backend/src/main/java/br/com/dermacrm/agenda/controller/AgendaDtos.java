@@ -1,10 +1,13 @@
 package br.com.dermacrm.agenda.controller;
 
+import br.com.dermacrm.agenda.domain.PeriodoPreferido;
 import br.com.dermacrm.agenda.domain.StatusAgendamento;
+import br.com.dermacrm.agenda.domain.StatusListaEspera;
 import br.com.dermacrm.agenda.domain.TipoAgendamento;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,5 +39,20 @@ public final class AgendaDtos {
     }
 
     public record RecursosDaAgendaDto(List<ItemDto> profissionais, List<ItemDto> salas, List<ItemDto> equipamentos) {
+    }
+
+    public record NovaEntradaListaEsperaRequest(@NotNull UUID pacienteId, UUID profissionalId,
+            @NotNull PeriodoPreferido periodo, @NotNull LocalDate aPartirDe, @Size(max = 500) String observacao) {
+    }
+
+    /** Entrada da lista de espera, também usada para os candidatos a um horário. */
+    public record EntradaListaEsperaDto(UUID id, UUID pacienteId, String pacienteNome, String pacienteTelefone,
+            UUID profissionalId, String profissionalNome, PeriodoPreferido periodo, LocalDate aPartirDe,
+            String observacao, StatusListaEspera status, Instant criadoEm) {
+    }
+
+    /** Um item do histórico de agenda do paciente: sem observações livres nem dado clínico. */
+    public record HistoricoAgendaItemDto(UUID agendamentoId, TipoAgendamento tipo, StatusAgendamento status,
+            Instant inicio, Instant fim, UUID profissionalId, String profissionalNome, String motivoCancelamento) {
     }
 }

@@ -4,12 +4,16 @@ export type Status = NonNullable<AgendamentoDto['status']>;
 export type Tipo = NonNullable<AgendamentoDto['tipo']>;
 
 export const STATUS: Record<Status, { rotulo: string; cor: string; acao: string }> = {
-  AGENDADO: { rotulo: 'Agendado', cor: '#1d4ed8', acao: 'Voltar para agendado' },
-  CONFIRMADO: { rotulo: 'Confirmado', cor: '#047857', acao: 'Confirmar presença' },
-  EM_ATENDIMENTO: { rotulo: 'Em atendimento', cor: '#6d28d9', acao: 'Iniciar atendimento' },
-  REALIZADO: { rotulo: 'Realizado', cor: '#475569', acao: 'Concluir atendimento' },
-  FALTOU: { rotulo: 'Faltou', cor: '#b45309', acao: 'Marcar falta' },
-  CANCELADO: { rotulo: 'Cancelado', cor: '#6b7280', acao: 'Cancelar agendamento' },
+  AGENDADO: { rotulo: 'Agendado', cor: 'var(--status-agendado)', acao: 'Voltar para agendado' },
+  CONFIRMADO: { rotulo: 'Confirmado', cor: 'var(--status-confirmado)', acao: 'Confirmar presença' },
+  EM_ATENDIMENTO: {
+    rotulo: 'Em atendimento',
+    cor: 'var(--status-em-atendimento)',
+    acao: 'Iniciar atendimento',
+  },
+  REALIZADO: { rotulo: 'Realizado', cor: 'var(--status-realizado)', acao: 'Concluir atendimento' },
+  FALTOU: { rotulo: 'Faltou', cor: 'var(--status-faltou)', acao: 'Marcar falta' },
+  CANCELADO: { rotulo: 'Cancelado', cor: 'var(--status-cancelado)', acao: 'Cancelar agendamento' },
 };
 
 export const TIPOS: Record<Tipo, string> = {
@@ -44,7 +48,24 @@ export function descreverHorario(inicio?: string, fim?: string) {
   return `${formatoDia.format(i)}, das ${formatoHora.format(i)} às ${formatoHora.format(new Date(fim))}`;
 }
 
-/** Casa com qualquer consulta da lista de agendamentos, de qualquer período e filtro. */
+const CONSULTAS_DA_AGENDA = ['listarAgendamentos', 'listarListaDeEspera', 'candidatosDoHorario'];
+
+/**
+ * Casa com as consultas que mudam quando a agenda muda: a lista de agendamentos (qualquer período e
+ * filtro), a lista de espera e os candidatos a um horário.
+ */
 export function ehListaDaAgenda(q: { queryKey: readonly unknown[] }) {
-  return (q.queryKey[0] as { _id?: string } | undefined)?._id === 'listarAgendamentos';
+  const id = (q.queryKey[0] as { _id?: string } | undefined)?._id;
+  return id !== undefined && CONSULTAS_DA_AGENDA.includes(id);
+}
+
+export const PERIODOS = { MANHA: 'Manhã', TARDE: 'Tarde', QUALQUER: 'Qualquer horário' } as const;
+
+const formatoData = new Intl.DateTimeFormat('pt-BR');
+
+/** "2032-05-01" como data local, sem o deslocamento de fuso que `new Date(texto)` causaria. */
+export function dataDoDia(dia?: string) {
+  if (!dia) return '';
+  const [ano, mes, dd] = dia.split('-').map(Number);
+  return formatoData.format(new Date(ano ?? 0, (mes ?? 1) - 1, dd ?? 1));
 }

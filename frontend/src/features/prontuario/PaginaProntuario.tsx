@@ -13,14 +13,20 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useSessao } from '@/stores/sessao';
+import { Documentos } from './Documentos';
 import { Evolucoes } from './Evolucoes';
 import { FormularioAnamnese } from './FormularioAnamnese';
 import { MapaCorporal } from './MapaCorporal';
 import { PainelDaLesao } from './PainelDaLesao';
 import { ehConsulta, formatarData, regiaoSugerida, SITUACOES, VISTAS, type Vista } from './prontuario';
 
-type Aba = 'mapa' | 'evolucoes' | 'anamnese';
-const ROTULOS: Record<Aba, string> = { mapa: 'Mapa e fotos', evolucoes: 'Evoluções', anamnese: 'Anamnese' };
+type Aba = 'mapa' | 'evolucoes' | 'anamnese' | 'documentos';
+const ROTULOS: Record<Aba, string> = {
+  mapa: 'Mapa e fotos',
+  evolucoes: 'Evoluções',
+  anamnese: 'Anamnese',
+  documentos: 'Documentos',
+};
 const SEXOS: Record<string, string> = { FEMININO: 'Feminino', MASCULINO: 'Masculino', OUTRO: 'Outro' };
 
 export function PaginaProntuario() {
@@ -44,7 +50,7 @@ export function PaginaProntuario() {
   const paciente = p.paciente;
   const lesoes = p.lesoes ?? [];
   const selecionada = lesoes.find((l) => l.id === selecionadaId) ?? lesoes[0];
-  const abas: Aba[] = p.limitado ? ['mapa'] : ['mapa', 'evolucoes', 'anamnese'];
+  const abas: Aba[] = p.limitado ? ['mapa', 'documentos'] : ['mapa', 'evolucoes', 'anamnese', 'documentos'];
   const aoTeclar = (e: KeyboardEvent<HTMLButtonElement>) => {
     const i = abas.indexOf(aba);
     const proxima =
@@ -154,6 +160,7 @@ export function PaginaProntuario() {
             </div>
           </div>
         )}
+        {aba === 'documentos' && <Documentos pacienteId={id} />}
         {aba === 'evolucoes' && <Evolucoes pacienteId={id} evolucoes={p.evolucoes ?? []} />}
         {aba === 'anamnese' && (
           <FormularioAnamnese
