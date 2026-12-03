@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { Plus, Smartphone } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -10,7 +11,6 @@ import { confirmarTotpMutation, entrarMutation } from '@/api/gerado/@tanstack/re
 import type { LoginResponse } from '@/api/gerado/types.gen';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSessao } from '@/stores/sessao';
@@ -39,24 +39,64 @@ export function PaginaEntrar() {
   }
 
   return (
-    <main className="bg-muted/40 flex min-h-svh items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>
-            <h1 className="text-2xl">DermaCRM</h1>
-          </CardTitle>
-          <CardDescription>
-            {desafio ? 'Confirme com o código do seu app autenticador.' : 'Entre com seu email e senha.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <main className="flex min-h-svh flex-col bg-white md:flex-row">
+      <section className="bg-sidebar text-sidebar-foreground relative flex flex-1 flex-col justify-between gap-10 overflow-hidden p-8 md:basis-1/2 md:p-16">
+        <div
+          aria-hidden="true"
+          className="absolute right-[-40px] bottom-10 hidden w-[420px] flex-col gap-2.5 md:flex"
+        >
+          <div className="bg-primary h-14 rounded-[28px]" />
+          <div className="bg-brand-accent ml-[70px] h-11 rounded-[22px]" />
+          <div className="bg-ring ml-[140px] h-8 rounded-2xl" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="bg-highlight absolute right-[90px] bottom-[170px] hidden size-[110px] rounded-full md:block"
+        />
+        <div className="relative flex items-center gap-2.5">
+          <div
+            aria-hidden="true"
+            className="bg-highlight text-highlight-foreground grid size-10 place-items-center rounded-xl"
+          >
+            <Plus className="size-[22px]" strokeWidth={2.4} />
+          </div>
+          <h1 className="text-[22px] font-extrabold text-white">DermaCRM</h1>
+        </div>
+        <div className="relative hidden max-w-[460px] flex-col gap-4 md:flex">
+          <p className="text-[44px] leading-[1.1] font-extrabold text-white">
+            Da agenda ao retorno, o paciente inteiro em um só lugar.
+          </p>
+          <p className="text-base leading-relaxed text-[#e3d3e9]">
+            Agenda, prontuário dermatológico com mapa corporal, pacotes, relacionamento e financeiro para
+            clínicas de dermatologia.
+          </p>
+        </div>
+        <p className="relative hidden text-[13px] text-[#e3d3e9] md:block">
+          Dados de saúde protegidos conforme a LGPD · acesso auditado
+        </p>
+      </section>
+      <section className="grid flex-1 place-items-center p-8 md:basis-1/2 md:p-16">
+        <div className="w-full max-w-[400px] space-y-5">
+          <div className="space-y-1.5">
+            <h2 className="text-[28px] font-extrabold">{desafio ? 'Confirme seu acesso' : 'Entrar'}</h2>
+            <p className="text-muted-foreground text-[15px]">
+              {desafio ? 'Confirme com o código do seu app autenticador.' : 'Entre com seu email e senha.'}
+            </p>
+          </div>
           {desafio ? (
             <FormularioCodigo desafio={desafio} aoConcluir={concluir} aoVoltar={() => setDesafio(null)} />
           ) : (
             <FormularioLogin aoConcluir={concluir} />
           )}
-        </CardContent>
-      </Card>
+          <div className="bg-background flex gap-3 rounded-xl p-3.5">
+            <Smartphone aria-hidden="true" className="text-primary size-[22px] shrink-0" />
+            <p className="text-[13px] leading-normal">
+              Médicos e administradores confirmam o acesso com o código de 6 dígitos do aplicativo
+              autenticador.
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
