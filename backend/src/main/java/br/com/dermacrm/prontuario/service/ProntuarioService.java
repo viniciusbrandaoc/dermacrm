@@ -16,6 +16,7 @@ import br.com.dermacrm.prontuario.domain.FotoClinica;
 import br.com.dermacrm.prontuario.domain.Lesao;
 import br.com.dermacrm.prontuario.domain.RegraDoProntuario;
 import br.com.dermacrm.prontuario.domain.SituacaoLesao;
+import br.com.dermacrm.prontuario.domain.StatusEvolucao;
 import br.com.dermacrm.prontuario.domain.TipoFoto;
 import br.com.dermacrm.prontuario.domain.Vista;
 import br.com.dermacrm.prontuario.repository.AnamneseRepository;
@@ -108,6 +109,14 @@ public class ProntuarioService {
                 .vazia()), anamnese.map(Anamnese::getVersao).orElse(null), evolucoes
                         .findByPacienteIdOrderByCriadoEmDesc(pacienteId),
                 marcadas);
+    }
+
+    /** Evoluções assinadas do paciente, para a linha do tempo. Leitura de dado clínico: grava o acesso. */
+    @Transactional(readOnly = true)
+    public List<Evolucao> evolucoesAssinadas(UUID pacienteId) {
+        paciente(pacienteId);
+        acessos.registrar("evolucao", pacienteId, pacienteId, AcaoDeAcesso.LEITURA);
+        return evolucoes.findByPacienteIdAndStatusOrderByAssinadaEmDesc(pacienteId, StatusEvolucao.ASSINADA);
     }
 
     public record AnamneseSalva(CamposDaAnamnese campos, Long versao) {

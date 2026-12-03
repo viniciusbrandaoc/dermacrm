@@ -157,6 +157,19 @@ class IsolamentoEntreClinicasIT {
                 .as("paciente de outra clínica").hasStatus(422);
     }
 
+    @Test
+    void leadsEMensagensNaoCruzamClinicas() {
+        String leadDeA = a.leadId().toString();
+        assertThat(get("/api/v1/leads", a.token(RECEPCAO))).bodyText().contains(leadDeA);
+        assertThat(get("/api/v1/leads", b.token(RECEPCAO))).bodyText().doesNotContain(leadDeA);
+        assertThat(get("/api/v1/leads/" + leadDeA, b.token(RECEPCAO))).hasStatus(404);
+        assertThat(mvc.delete().uri("/api/v1/leads/" + leadDeA).header("Authorization", "Bearer " + b.token(
+                RECEPCAO))).hasStatus(404);
+        assertThat(get("/api/v1/mensagens", b.token(RECEPCAO))).bodyText().doesNotContain(a.mensagemId()
+                .toString());
+        assertThat(get("/api/v1/leads/" + leadDeA, a.token(RECEPCAO))).as("o lead de A segue lá").hasStatus(200);
+    }
+
     private org.springframework.test.web.servlet.assertj.MvcTestResult get(String uri, String token) {
         return mvc.get().uri(uri).header("Authorization", "Bearer " + token).exchange();
     }

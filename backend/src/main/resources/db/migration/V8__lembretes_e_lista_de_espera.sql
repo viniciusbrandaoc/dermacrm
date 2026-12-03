@@ -45,3 +45,21 @@ CREATE UNIQUE INDEX uk_lista_espera_ativa ON lista_espera
     (clinica_id, paciente_id, COALESCE(profissional_id, '00000000-0000-0000-0000-000000000000'::uuid))
     WHERE status = 'ATIVA';
 CREATE INDEX ix_lista_espera_clinica ON lista_espera (clinica_id, status, a_partir_de);
+
+-- Envers: histórico das alterações da lista de espera, como nas demais entidades auditadas.
+CREATE TABLE lista_espera_aud
+(
+    id              UUID   NOT NULL,
+    rev             BIGINT NOT NULL REFERENCES revisao (id),
+    revtype         SMALLINT,
+    clinica_id      UUID,
+    paciente_id     UUID,
+    profissional_id UUID,
+    periodo         VARCHAR(10),
+    a_partir_de     DATE,
+    observacao      VARCHAR(500),
+    status          VARCHAR(10),
+    criado_em       TIMESTAMP WITH TIME ZONE,
+    atualizado_em   TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY (id, rev)
+);

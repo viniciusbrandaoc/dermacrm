@@ -16,12 +16,14 @@ const HISTORICO = [
   { agendamentoId: 'a2', tipo: 'RETORNO', status: 'FALTOU', inicio: '2032-06-02T13:00:00Z' },
   { agendamentoId: 'a1', tipo: 'CONSULTA', status: 'REALIZADO', inicio: '2032-06-01T13:00:00Z' },
 ];
-const PRONTUARIO = {
-  evolucoes: [
-    { id: 'e1', status: 'ASSINADA', assinadaEm: '2032-06-01T14:00:00Z', hipoteseDescricao: 'Acne vulgar' },
-    { id: 'e2', status: 'RASCUNHO', criadoEm: '2032-06-03T14:00:00Z' },
-  ],
-};
+const RESUMO = [
+  {
+    id: 'e1',
+    assinadaEm: '2032-06-01T14:00:00Z',
+    profissionalNome: 'Dra. Helena',
+    hipoteseDescricao: 'Acne vulgar',
+  },
+];
 
 describe('linha do tempo do paciente', () => {
   let restaurar = () => {};
@@ -49,7 +51,7 @@ describe('linha do tempo do paciente', () => {
     logarComo(['AGENDA_LER', 'PRONTUARIO_LER'], ['DERMATOLOGISTA']);
     restaurar = simularApi((c) => ({
       status: 200,
-      data: c.url?.includes('/prontuario') ? PRONTUARIO : HISTORICO,
+      data: c.url?.includes('/evolucoes-resumo') ? RESUMO : HISTORICO,
     }));
     renderizar(<LinhaDoTempo pacienteId="p1" />);
     expect(await screen.findByText('Evolução assinada')).toBeInTheDocument();

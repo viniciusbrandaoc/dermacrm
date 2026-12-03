@@ -7,6 +7,9 @@ import br.com.dermacrm.agenda.domain.ListaEspera;
 import br.com.dermacrm.agenda.domain.StatusListaEspera;
 import br.com.dermacrm.agenda.service.AgendaService;
 import br.com.dermacrm.agenda.service.ListaEsperaService;
+import br.com.dermacrm.compartilhado.log.Mascara;
+import br.com.dermacrm.compartilhado.seguranca.Permissao;
+import br.com.dermacrm.compartilhado.seguranca.UsuarioAtual;
 import br.com.dermacrm.pacientes.PacientesApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -75,8 +78,14 @@ public class ListaEsperaController {
         return dtos(listaDeEspera.candidatos(agenda.obter(id)));
     }
 
+    /** Quem só lê a lista (enfermagem) vê o telefone mascarado: não precisa dele para o trabalho. */
+    private static String telefone(String telefone, boolean completo) {
+        return telefone == null || completo ? telefone : Mascara.telefone(telefone);
+    }
+
     /** Nomes resolvidos em lote, como na agenda: uma consulta por tipo, não uma por entrada. */
     private List<EntradaListaEsperaDto> dtos(List<ListaEspera> lista) {
+        boolean podeEditar = UsuarioAtual.obrigatorio().permissoes().contains(Permissao.AGENDA_EDITAR);
         Map<UUID, PacientesApi.PacienteResumo> pacs = pacientes.resumos(lista.stream().map(
                 ListaEspera::getPacienteId).collect(Collectors.toSet()));
         Map<UUID, String> profs = administracao.profissionais().stream().collect(Collectors.toMap(
@@ -85,7 +94,7 @@ public class ListaEsperaController {
             var p = pacs.get(e.getPacienteId());
             return new EntradaListaEsperaDto(e.getId(), e.getPacienteId(), p == null ? null : p.nome(), p == null
                     ? null
-                    : p.telefone(), e.getProfissionalId(),
+                    : telefone(p.telefone(), podeEditar), e.getProfissionalId(),
                     e.getProfissionalId() == null
                             ? null
                             : profs.get(e.getProfissionalId()),

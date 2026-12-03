@@ -10,6 +10,9 @@ import { PaginaParametros } from '@/features/admin/PaginaParametros';
 import { PaginaSalas } from '@/features/admin/PaginaSalas';
 import { PaginaUnidades } from '@/features/admin/PaginaUnidades';
 import { PaginaUsuarios } from '@/features/admin/PaginaUsuarios';
+import { PaginaLeads } from '@/features/leads/PaginaLeads';
+import { PaginaMensagens } from '@/features/mensagens/PaginaMensagens';
+import { PaginaRelacionamento } from '@/features/relacionamento/PaginaRelacionamento';
 import { PaginaEntrar } from '@/features/auth/PaginaEntrar';
 import { PaginaFinanceiro } from '@/features/financeiro/PaginaFinanceiro';
 import { PaginaProcedimentos } from '@/features/procedimentos/PaginaProcedimentos';
@@ -72,10 +75,38 @@ export const definicaoDeRotas: RouteObject[] = [
         ),
       },
       {
+        path: 'leads',
+        element: (
+          <RotaProtegida permissao="LEAD_LER">
+            <PaginaLeads />
+          </RotaProtegida>
+        ),
+      },
+      {
         path: 'financeiro',
         element: (
           <RotaProtegida permissao={['ORCAMENTO_LER', 'COBRANCA_LER', 'FINANCEIRO_LER']}>
             <PaginaFinanceiro />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'mensagens',
+        element: (
+          <RotaProtegida permissao="LEAD_LER">
+            <RotaProtegida permissao="PACIENTE_LER">
+              <PaginaMensagens />
+            </RotaProtegida>
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'relacionamento',
+        element: (
+          <RotaProtegida permissao="LEAD_LER">
+            <RotaProtegida permissao="PACIENTE_LER">
+              <PaginaRelacionamento />
+            </RotaProtegida>
           </RotaProtegida>
         ),
       },

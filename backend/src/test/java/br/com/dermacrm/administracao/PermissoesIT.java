@@ -60,6 +60,9 @@ class PermissoesIT {
                     .replace("{orcamento}", FIN.orcamentoId().toString())
                     .replace("{cobranca}", FIN.cobrancaId().toString())
                     .replace("{modelo}", c.modeloTermoId().toString())
+                    .replace("{lead}", c.leadId().toString())
+                    .replace("{convertido}", c.leadConvertidoId().toString())
+                    .replace("{mensagem}", c.mensagemId().toString())
                     .replace("{usuario}", c.alvo().id().toString());
         }
 
@@ -96,11 +99,16 @@ class PermissoesIT {
     static final String PRODUTO_APLICADO = "{\"produtoId\":\"{produto}\",\"lote\":\"L1\",\"validade\":\"2035-12-31\",\"quantidade\":1.5}";
     static final String MODELO_TERMO = "{\"titulo\":\"Termo X%s\",\"conteudo\":\"Texto\"}";
     static final String ASSINATURA = "{\"modeloId\":\"{modelo}\",\"nomeAssinante\":\"Paciente Fictício\",\"aceite\":true}";
+    /** Leads, mensagens, NPS e aniversariantes: leitura e escrita para os mesmos três perfis. */
+    static final Set<Perfil> CRM = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, RECEPCAO);
+    /** Mexe em dado do paciente (lê pacientes, cria cadastro ou muda a agenda): sem o administrador. */
+    static final Set<Perfil> CRM_COM_PACIENTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
     /** Corpo especial: o caso manda uma foto em multipart em vez de JSON. */
     static final String FOTO = "<foto>";
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
     static final String ALTERAR_AGENDAMENTO = "{\"versao\":0,\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2031-01-06T13:00:00Z\",\"fim\":\"2031-01-06T13:30:00Z\"}";
     static final String ENTRADA_LISTA_ESPERA = "{\"pacienteId\":\"{paciente}\",\"periodo\":\"QUALQUER\",\"aPartirDe\":\"2040-01-01\"}";
+    static final String LEAD = "{\"nome\":\"Lead Teste\",\"telefone\":\"(61) 96666-0000\",\"origem\":\"SITE\"}";
     static final String PACIENTE = "{\"nome\":\"Paciente X\",\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\",\"telefone\":\"(61) 99999-1111\"}";
 
     static final String UNIDADE = "{\"nome\":\"Unidade X%s\",\"endereco\":{}}";
@@ -192,7 +200,25 @@ class PermissoesIT {
                 new Caso(HttpMethod.GET, "/api/v1/relatorios/receita-por-procedimento", null, DECIDE_FINANCEIRO),
                 new Caso(HttpMethod.PUT, "/api/v1/profissionais/{profissional}/percentual-repasse",
                         "{\"percentual\":40}", DECIDE_FINANCEIRO),
+                new Caso(HttpMethod.GET, "/api/v1/leads", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/leads/{lead}", null, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads", LEAD, CRM),
+                new Caso(HttpMethod.PUT, "/api/v1/leads/{lead}", LEAD, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads/{lead}/status", "{\"status\":\"AVALIACAO_AGENDADA\"}", CRM),
+                new Caso(HttpMethod.POST, "/api/v1/leads/{lead}/conversao",
+                        "{\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\"}", CRM_COM_PACIENTE),
+                // Lead já convertido: o perfil permitido chega à regra (422) sem apagar nada entre as chamadas.
+                new Caso(HttpMethod.DELETE, "/api/v1/leads/{convertido}", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/aniversariantes", null, CRM_COM_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/nps", null, CRM_COM_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/nps", "{\"pacienteId\":\"{paciente}\",\"nota\":9}",
+                        CRM_COM_PACIENTE),
+                new Caso(HttpMethod.GET, "/api/v1/mensagens", null, CRM_COM_PACIENTE),
+                new Caso(HttpMethod.POST, "/api/v1/mensagens/{mensagem}/resposta-simulada",
+                        "{\"resposta\":\"CONFIRMOU\"}", CRM_COM_PACIENTE),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario/evolucoes-resumo", null,
+                        EDITA_PRONTUARIO),
                 new Caso(HttpMethod.PUT, "/api/v1/pacientes/{paciente}/anamnese", "{\"campos\":{}}",
                         EDITA_PRONTUARIO),
                 new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/evolucoes", "{\"queixa\":\"x\"}",

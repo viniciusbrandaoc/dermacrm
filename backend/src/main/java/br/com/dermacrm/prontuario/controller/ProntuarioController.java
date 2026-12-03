@@ -70,6 +70,14 @@ public class ProntuarioController {
                 p.lesoes().stream().map(ProntuarioController::lesao).toList());
     }
 
+    @GetMapping("/pacientes/{pacienteId}/prontuario/evolucoes-resumo")
+    @PreAuthorize("hasAuthority('PRONTUARIO_LER')")
+    @Operation(summary = "Evoluções assinadas (data, profissional e hipótese) para a linha do tempo")
+    public List<EvolucaoResumoDto> evolucoesResumo(@PathVariable UUID pacienteId) {
+        return evolucoes(prontuario.evolucoesAssinadas(pacienteId)).stream().map(e -> new EvolucaoResumoDto(e.id(), e
+                .assinadaEm(), e.profissionalNome(), e.hipoteseCid(), e.hipoteseDescricao())).toList();
+    }
+
     @PutMapping("/pacientes/{pacienteId}/anamnese")
     @PreAuthorize(EDITAR)
     @Operation(summary = "Grava a anamnese (cria na primeira vez)")

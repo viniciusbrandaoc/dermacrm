@@ -18,14 +18,41 @@ import org.springframework.transaction.annotation.Transactional;
 class PacientesApiImpl implements PacientesApi {
 
     private final PacienteRepository pacientes;
+    private final PacienteService servico;
 
-    PacientesApiImpl(PacienteRepository pacientes) {
+    PacientesApiImpl(PacienteRepository pacientes, PacienteService servico) {
         this.pacientes = pacientes;
+        this.servico = servico;
     }
 
     @Override
     public Optional<PacienteResumo> resumo(UUID id) {
         return pacientes.findById(id).map(PacientesApiImpl::resumo);
+    }
+
+    @Override
+    public Optional<Contato> contato(UUID id) {
+        return pacientes.findById(id).map(p -> new Contato(p.getId(), p.getNomeSocial() != null
+                ? p.getNomeSocial()
+                : p.getNome(), p.getTelefone(), p.getEmail()));
+    }
+
+    @Override
+    public List<Aniversariante> aniversariantes(int mes) {
+        return pacientes.aniversariantesDoMes(mes).stream().map(p -> new Aniversariante(p.getId(), p
+                .getNomeSocial() != null ? p.getNomeSocial() : p.getNome(), p.getDataNascimento())).toList();
+    }
+
+    @Override
+    @Transactional
+    public PacienteResumo cadastrar(NovoPaciente n) {
+        var dados = new Paciente.Dados(n.nome(), null, n.dataNascimento(),
+                br.com.dermacrm.pacientes.domain.Sexo.valueOf(n.sexo().name()), n.telefone(),
+                n
+                        .email(),
+                null, null, null, null, null, null, null, null, null, null, null, null, false, false,
+                true);
+        return resumo(servico.criar(dados, null));
     }
 
     @Override

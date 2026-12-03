@@ -1,0 +1,14 @@
+package br.com.dermacrm.relacionamento;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/** API pública do relacionamento para os outros módulos (notificações). */
+public interface RelacionamentoApi {
+
+    record LeadResumo(UUID id, String nome, String origem, String interesse) {
+    }
+
+    /** O lead da clínica atual, se existir. */
+    Optional<LeadResumo> lead(UUID id);
+}

@@ -119,6 +119,34 @@ class ListaEsperaIT {
     }
 
     @Test
+    void candidatosDeAgendamentoQueNaoFoiCanceladoDevolve422() throws Exception {
+        String id = idDe(agendar(derm, TARDE_INICIO, TARDE_FIM));
+        assertThat(get("/api/v1/agendamentos/" + id + "/candidatos", c.token(RECEPCAO))).hasStatus(422).bodyJson()
+                .extractingPath("$.codigo").isEqualTo("agendamento-nao-cancelado");
+    }
+
+    @Test
+    void enfermagemVeOTelefoneMascaradoERecepcaoVeInteiro() throws Exception {
+        incluir(c.pacienteId().toString(), derm, "TARDE", "2032-05-01");
+        assertThat(texto(get("/api/v1/lista-espera", c.token(ENFERMAGEM)))).contains("(**) *****-0000").doesNotContain(
+                "99999-0000");
+        assertThat(texto(get("/api/v1/lista-espera", c.token(RECEPCAO)))).contains("(61) 99999-0000");
+    }
+
+    @Test
+    void lembreteForaDeUmaAteCentoESessentaEOitoHorasDevolve422() {
+        for (String valor : new String[]{"0", "169", "24,500", "24,0"}) {
+            assertThat(mvc.put().uri("/api/v1/parametros/agenda.lembretes-horas").header("Authorization", "Bearer " + c
+                    .token(ADMINISTRADOR)).contentType(MediaType.APPLICATION_JSON).content("{\"valor\":\"" + valor
+                            + "\"}"))
+                    .as(valor).hasStatus(422);
+        }
+        assertThat(mvc.put().uri("/api/v1/parametros/agenda.lembretes-horas").header("Authorization", "Bearer " + c
+                .token(ADMINISTRADOR)).contentType(MediaType.APPLICATION_JSON).content("{\"valor\":\"168,24,2\"}"))
+                .hasStatusOk();
+    }
+
+    @Test
     void semNinguemNaListaOsCandidatosVemVazios() throws Exception {
         String id = idDe(agendar(derm, TARDE_INICIO, TARDE_FIM));
         cancelar(id);
