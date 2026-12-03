@@ -49,6 +49,10 @@ class PermissoesIT {
                     .replace("{lesao}", c.lesaoId().toString())
                     .replace("{evolucao}", c.evolucaoId().toString())
                     .replace("{entrada}", c.listaEsperaId().toString())
+                    .replace("{procedimento}", c.procedimentoId().toString())
+                    .replace("{produto}", c.produtoId().toString())
+                    .replace("{pacote}", c.pacoteId().toString())
+                    .replace("{modelo}", c.modeloTermoId().toString())
                     .replace("{usuario}", c.alvo().id().toString());
         }
 
@@ -65,6 +69,20 @@ class PermissoesIT {
     static final Set<Perfil> EDITA_AGENDA = EnumSet.of(DERMATOLOGISTA, RECEPCAO);
     static final Set<Perfil> LE_PRONTUARIO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM);
     static final Set<Perfil> EDITA_PRONTUARIO = EnumSet.of(DERMATOLOGISTA);
+    static final Set<Perfil> LE_CATALOGO = EnumSet.allOf(Perfil.class);
+    static final Set<Perfil> EDITA_CATALOGO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA);
+    static final Set<Perfil> LE_PACOTE = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO, FINANCEIRO);
+    static final Set<Perfil> VENDE_PACOTE = EnumSet.of(DERMATOLOGISTA, RECEPCAO, FINANCEIRO);
+    static final Set<Perfil> REGISTRA_PROCEDIMENTO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM);
+    static final Set<Perfil> EDITA_MODELO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA);
+    static final Set<Perfil> ASSINA_TERMO = EnumSet.of(DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
+    static final Set<Perfil> LE_MODELO = EnumSet.of(ADMINISTRADOR, DERMATOLOGISTA, ENFERMAGEM, RECEPCAO);
+    static final String PROCEDIMENTO = "{\"nome\":\"Procedimento X%s\",\"categoria\":\"ESTETICO\",\"duracaoMinutos\":30,\"preco\":100.00}";
+    static final String PRODUTO = "{\"nome\":\"Produto X%s\",\"unidadeMedida\":\"mL\"}";
+    static final String VENDA_PACOTE = "{\"procedimentoId\":\"{procedimento}\",\"quantidade\":3,\"valorTotal\":500.00,\"validade\":\"2035-12-31\"}";
+    static final String PRODUTO_APLICADO = "{\"produtoId\":\"{produto}\",\"lote\":\"L1\",\"validade\":\"2035-12-31\",\"quantidade\":1.5}";
+    static final String MODELO_TERMO = "{\"titulo\":\"Termo X%s\",\"conteudo\":\"Texto\"}";
+    static final String ASSINATURA = "{\"modeloId\":\"{modelo}\",\"nomeAssinante\":\"Paciente Fictício\",\"aceite\":true}";
     /** Corpo especial: o caso manda uma foto em multipart em vez de JSON. */
     static final String FOTO = "<foto>";
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
@@ -123,6 +141,24 @@ class PermissoesIT {
                 new Caso(HttpMethod.POST, "/api/v1/lista-espera/{entrada}/remocao", null, EDITA_AGENDA),
                 new Caso(HttpMethod.GET, "/api/v1/agendamentos/{agendamento}/candidatos", null, LE_AGENDA),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/historico-agenda", null, LE_AGENDA),
+                new Caso(HttpMethod.GET, "/api/v1/procedimentos", null, LE_CATALOGO),
+                new Caso(HttpMethod.POST, "/api/v1/procedimentos", PROCEDIMENTO, EDITA_CATALOGO),
+                new Caso(HttpMethod.PUT, "/api/v1/procedimentos/{procedimento}", PROCEDIMENTO, EDITA_CATALOGO),
+                new Caso(HttpMethod.GET, "/api/v1/produtos", null, LE_CATALOGO),
+                new Caso(HttpMethod.POST, "/api/v1/produtos", PRODUTO, EDITA_CATALOGO),
+                new Caso(HttpMethod.PUT, "/api/v1/produtos/{produto}", PRODUTO, EDITA_CATALOGO),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/pacotes", null, LE_PACOTE),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/pacotes", VENDA_PACOTE, VENDE_PACOTE),
+                new Caso(HttpMethod.POST, "/api/v1/pacotes/{pacote}/cancelamento", null, VENDE_PACOTE),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/produtos-aplicados", null,
+                        REGISTRA_PROCEDIMENTO),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/produtos-aplicados", PRODUTO_APLICADO,
+                        REGISTRA_PROCEDIMENTO),
+                new Caso(HttpMethod.GET, "/api/v1/modelos-termo", null, LE_MODELO),
+                new Caso(HttpMethod.POST, "/api/v1/modelos-termo", MODELO_TERMO, EDITA_MODELO),
+                new Caso(HttpMethod.PUT, "/api/v1/modelos-termo/{modelo}", MODELO_TERMO, EDITA_MODELO),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/termos", null, ASSINA_TERMO),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/termos", ASSINATURA, ASSINA_TERMO),
                 new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/prontuario", null, LE_PRONTUARIO),
                 new Caso(HttpMethod.PUT, "/api/v1/pacientes/{paciente}/anamnese", "{\"campos\":{}}",
                         EDITA_PRONTUARIO),

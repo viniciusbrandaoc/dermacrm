@@ -63,7 +63,7 @@ public class AgendaController {
     @Operation(summary = "Agenda consulta, retorno ou procedimento")
     public AgendamentoDto criarAgendamento(@Valid @RequestBody NovoAgendamentoRequest r) {
         var a = agenda.agendar(r.pacienteId(), new AgendaService.Dados(r.profissionalId(), r.salaId(), r
-                .equipamentoId(), r.tipo(), r.inicio(), r.fim(), r.observacoes()));
+                .equipamentoId(), r.tipo(), r.inicio(), r.fim(), r.observacoes()), r.procedimentoId(), r.pacoteId());
         return dtos(List.of(a)).getFirst();
     }
 
@@ -130,7 +130,7 @@ public class AgendaController {
                     a.getTipo(),
                     a.getStatus(), List.copyOf(a.getStatus().proximos()), a.getInicio(), a.getFim(), a
                             .getObservacoes(),
-                    a.getMotivoCancelamento());
+                    a.getMotivoCancelamento(), a.getProcedimentoId(), a.getPacoteId());
         };
         return lista.stream().map(mapa).toList();
     }

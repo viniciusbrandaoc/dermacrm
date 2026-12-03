@@ -47,7 +47,8 @@ public class ListaEsperaController {
     @GetMapping("/lista-espera")
     @PreAuthorize("hasAuthority('AGENDA_LER')")
     @Operation(summary = "Entradas da lista de espera (ativas, por padrão)")
-    public List<EntradaListaEsperaDto> listarListaDeEspera(@RequestParam(defaultValue = "ATIVA") StatusListaEspera status) {
+    public List<EntradaListaEsperaDto> listarListaDeEspera(
+            @RequestParam(defaultValue = "ATIVA") StatusListaEspera status) {
         return dtos(listaDeEspera.listar(status));
     }
 
