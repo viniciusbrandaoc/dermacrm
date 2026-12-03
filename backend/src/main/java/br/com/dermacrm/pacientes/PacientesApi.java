@@ -1,5 +1,6 @@
 package br.com.dermacrm.pacientes;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +18,26 @@ public interface PacientesApi {
             String alergias, String convenio, boolean ativo) {
     }
 
+    /** Como falar com o paciente: usado pelas notificações. */
+    record Contato(UUID id, String nome, String telefone, String email) {
+    }
+
+    record Aniversariante(UUID id, String nome, LocalDate dataNascimento) {
+    }
+
+    /** Dados mínimos para cadastrar um paciente a partir de um lead; o resto se completa depois. */
+    record NovoPaciente(String nome, LocalDate dataNascimento, String sexo, String telefone, String email) {
+    }
+
     Optional<PacienteResumo> resumo(UUID id);
+
+    Optional<Contato> contato(UUID id);
+
+    /** Pacientes ativos da clínica atual que fazem aniversário no mês (1 a 12), por dia. */
+    List<Aniversariante> aniversariantes(int mes);
+
+    /** Cadastra o paciente na clínica atual. Erro de dado vira {@code Erros.RegraViolada}. */
+    PacienteResumo cadastrar(NovoPaciente novo);
 
     Optional<DadosClinicos> dadosClinicos(UUID id);
 
