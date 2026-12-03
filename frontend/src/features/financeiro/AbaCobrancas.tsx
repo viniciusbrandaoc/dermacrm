@@ -25,7 +25,7 @@ import { daOperacao, formatarData, formatarMoeda, lerNumero } from '@/features/p
 import { useSessao } from '@/stores/sessao';
 import { FORMAS_DE_PAGAMENTO, STATUS_DA_COBRANCA, VARIANTE_DA_COBRANCA } from './rotulos';
 
-export const dasCobrancas = daOperacao('listarCobrancas');
+const dasCobrancas = daOperacao('listarCobrancas');
 const hoje = () => new Date().toISOString().slice(0, 10);
 
 const esquema = z.object({
