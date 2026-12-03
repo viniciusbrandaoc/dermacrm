@@ -83,9 +83,12 @@ class ArquivosOrfaosIT {
         assertThat(removidos).isEqualTo(1);
         assertThat(orfaos.listar(Instant.now().plus(2, ChronoUnit.HOURS)).stream().map(o -> o.chave())).doesNotContain(
                 chave);
-        Integer auditoria = jdbc.queryForObject("select count(*) from log_acesso where clinica_id = ? and recurso ="
-                + " 'arquivo-orfao' and acao = 'EXCLUSAO'", Integer.class, c.id());
+        Integer auditoria = jdbc.queryForObject("select count(*) from log_acesso where clinica_id = ? and recurso like"
+                + " 'arquivo-orfao:%' and acao = 'EXCLUSAO'", Integer.class, c.id());
         assertThat(auditoria).isEqualTo(1);
+        String recurso = jdbc.queryForObject("select recurso from log_acesso where clinica_id = ? and recurso like"
+                + " 'arquivo-orfao:%'", String.class, c.id());
+        assertThat(recurso).hasSize("arquivo-orfao:".length() + 32).doesNotContain(chave);
     }
 
     @Test

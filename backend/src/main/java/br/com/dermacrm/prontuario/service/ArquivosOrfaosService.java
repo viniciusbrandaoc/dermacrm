@@ -8,10 +8,14 @@ import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
 import br.com.dermacrm.prontuario.adapter.ArmazenamentoDeArquivos;
 import br.com.dermacrm.prontuario.repository.FotoClinicaRepository;
 import br.com.dermacrm.prontuario.repository.LaudoRepository;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -89,7 +93,7 @@ public class ArquivosOrfaosService {
         for (Orfao o : listar(agora)) {
             if (pedidas.contains(o.chave())) {
                 arquivos.remover(o.chave());
-                acessos.registrar("arquivo-orfao", null, o.pacienteId(), AcaoDeAcesso.EXCLUSAO);
+                acessos.registrar(recursoDeAuditoria(o.chave()), null, o.pacienteId(), AcaoDeAcesso.EXCLUSAO);
                 removidos++;
             }
         }
@@ -119,6 +123,16 @@ public class ArquivosOrfaosService {
             return UUID.fromString(texto);
         } catch (IllegalArgumentException e) {
             return null;
+        }
+    }
+
+    /** "arquivo-orfao:" e os 32 primeiros hex do SHA-256 da chave: identifica o arquivo sem gravar o caminho. */
+    static String recursoDeAuditoria(String chave) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(chave.getBytes(StandardCharsets.UTF_8));
+            return "arquivo-orfao:" + HexFormat.of().formatHex(hash, 0, 16);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 indisponível", e);
         }
     }
 }
