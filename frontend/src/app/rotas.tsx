@@ -10,6 +10,9 @@ import { PaginaParametros } from '@/features/admin/PaginaParametros';
 import { PaginaSalas } from '@/features/admin/PaginaSalas';
 import { PaginaUnidades } from '@/features/admin/PaginaUnidades';
 import { PaginaUsuarios } from '@/features/admin/PaginaUsuarios';
+import { PaginaLeads } from '@/features/leads/PaginaLeads';
+import { PaginaMensagens } from '@/features/mensagens/PaginaMensagens';
+import { PaginaRelacionamento } from '@/features/relacionamento/PaginaRelacionamento';
 import { PaginaEntrar } from '@/features/auth/PaginaEntrar';
 import { PaginaProntuario } from '@/features/prontuario/PaginaProntuario';
 import { PaginaPaciente } from '@/features/pacientes/PaginaPaciente';
@@ -58,6 +61,30 @@ export const definicaoDeRotas: RouteObject[] = [
         element: (
           <RotaProtegida permissao={['PRONTUARIO_LER', 'PRONTUARIO_LER_LIMITADO']}>
             <PaginaProntuario />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'leads',
+        element: (
+          <RotaProtegida permissao="LEAD_LER">
+            <PaginaLeads />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'mensagens',
+        element: (
+          <RotaProtegida permissao="LEAD_LER">
+            <PaginaMensagens />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'relacionamento',
+        element: (
+          <RotaProtegida permissao="LEAD_LER">
+            <PaginaRelacionamento />
           </RotaProtegida>
         ),
       },
