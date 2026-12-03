@@ -4,7 +4,11 @@ dermacrm:
   arquivos:
     endpoint-publico: ${S3_ENDPOINT_PUBLICO:http://localhost:9000}
   demo: true
+  # Senha dos usuários do seed. Local e teste: a pública do README. Em prod a API exige DEMO_SENHA própria.
+  demo-senha: ${DEMO_SENHA:DermaDemo2026}
   seguranca:
+    # Para o professor testar sem app autenticador. A API registra um WARN na subida.
+    totp-obrigatorio: ${TOTP_OBRIGATORIO:false}
     gerar-chaves-se-ausentes: true
     chave-cifra: ${CHAVE_CIFRA:vvgQye/cfUkZFQ1EREj3eyN9ZoBzOOWC544gRyzzPf4=}
     chave-hash: ${CHAVE_HASH:bdyhHkFt4O0rWN0lTqCYqj1gv6UqDs4Q6QOzfnNJBEA=}

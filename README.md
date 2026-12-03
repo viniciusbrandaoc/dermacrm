@@ -76,7 +76,7 @@ Usuários da demo (perfil `demo`, dados 100% fictícios). Os emails são os mesm
 * **Local (`make up`):** `DermaDemo2026`, para todos.
 * **Hospedada (`make prod-up`):** a senha é gerada pelo `gerar-segredos.sh` (variável `DEMO_SENHA` em `infra/docker/.env.prod`) e entregue por fora do repositório. A API em produção recusa subir com a senha padrão.
 
-| Perfil | Email | Segundo fator |
+| Perfil | Email | Segundo fator (com `TOTP_OBRIGATORIO=true`) |
 |---|---|---|
 | Administrador | `admin@demo.dermacrm.local` | sim |
 | Dermatologista | `helena@demo.dermacrm.local` (e `rafael@...`) | sim |

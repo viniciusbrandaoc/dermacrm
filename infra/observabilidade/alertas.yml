@@ -1,0 +1,48 @@
+# Alertas da seção 8.3 do documento de arquitetura. Na AWS viram alarmes do CloudWatch.
+groups:
+  - name: dermacrm-api
+    rules:
+      - alert: ErrosCincoXXAcimaDe2Porcento
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count[5m])) > 0.02
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Mais de 2% das requisições com erro 5xx por 5 minutos"
+
+      - alert: LatenciaP95Acima800ms
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m]))) > 0.8
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "p95 de latência acima de 800 ms por 10 minutos"
+
+      - alert: CpuAcimaDe80Porcento
+        expr: process_cpu_usage > 0.8
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "CPU do processo acima de 80%"
+
+      - alert: MemoriaHeapAcimaDe80Porcento
+        expr: sum(jvm_memory_used_bytes{area="heap"}) / sum(jvm_memory_max_bytes{area="heap"}) > 0.8
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Heap da JVM acima de 80% do máximo"
+
+      - alert: PoolHikariAcimaDe80Porcento
+        expr: hikaricp_connections_active / hikaricp_connections_max > 0.8
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Pool de conexões do PostgreSQL acima de 80%"
+
+      - alert: ApiForaDoAr
+        expr: up{job="dermacrm-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "O Prometheus não consegue raspar a API"

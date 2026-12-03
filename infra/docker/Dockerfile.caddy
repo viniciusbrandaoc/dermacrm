@@ -1,0 +1,14 @@
+# Caddy com a SPA dentro: build do frontend e servidor na mesma imagem. Contexto: raiz do repositório.
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY frontend/ ./
+COPY docs/api/openapi.json /docs/api/openapi.json
+RUN sed -i 's#\.\./docs/api/openapi.json#/docs/api/openapi.json#' openapi-ts.config.ts && npm run build
+
+FROM caddy:2-alpine
+# Pacotes do Alpine com correção de segurança publicada depois da imagem base (Trivy no CI).
+RUN apk upgrade --no-cache
+COPY infra/docker/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist /srv

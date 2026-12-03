@@ -41,7 +41,8 @@ class SeedDemoAdministracao implements ApplicationRunner {
 
     static final UUID CLINICA_DEMO = UUID.fromString("00000000-0000-4000-8000-000000000001");
     static final UUID CLINICA_OUTRA = UUID.fromString("00000000-0000-4000-8000-000000000002");
-    static final String SENHA_DEMO = "DermaDemo2026";
+    /** Senha pública da demo local (README). Em prod a API exige outra, via DEMO_SENHA. */
+    static final String SENHA_PADRAO = "DermaDemo2026";
     /** Segredo TOTP só da demo, para cadastrar no app autenticador (README). */
     static final String TOTP_DEMO = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
 
@@ -53,10 +54,19 @@ class SeedDemoAdministracao implements ApplicationRunner {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder senhas;
     private final Cifrador cifrador;
+    private final String senhaDemo;
 
     SeedDemoAdministracao(OperacaoDeSistema sistema, ClinicaRepository clinicas, UnidadeRepository unidades,
             SalaRepository salas, EquipamentoRepository equipamentos, UsuarioRepository usuarios,
-            PasswordEncoder senhas, Cifrador cifrador) {
+            PasswordEncoder senhas, Cifrador cifrador,
+            @org.springframework.beans.factory.annotation.Value("${dermacrm.demo-senha:" + SENHA_PADRAO
+                    + "}") String senhaDemo,
+            org.springframework.core.env.Environment ambiente) {
+        if (ambiente.acceptsProfiles(org.springframework.core.env.Profiles.of("prod")) && (senhaDemo == null
+                || senhaDemo.isBlank() || SENHA_PADRAO.equals(senhaDemo))) {
+            throw new IllegalStateException("Em prod a senha da demo não pode ser a padrão: defina DEMO_SENHA");
+        }
+        this.senhaDemo = senhaDemo;
         this.sistema = sistema;
         this.clinicas = clinicas;
         this.unidades = unidades;
@@ -72,7 +82,7 @@ class SeedDemoAdministracao implements ApplicationRunner {
         if (sistema.comoSistema(() -> clinicas.existsById(CLINICA_DEMO))) {
             return;
         }
-        String hash = senhas.encode(SENHA_DEMO);
+        String hash = senhas.encode(senhaDemo);
         sistema.comoSistema(() -> {
             Clinica c = clinicas.save(comId(new Clinica("Clínica Demonstração Pele & Cuidado"), CLINICA_DEMO));
             c.atualizar(c.getNome(), "00000000000191", "6130000000", "contato@demo.dermacrm.local",

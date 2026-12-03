@@ -1,0 +1,44 @@
+# Deploy da homologação na AWS (ECR e ECS Fargate). DESLIGADO: só roda à mão e só depois de
+# definir a variável de repositório DEPLOY_HOMOLOGACAO_HABILITADO=true, o que exige a conta AWS
+# criada e o terraform de infra/terraform aplicado por uma pessoa. Autentica por OIDC, sem chave
+# permanente: o papel em AWS_ROLE_HOMOLOGACAO confia no provedor do GitHub para este repositório.
+name: Deploy homologação
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: sa-east-1
+  ECR_API: dermacrm-homologacao-api
+  ECS_CLUSTER: dermacrm-homologacao
+  ECS_SERVICO_API: dermacrm-homologacao-api
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_HOMOLOGACAO_HABILITADO == 'true' }}
+    runs-on: ubuntu-latest
+    environment: homologacao
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_HOMOLOGACAO }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Imagem da API
+        run: |
+          REGISTRO=${{ steps.ecr.outputs.registry }}
+          docker build -t "$REGISTRO/$ECR_API:${{ github.sha }}" backend
+          docker push "$REGISTRO/$ECR_API:${{ github.sha }}"
+      - name: Nova revisão no ECS e espera estabilizar
+        run: |
+          aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICO_API" --force-new-deployment
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICO_API"
+# A SPA vai para o bucket S3 atrás do CloudFront (build do frontend e `aws s3 sync`), passo a
+# acrescentar quando o terraform existir; a imagem web do compose é só para a demo local.
