@@ -10,6 +10,12 @@ public interface RelacionamentoApi {
     record LeadResumo(UUID id, String nome, String origem, String interesse) {
     }
 
+    /** O contato de retorno: quem avisar e o texto curto da regra. */
+    record RetornoResumo(UUID id, UUID pacienteId, String mensagem) {
+    }
+
+    Optional<RetornoResumo> retorno(UUID id);
+
     /** O lead da clínica atual, se existir. */
     Optional<LeadResumo> lead(UUID id);
 

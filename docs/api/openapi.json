@@ -1473,7 +1473,7 @@
             "type" : "integer"
           },
           "tipo" : {
-            "enum" : [ "CONFIRMACAO", "LEMBRETE", "CANCELAMENTO", "AVISO_LEAD" ],
+            "enum" : [ "CONFIRMACAO", "LEMBRETE", "CANCELAMENTO", "AVISO_LEAD", "RETORNO" ],
             "type" : "string"
           }
         },
@@ -2563,6 +2563,56 @@
         },
         "type" : "object"
       },
+      "RegraDeRetornoDto" : {
+        "properties" : {
+          "ativa" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mensagem" : {
+            "type" : "string"
+          },
+          "mesesDepois" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoNome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "RegraDeRetornoRequest" : {
+        "properties" : {
+          "ativa" : {
+            "type" : "boolean"
+          },
+          "mensagem" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "mesesDepois" : {
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "mensagem", "mesesDepois", "procedimentoId" ],
+        "type" : "object"
+      },
       "RespostaSimuladaRequest" : {
         "properties" : {
           "resposta" : {
@@ -2571,6 +2621,41 @@
           }
         },
         "required" : [ "resposta" ],
+        "type" : "object"
+      },
+      "RetornoProgramadoDto" : {
+        "properties" : {
+          "dataPrevista" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "enviadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mensagem" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "procedimentoNome" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PROGRAMADO", "ENVIADO", "CANCELADO" ],
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "SalaDto" : {
@@ -3444,6 +3529,134 @@
         "security" : [ ],
         "summary" : "Segundo passo: código do app autenticador (também conclui a configuração)",
         "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/campanhas/regras" : {
+      "get" : {
+        "operationId" : "listarRegras",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RegraDeRetornoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Regras de retorno da clínica, da mais recente à mais antiga",
+        "tags" : [ "Campanhas de retorno" ]
+      },
+      "post" : {
+        "operationId" : "criarRegra",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegraDeRetornoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RegraDeRetornoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Cria uma regra: procedimento do catálogo, meses depois e mensagem curta sem dado clínico",
+        "tags" : [ "Campanhas de retorno" ]
+      }
+    },
+    "/api/v1/campanhas/regras/{id}" : {
+      "delete" : {
+        "operationId" : "excluirRegra",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Exclui a regra (lógica, idempotente)",
+        "tags" : [ "Campanhas de retorno" ]
+      },
+      "put" : {
+        "operationId" : "atualizarRegra",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegraDeRetornoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RegraDeRetornoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Altera meses, mensagem e ativa (o procedimento não muda)",
+        "tags" : [ "Campanhas de retorno" ]
+      }
+    },
+    "/api/v1/campanhas/retornos" : {
+      "get" : {
+        "operationId" : "listarRetornos",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RetornoProgramadoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retornos programados (os 100 mais recentes), com data prevista e situação",
+        "tags" : [ "Campanhas de retorno" ]
       }
     },
     "/api/v1/cep/{cep}" : {
@@ -4799,6 +5012,35 @@
           }
         },
         "summary" : "Envia o rascunho ao paciente (RASCUNHO para ENVIADO)",
+        "tags" : [ "Orçamentos" ]
+      }
+    },
+    "/api/v1/orcamentos/{id}/pdf" : {
+      "get" : {
+        "operationId" : "baixarOrcamento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Baixa o orçamento em PDF, gerado na hora",
         "tags" : [ "Orçamentos" ]
       }
     },
@@ -6265,6 +6507,35 @@
         "security" : [ ],
         "summary" : "Nome e versão da API (público)",
         "tags" : [ "Sistema" ]
+      }
+    },
+    "/api/v1/termos/{id}/pdf" : {
+      "get" : {
+        "operationId" : "baixarTermo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Baixa o termo assinado em PDF, gerado na hora (grava log de acesso)",
+        "tags" : [ "Termos de consentimento" ]
       }
     },
     "/api/v1/unidades" : {

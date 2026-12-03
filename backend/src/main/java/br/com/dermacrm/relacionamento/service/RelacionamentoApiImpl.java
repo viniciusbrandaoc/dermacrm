@@ -3,6 +3,7 @@ package br.com.dermacrm.relacionamento.service;
 import br.com.dermacrm.relacionamento.RelacionamentoApi;
 import br.com.dermacrm.relacionamento.domain.StatusLead;
 import br.com.dermacrm.relacionamento.repository.LeadRepository;
+import br.com.dermacrm.relacionamento.repository.RetornoProgramadoRepository;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,9 +15,16 @@ import org.springframework.transaction.annotation.Transactional;
 class RelacionamentoApiImpl implements RelacionamentoApi {
 
     private final LeadRepository leads;
+    private final RetornoProgramadoRepository retornos;
 
-    RelacionamentoApiImpl(LeadRepository leads) {
+    RelacionamentoApiImpl(LeadRepository leads, RetornoProgramadoRepository retornos) {
         this.leads = leads;
+        this.retornos = retornos;
+    }
+
+    @Override
+    public Optional<RetornoResumo> retorno(UUID id) {
+        return retornos.findById(id).map(r -> new RetornoResumo(r.getId(), r.getPacienteId(), r.getMensagem()));
     }
 
     @Override
