@@ -33,7 +33,7 @@ Para desligar: `make down`.
 
 As senhas acima valem só para a máquina local e a demo; são os padrões do `infra/docker/docker-compose.yml`. Para trocar, crie um `.env` na raiz com as mesmas variáveis (veja a seção Variáveis).
 
-Usuários da demo (perfil `demo`, dados 100% fictícios). Senha de todos: `DermaDemo2026`.
+Usuários da demo (perfil `demo`, dados 100% fictícios). Senha de todos no ambiente local: `DermaDemo2026`. Na hospedagem (`make prod-up`) a senha é outra, gerada por `gerar-segredos.sh` (`DEMO_SENHA`).
 
 | Perfil | Email | Segundo fator (com `TOTP_OBRIGATORIO=true`) |
 |---|---|---|

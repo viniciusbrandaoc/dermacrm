@@ -30,7 +30,7 @@ class TotpDesligadoIT {
     @Test
     void medicoEAdministradorEntramEmUmPassoSoQuandoOTotpEstaDesligado() {
         ClinicaDeTeste c = cenario.novaClinica();
-        for (var perfil : new br.com.dermacrm.compartilhado.seguranca.Perfil[] {DERMATOLOGISTA, ADMINISTRADOR}) {
+        for (var perfil : new br.com.dermacrm.compartilhado.seguranca.Perfil[]{DERMATOLOGISTA, ADMINISTRADOR}) {
             var r = mvc.post().uri("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                     .content("{\"email\":\"%s\",\"senha\":\"%s\"}".formatted(c.usuario(perfil).email(), Cenario.SENHA))
                     .exchange();

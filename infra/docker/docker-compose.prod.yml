@@ -109,6 +109,7 @@ services:
       CHAVE_CIFRA: ${CHAVE_CIFRA:?defina CHAVE_CIFRA}
       CHAVE_HASH: ${CHAVE_HASH:?defina CHAVE_HASH}
       # Cookie de refresh só trafega em HTTPS. Sem DOMINIO (HTTP simples) use COOKIE_SEGURO=false.
+      DEMO_SENHA: ${DEMO_SENHA:?defina DEMO_SENHA}
       COOKIE_SEGURO: ${COOKIE_SEGURO:-true}
       URL_FRONTEND: ${URL_FRONTEND:-http://localhost}
       DERMACRM_INTEGRACOES_VIACEP: ${VIACEP:-real}
@@ -125,6 +126,7 @@ services:
     build: { context: ../.., dockerfile: infra/docker/Dockerfile.caddy }
     environment:
       SITE: ${DOMINIO:-:80}
+      ATRAS_DE_CLOUDFLARE: ${ATRAS_DE_CLOUDFLARE:-false}
       S3_BUCKET: ${S3_BUCKET:-dermacrm-arquivos}
     ports: ["${HTTP_PORTA:-80}:80", "${HTTPS_PORTA:-443}:443", "${HTTPS_PORTA:-443}:443/udp"]
     volumes:

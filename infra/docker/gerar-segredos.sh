@@ -26,6 +26,8 @@ fi
 aleatorio() { openssl rand -hex 24; }
 base64_32() { openssl rand -base64 32 | tr -d '\n'; }
 
+demo_senha="$(openssl rand -base64 96 | tr -dc 'A-HJ-NP-Za-km-z2-9' | head -c 16)"
+
 chave_privada="$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null)"
 privada_b64="$(printf '%s\n' "$chave_privada" | grep -v -e '-----' | tr -d '\n')"
 publica_b64="$(printf '%s\n' "$chave_privada" | openssl pkey -pubout | grep -v -e '-----' | tr -d '\n')"
@@ -36,6 +38,7 @@ DOMINIO=$dominio
 URL_FRONTEND=$url
 S3_ENDPOINT_PUBLICO=$url
 COOKIE_SEGURO=$cookie_seguro
+DEMO_SENHA=$demo_senha
 VIACEP=real
 DB_USER=dermacrm
 DB_PASSWORD=$(aleatorio)
@@ -52,3 +55,6 @@ CHAVE_HASH=$(base64_32)
 EOF
 
 echo "Criado $saida (permissão 600). Não o versione nem o compartilhe."
+echo
+echo "Senha dos usuários da demo (mostrada só agora; também está no .env.prod): $demo_senha"
+echo "Entregue ao professor por fora do repositório (mensagem privada). Não a cole em PR, README ou issue."

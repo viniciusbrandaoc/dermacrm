@@ -21,7 +21,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  */
 @ConfigurationProperties("dermacrm.seguranca")
 public record PropriedadesDeSeguranca(String jwtChavePrivada, String jwtChavePublica, boolean gerarChavesSeAusentes,
-        String chaveCifra, String chaveHash, boolean cookieSeguro, @DefaultValue("true") boolean totpObrigatorio, String urlFrontend, List<String> corsOrigens,
+        String chaveCifra, String chaveHash, boolean cookieSeguro, @DefaultValue("true") boolean totpObrigatorio,
+        String urlFrontend, List<String> corsOrigens,
         Duration duracaoAcesso, Duration duracaoRefresh) {
 
     public static final String EMISSOR = "dermacrm";

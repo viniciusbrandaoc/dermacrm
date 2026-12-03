@@ -1,11 +1,26 @@
 # Ponto de entrada único do host: SPA, /api para a API e o bucket de fotos (URL assinada), tudo na
 # mesma origem. SITE vem do compose: o domínio (HTTPS automático) ou ":80" (HTTP simples, sem domínio).
+# Atrás do Cloudflare Tunnel todo cliente chega pelo mesmo IP; com ATRAS_DE_CLOUDFLARE=true o IP real
+# vem de CF-Connecting-IP, aceito só de quem fala com o Caddy pela rede privada do Docker (o túnel).
+(proxy-true) {
+	servers {
+		trusted_proxies static private_ranges
+		client_ip_headers CF-Connecting-IP
+	}
+}
+(proxy-false) {
+}
+
+{
+	import proxy-{$ATRAS_DE_CLOUDFLARE}
+}
+
 {$SITE} {
 	encode zstd gzip
 
 	header {
 		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy no-referrer
