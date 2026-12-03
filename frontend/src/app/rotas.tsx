@@ -13,6 +13,7 @@ import { PaginaUsuarios } from '@/features/admin/PaginaUsuarios';
 import { PaginaLgpd } from '@/features/lgpd/PaginaLgpd';
 import { PaginaLeads } from '@/features/leads/PaginaLeads';
 import { PaginaMensagens } from '@/features/mensagens/PaginaMensagens';
+import { PaginaCampanhas } from '@/features/relacionamento/PaginaCampanhas';
 import { PaginaRelacionamento } from '@/features/relacionamento/PaginaRelacionamento';
 import { PaginaEntrar } from '@/features/auth/PaginaEntrar';
 import { PaginaFinanceiro } from '@/features/financeiro/PaginaFinanceiro';
@@ -108,6 +109,14 @@ export const definicaoDeRotas: RouteObject[] = [
             <RotaProtegida permissao="PACIENTE_LER">
               <PaginaRelacionamento />
             </RotaProtegida>
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'campanhas',
+        element: (
+          <RotaProtegida permissao="LEAD_LER">
+            <PaginaCampanhas />
           </RotaProtegida>
         ),
       },

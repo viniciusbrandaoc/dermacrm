@@ -5,13 +5,19 @@ import br.com.dermacrm.procedimentos.controller.ProcedimentosDtos.*;
 import br.com.dermacrm.procedimentos.domain.ModeloTermo;
 import br.com.dermacrm.procedimentos.domain.TermoConsentimento;
 import br.com.dermacrm.procedimentos.service.TermosService;
+import br.com.dermacrm.procedimentos.service.TermosService.ArquivoPdf;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -61,6 +67,17 @@ public class TermosController {
     @Operation(summary = "Termos assinados pelo paciente, com o texto (grava log de acesso)")
     public List<TermoAssinadoDto> listarTermos(@PathVariable UUID pacienteId) {
         return termos.doPaciente(pacienteId).stream().map(TermosController::dto).toList();
+    }
+
+    @GetMapping(path = "/termos/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize("hasAuthority('TERMO_LER')")
+    @Operation(summary = "Baixa o termo assinado em PDF, gerado na hora (grava log de acesso)")
+    public ResponseEntity<byte[]> baixarTermo(@PathVariable UUID id) {
+        ArquivoPdf a = termos.pdf(id);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore()).header(
+                HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(a.nome()).build()
+                        .toString())
+                .body(a.conteudo());
     }
 
     /** O IP vem da conexão (ou do proxy confiável), nunca do corpo da requisição. */

@@ -3,6 +3,7 @@ package br.com.dermacrm.relacionamento.controller;
 import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.relacionamento.domain.OrigemLead;
 import br.com.dermacrm.relacionamento.domain.StatusLead;
+import br.com.dermacrm.relacionamento.domain.StatusRetorno;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -47,5 +48,17 @@ public final class RelacionamentoDtos {
     }
 
     public record NpsResumoDto(double media, long total, List<NpsRespostaDto> recentes) {
+    }
+
+    public record RegraDeRetornoRequest(@NotNull UUID procedimentoId, @NotNull @Min(1) @Max(60) Integer mesesDepois,
+            @NotBlank @Size(max = 300) String mensagem, Boolean ativa) {
+    }
+
+    public record RegraDeRetornoDto(UUID id, UUID procedimentoId, String procedimentoNome, int mesesDepois,
+            String mensagem, boolean ativa) {
+    }
+
+    public record RetornoProgramadoDto(UUID id, UUID pacienteId, UUID procedimentoId, String procedimentoNome,
+            LocalDate dataPrevista, String mensagem, StatusRetorno status, Instant enviadoEm) {
     }
 }

@@ -21,7 +21,7 @@ public class MensagemEnviada extends EntidadeDaClinica {
     }
 
     public enum Tipo {
-        CONFIRMACAO, LEMBRETE, CANCELAMENTO, AVISO_LEAD
+        CONFIRMACAO, LEMBRETE, CANCELAMENTO, AVISO_LEAD, RETORNO
     }
 
     public enum Status {

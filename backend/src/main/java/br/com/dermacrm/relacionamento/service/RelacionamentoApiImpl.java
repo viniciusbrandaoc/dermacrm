@@ -5,6 +5,7 @@ import br.com.dermacrm.relacionamento.RelacionamentoApi;
 import br.com.dermacrm.relacionamento.domain.StatusLead;
 import br.com.dermacrm.relacionamento.repository.LeadRepository;
 import br.com.dermacrm.relacionamento.repository.NpsRepository;
+import br.com.dermacrm.relacionamento.repository.RetornoProgramadoRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -19,10 +20,17 @@ class RelacionamentoApiImpl implements RelacionamentoApi {
 
     private final LeadRepository leads;
     private final NpsRepository nps;
+    private final RetornoProgramadoRepository retornos;
 
-    RelacionamentoApiImpl(LeadRepository leads, NpsRepository nps) {
+    RelacionamentoApiImpl(LeadRepository leads, NpsRepository nps, RetornoProgramadoRepository retornos) {
         this.leads = leads;
         this.nps = nps;
+        this.retornos = retornos;
+    }
+
+    @Override
+    public Optional<RetornoResumo> retorno(UUID id) {
+        return retornos.findById(id).map(r -> new RetornoResumo(r.getId(), r.getPacienteId(), r.getMensagem()));
     }
 
     @Override

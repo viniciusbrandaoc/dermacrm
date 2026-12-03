@@ -4,6 +4,7 @@ import br.com.dermacrm.agenda.AgendamentoCancelado;
 import br.com.dermacrm.agenda.AgendamentoCriado;
 import br.com.dermacrm.agenda.LembreteDevido;
 import br.com.dermacrm.relacionamento.LeadCriado;
+import br.com.dermacrm.relacionamento.RetornoDevido;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
@@ -39,5 +40,10 @@ class OuvintesDeEventos {
     @ApplicationModuleListener
     void aoCriarLead(LeadCriado e) {
         notificacoes.aoCriarLead(e);
+    }
+
+    @ApplicationModuleListener
+    void aoDevidoRetorno(RetornoDevido e) {
+        notificacoes.aoDevidoRetorno(e);
     }
 }

@@ -116,6 +116,7 @@ class PermissoesIT {
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
     static final String ALTERAR_AGENDAMENTO = "{\"versao\":0,\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2031-01-06T13:00:00Z\",\"fim\":\"2031-01-06T13:30:00Z\"}";
     static final String ENTRADA_LISTA_ESPERA = "{\"pacienteId\":\"{paciente}\",\"periodo\":\"QUALQUER\",\"aPartirDe\":\"2040-01-01\"}";
+    static final String REGRA = "{\"procedimentoId\":\"{procedimento}\",\"mesesDepois\":3,\"mensagem\":\"Hora de agendar o seu retorno.\"}";
     static final String LEAD = "{\"nome\":\"Lead Teste\",\"telefone\":\"(61) 96666-0000\",\"origem\":\"SITE\"}";
     static final String PACIENTE = "{\"nome\":\"Paciente X\",\"dataNascimento\":\"1990-01-01\",\"sexo\":\"FEMININO\",\"telefone\":\"(61) 99999-1111\"}";
 
@@ -204,6 +205,13 @@ class PermissoesIT {
                 new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/termos", ASSINATURA, ASSINA_TERMO),
                 new Caso(HttpMethod.GET, "/api/v1/orcamentos", null, LE_ORCAMENTO),
                 new Caso(HttpMethod.GET, "/api/v1/orcamentos/{orcamento}", null, LE_ORCAMENTO),
+                new Caso(HttpMethod.GET, "/api/v1/orcamentos/{orcamento}/pdf", null, LE_ORCAMENTO),
+                new Caso(HttpMethod.GET, "/api/v1/termos/{termo}/pdf", null, LE_TERMO),
+                new Caso(HttpMethod.GET, "/api/v1/campanhas/regras", null, CRM),
+                new Caso(HttpMethod.POST, "/api/v1/campanhas/regras", REGRA, CRM),
+                new Caso(HttpMethod.PUT, "/api/v1/campanhas/regras/{regra}", REGRA, CRM),
+                new Caso(HttpMethod.DELETE, "/api/v1/campanhas/regras/{regraexcluir}", null, CRM),
+                new Caso(HttpMethod.GET, "/api/v1/campanhas/retornos", null, CRM),
                 new Caso(HttpMethod.POST, "/api/v1/orcamentos", ORCAMENTO, EDITA_ORCAMENTO),
                 new Caso(HttpMethod.PUT, "/api/v1/orcamentos/{orcamento}", ORCAMENTO, EDITA_ORCAMENTO),
                 new Caso(HttpMethod.DELETE, "/api/v1/orcamentos/{orcamentoexcluir}", null, EDITA_ORCAMENTO),
@@ -293,6 +301,9 @@ class PermissoesIT {
     String atestadoId;
     String laudoId;
     String pedidoId;
+    String termoId;
+    String regraId;
+    String regraExcluirId;
 
     @BeforeAll
     void preparar() throws Exception {
@@ -302,6 +313,11 @@ class PermissoesIT {
         receitaId = criar(base + "/receitas", RECEITA);
         atestadoId = criar(base + "/atestados", ATESTADO);
         pedidoId = criar(base + "/pedidos-do-titular", PEDIDO_DO_TITULAR);
+        termoId = criar(base + "/termos", ASSINATURA.replace("{modelo}", clinica.modeloTermoId().toString()));
+        regraId = criar("/api/v1/campanhas/regras", REGRA.replace("{procedimento}", clinica.procedimentoId()
+                .toString()));
+        regraExcluirId = criar("/api/v1/campanhas/regras", REGRA.replace("{procedimento}", clinica
+                .procedimentoId().toString()));
         laudoId = com.jayway.jsonpath.JsonPath.read(mvc.post().uri(base + "/laudos").multipart().file(
                 new org.springframework.mock.web.MockMultipartFile("arquivo", "l.pdf", "application/pdf",
                         "%PDF-1.4 teste\n%%EOF".getBytes()))
@@ -320,7 +336,8 @@ class PermissoesIT {
 
     private String uri(Caso c) {
         return c.uri(clinica).replace("{receita}", receitaId).replace("{atestado}", atestadoId).replace("{laudo}",
-                laudoId).replace("{pedido}", pedidoId);
+                laudoId).replace("{pedido}", pedidoId).replace("{termo}", termoId)
+                .replace("{regraexcluir}", regraExcluirId).replace("{regra}", regraId);
     }
 
     static Stream<Arguments> perfilPorCaso() {
