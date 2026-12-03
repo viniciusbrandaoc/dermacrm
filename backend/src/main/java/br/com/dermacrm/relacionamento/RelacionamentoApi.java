@@ -1,6 +1,8 @@
 package br.com.dermacrm.relacionamento;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,4 +20,10 @@ public interface RelacionamentoApi {
     }
 
     ConversaoDeLeads conversaoDeLeads(Instant de, Instant ate);
+
+    /**
+     * Exportação dos dados do titular (LGPD art. 18): seções nomeadas com as linhas do paciente na clínica atual,
+     * sem arquivos binários.
+     */
+    Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId);
 }

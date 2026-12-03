@@ -55,4 +55,10 @@ public interface ProcedimentosApi {
 
     /** Marca os pacotes como pagos. Idempotente: pacote já pago ou de outra clínica é ignorado. */
     void marcarPacotesPagos(Collection<UUID> pacoteIds, Instant pagoEm);
+
+    /**
+     * Exportação dos dados do titular (LGPD art. 18): seções nomeadas com as linhas do paciente na clínica atual,
+     * sem arquivos binários.
+     */
+    Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId);
 }

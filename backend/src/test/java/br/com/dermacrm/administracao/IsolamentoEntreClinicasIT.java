@@ -194,6 +194,24 @@ class IsolamentoEntreClinicasIT {
     }
 
     @Test
+    void exportacaoEPedidosDoTitularDeOutraClinicaDevolvem404() {
+        String token = a.token(ADMINISTRADOR);
+        assertThat(get("/api/v1/pacientes/" + b.pacienteId() + "/exportacao", token)).hasStatus(404);
+        assertThat(get("/api/v1/pacientes/" + b.pacienteId() + "/pedidos-do-titular", a.token(RECEPCAO)))
+                .hasStatus(404);
+        Integer exportacoes = jdbcExportacoes(b);
+        assertThat(exportacoes).as("nada foi gravado no log da clínica B").isZero();
+    }
+
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    private Integer jdbcExportacoes(ClinicaDeTeste clinica) {
+        return jdbc.queryForObject("select count(*) from log_acesso where clinica_id = ? and acao = 'EXPORTACAO'",
+                Integer.class, clinica.id());
+    }
+
+    @Test
     void leadsEMensagensNaoCruzamClinicas() {
         String leadDeA = a.leadId().toString();
         assertThat(get("/api/v1/leads", a.token(RECEPCAO))).bodyText().contains(leadDeA);

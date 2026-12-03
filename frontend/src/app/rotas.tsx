@@ -10,6 +10,7 @@ import { PaginaParametros } from '@/features/admin/PaginaParametros';
 import { PaginaSalas } from '@/features/admin/PaginaSalas';
 import { PaginaUnidades } from '@/features/admin/PaginaUnidades';
 import { PaginaUsuarios } from '@/features/admin/PaginaUsuarios';
+import { PaginaLgpd } from '@/features/lgpd/PaginaLgpd';
 import { PaginaLeads } from '@/features/leads/PaginaLeads';
 import { PaginaMensagens } from '@/features/mensagens/PaginaMensagens';
 import { PaginaRelacionamento } from '@/features/relacionamento/PaginaRelacionamento';
@@ -155,6 +156,14 @@ export const definicaoDeRotas: RouteObject[] = [
         element: (
           <RotaProtegida permissao="PARAMETRO_LER">
             <PaginaParametros />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'admin/lgpd',
+        element: (
+          <RotaProtegida permissao="LGPD_ADMINISTRAR">
+            <PaginaLgpd />
           </RotaProtegida>
         ),
       },

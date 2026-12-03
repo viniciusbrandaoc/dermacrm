@@ -1,9 +1,13 @@
 package br.com.dermacrm.relacionamento.service;
 
+import br.com.dermacrm.compartilhado.dominio.LinhaDeExportacao;
 import br.com.dermacrm.relacionamento.RelacionamentoApi;
 import br.com.dermacrm.relacionamento.domain.StatusLead;
 import br.com.dermacrm.relacionamento.repository.LeadRepository;
+import br.com.dermacrm.relacionamento.repository.NpsRepository;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -14,9 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 class RelacionamentoApiImpl implements RelacionamentoApi {
 
     private final LeadRepository leads;
+    private final NpsRepository nps;
 
-    RelacionamentoApiImpl(LeadRepository leads) {
+    RelacionamentoApiImpl(LeadRepository leads, NpsRepository nps) {
         this.leads = leads;
+        this.nps = nps;
     }
 
     @Override
@@ -29,5 +35,12 @@ class RelacionamentoApiImpl implements RelacionamentoApi {
     public ConversaoDeLeads conversaoDeLeads(Instant de, Instant ate) {
         return new ConversaoDeLeads(leads.criadosNoPeriodo(de, ate), leads.criadosNoPeriodoComStatus(de, ate,
                 StatusLead.CONVERTIDO));
+    }
+
+    @Override
+    public Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId) {
+        var respostas = nps.doPaciente(pacienteId).stream().map(n -> LinhaDeExportacao.de("id", n.getId(), "nota", n
+                .getNota(), "comentario", n.getComentario(), "respondidoEm", n.getCriadoEm())).toList();
+        return Map.of("nps", respostas);
     }
 }

@@ -3,14 +3,17 @@ package br.com.dermacrm.agenda.service;
 import br.com.dermacrm.agenda.AgendaApi;
 import br.com.dermacrm.agenda.domain.StatusAgendamento;
 import br.com.dermacrm.agenda.repository.AgendamentoRepository;
+import br.com.dermacrm.compartilhado.dominio.LinhaDeExportacao;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,5 +62,16 @@ class AgendaApiImpl implements AgendaApi {
                         .count(),
                 realizadosPorPaciente.size(),
                 realizadosPorPaciente.values().stream().filter(n -> n >= 2).count(), ativosPorDia);
+    }
+
+    @Override
+    public Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId) {
+        var linhas = agendamentos.doPaciente(pacienteId, PageRequest.of(0, 5000)).stream().map(a -> LinhaDeExportacao
+                .de("id", a.getId(), "tipo", a.getTipo(), "status", a.getStatus(), "inicio", a.getInicio(), "fim", a
+                        .getFim(), "observacoes", a.getObservacoes(), "motivoCancelamento",
+                        a
+                                .getMotivoCancelamento()))
+                .toList();
+        return Map.of("agendamentos", linhas);
     }
 }

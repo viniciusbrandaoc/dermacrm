@@ -1,6 +1,43 @@
 {
   "components" : {
     "schemas" : {
+      "Acesso" : {
+        "properties" : {
+          "acao" : {
+            "enum" : [ "LEITURA", "CRIACAO", "ALTERACAO", "EXCLUSAO", "EXPORTACAO" ],
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "ip" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          },
+          "recurso" : {
+            "type" : "string"
+          },
+          "usuarioId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "usuarioNome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AgendamentoDto" : {
         "properties" : {
           "equipamentoId" : {
@@ -1806,6 +1843,26 @@
         "required" : [ "itens", "pacienteId", "validade" ],
         "type" : "object"
       },
+      "Orfao" : {
+        "properties" : {
+          "chave" : {
+            "type" : "string"
+          },
+          "modificadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tamanhoBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "PacienteDoProntuarioDto" : {
         "properties" : {
           "alergias" : {
@@ -2145,6 +2202,29 @@
         },
         "type" : "object"
       },
+      "PaginaAcesso" : {
+        "properties" : {
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Acesso"
+            },
+            "type" : "array"
+          },
+          "pagina" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tamanho" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "PaginaPacienteResumoDto" : {
         "properties" : {
           "itens" : {
@@ -2255,6 +2335,56 @@
         "required" : [ "valor" ],
         "type" : "object"
       },
+      "PedidoDto" : {
+        "properties" : {
+          "atendidoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "campo" : {
+            "enum" : [ "NOME", "NOME_SOCIAL", "DATA_NASCIMENTO", "SEXO", "CPF", "TELEFONE", "EMAIL", "ENDERECO", "ALERGIAS", "CONVENIO", "OUTRO" ],
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "motivoRecusa" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ABERTO", "ATENDIDO", "RECUSADO" ],
+            "type" : "string"
+          },
+          "valorPedido" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PedidoRequest" : {
+        "properties" : {
+          "campo" : {
+            "enum" : [ "NOME", "NOME_SOCIAL", "DATA_NASCIMENTO", "SEXO", "CPF", "TELEFONE", "EMAIL", "ENDERECO", "ALERGIAS", "CONVENIO", "OUTRO" ],
+            "type" : "string"
+          },
+          "valorPedido" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "campo", "valorPedido" ],
+        "type" : "object"
+      },
       "PercentualRequest" : {
         "properties" : {
           "percentual" : {
@@ -2277,7 +2407,7 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA" ],
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA", "LGPD_EXPORTAR", "LGPD_ADMINISTRAR" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2509,6 +2639,17 @@
         },
         "type" : "object"
       },
+      "RecusaRequest" : {
+        "properties" : {
+          "motivo" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "motivo" ],
+        "type" : "object"
+      },
       "RedefinirSenhaRequest" : {
         "properties" : {
           "novaSenha" : {
@@ -2561,6 +2702,32 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "RemocaoDto" : {
+        "properties" : {
+          "removidos" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RemocaoRequest" : {
+        "properties" : {
+          "chaves" : {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "confirmo" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "chaves" ],
         "type" : "object"
       },
       "RespostaSimuladaRequest" : {
@@ -2812,7 +2979,7 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA" ],
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA", "LGPD_EXPORTAR", "LGPD_ADMINISTRAR" ],
               "type" : "string"
             },
             "type" : "array",
@@ -4290,6 +4457,119 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/lgpd/arquivos-orfaos" : {
+      "get" : {
+        "operationId" : "listarArquivosOrfaos",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Orfao"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lista os arquivos do bucket sem registro no banco (não apaga nada)",
+        "tags" : [ "LGPD" ]
+      }
+    },
+    "/api/v1/lgpd/arquivos-orfaos/remocao" : {
+      "post" : {
+        "operationId" : "removerArquivosOrfaos",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RemocaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RemocaoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Apaga os arquivos órfãos escolhidos; exige confirmo=true e grava auditoria",
+        "tags" : [ "LGPD" ]
+      }
+    },
+    "/api/v1/lgpd/relatorio-dpo" : {
+      "get" : {
+        "operationId" : "relatorioDoDpo",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "pacienteId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "de",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ate",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pagina",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tamanho",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaAcesso"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Quem acessou o prontuário, por paciente e período (padrão: últimos 30 dias)",
+        "tags" : [ "LGPD" ]
+      }
+    },
     "/api/v1/lista-espera" : {
       "get" : {
         "operationId" : "listarListaDeEspera",
@@ -5117,6 +5397,35 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/pacientes/{pacienteId}/exportacao" : {
+      "get" : {
+        "operationId" : "exportarDadosDoTitular",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : { },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Baixa em JSON todos os dados do titular (sem arquivos binários) e grava log_acesso",
+        "tags" : [ "LGPD" ]
+      }
+    },
     "/api/v1/pacientes/{pacienteId}/historico-agenda" : {
       "get" : {
         "operationId" : "historicoDeAgendaDoPaciente",
@@ -5327,6 +5636,155 @@
         },
         "summary" : "Vende um pacote de sessões ao paciente",
         "tags" : [ "Pacotes" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/pedidos-do-titular" : {
+      "get" : {
+        "operationId" : "listarPedidosDoTitular",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PedidoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pedidos de correção cadastral do titular",
+        "tags" : [ "LGPD" ]
+      },
+      "post" : {
+        "operationId" : "registrarPedidoDoTitular",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PedidoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registra o pedido de correção feito pelo titular",
+        "tags" : [ "LGPD" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/pedidos-do-titular/{pedidoId}/atendimento" : {
+      "post" : {
+        "operationId" : "atenderPedidoDoTitular",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "pedidoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PedidoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Marca o pedido como atendido (a mudança já foi feita na edição do paciente)",
+        "tags" : [ "LGPD" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/pedidos-do-titular/{pedidoId}/recusa" : {
+      "post" : {
+        "operationId" : "recusarPedidoDoTitular",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "pedidoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecusaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PedidoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Recusa o pedido, com motivo",
+        "tags" : [ "LGPD" ]
       }
     },
     "/api/v1/pacientes/{pacienteId}/produtos-aplicados" : {

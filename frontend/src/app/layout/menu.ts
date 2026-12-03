@@ -10,6 +10,7 @@ import {
   Syringe,
   Wallet,
   ScrollText,
+  ShieldCheck,
   Settings,
   Stethoscope,
   Users,
@@ -55,4 +56,5 @@ export const ITENS_DO_MENU: ItemDoMenu[] = [
   { para: '/admin/usuarios', rotulo: 'Usuários', icone: Users, permissao: 'USUARIO_LER' },
   { para: '/admin/parametros', rotulo: 'Parâmetros', icone: Settings, permissao: 'PARAMETRO_LER' },
   { para: '/admin/auditoria', rotulo: 'Auditoria', icone: ScrollText, permissao: 'AUDITORIA_LER' },
+  { para: '/admin/lgpd', rotulo: 'LGPD', icone: ShieldCheck, permissao: 'LGPD_ADMINISTRAR' },
 ];

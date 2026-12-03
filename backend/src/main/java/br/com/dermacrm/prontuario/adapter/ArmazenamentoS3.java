@@ -80,6 +80,19 @@ class ArmazenamentoS3 implements ArmazenamentoDeArquivos {
         return cliente.getObjectAsBytes(r -> r.bucket(props.bucket()).key(chave)).asByteArray();
     }
 
+    @Override
+    public java.util.List<Objeto> listar(String prefixo) {
+        var objetos = new java.util.ArrayList<Objeto>();
+        cliente.listObjectsV2Paginator(r -> r.bucket(props.bucket()).prefix(prefixo)).contents().forEach(
+                o -> objetos.add(new Objeto(o.key(), o.size(), o.lastModified())));
+        return objetos;
+    }
+
+    @Override
+    public void remover(String chave) {
+        cliente.deleteObject(r -> r.bucket(props.bucket()).key(chave));
+    }
+
     /** Só em teste e no local: cria o bucket privado se faltar. Em produção ele vem do Terraform. */
     private void garantirBucket() {
         if (!props.criarBucket() || bucketConferido) {

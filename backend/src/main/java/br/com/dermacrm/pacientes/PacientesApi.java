@@ -49,4 +49,10 @@ public interface PacientesApi {
 
     /** Pacientes ativos da clínica atual, em ordem de nome (seed e listas curtas). */
     List<PacienteResumo> ativos(int limite);
+
+    /**
+     * Exportação dos dados do titular (LGPD art. 18): seções nomeadas com as linhas do paciente na clínica atual,
+     * sem arquivos binários.
+     */
+    Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId);
 }

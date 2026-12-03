@@ -14,4 +14,13 @@ public interface ArmazenamentoDeArquivos {
     String urlDeDownload(String chave, String nomeDoArquivo, String tipoConteudo);
 
     byte[] ler(String chave);
+
+    /** Objeto do bucket como a listagem o vê. */
+    record Objeto(String chave, long tamanhoBytes, java.time.Instant modificadoEm) {
+    }
+
+    /** Todos os objetos cuja chave começa com o prefixo. */
+    java.util.List<Objeto> listar(String prefixo);
+
+    void remover(String chave);
 }
