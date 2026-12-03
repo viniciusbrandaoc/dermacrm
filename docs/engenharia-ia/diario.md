@@ -72,3 +72,20 @@ Decisões, erros do agente e como o harness foi ajustado depois de cada um. Quan
 **O que o harness segurou:** ver `harness.md`, seção de hoje.
 
 **O que aprendi:** o paralelismo funcionou porque o contrato e as migrations tinham dono; o que mais custou foi integrar (contrato OpenAPI regenerado, ordem das migrations). Os testes mínimos (permissão por perfil e isolamento) foram suficientes para o auditor achar o resto; sem eles o risco seria maior.
+
+## 2026-12-03, fechamento da entrega
+
+**Pedido do dono:** deixar o site pronto para o professor testar pelo navegador, com o design do canvas e a paleta CEUB, o material da demo e um endereço público.
+
+**O que entrou:** Resilience4j nos adaptadores (#14); roteiro, capturas e vídeos da demo (#15); correções dos revisores e ADR 013 (#16); o design do canvas aplicado ao frontend (#17); capturas e vídeos regravados com o design novo (#18). O `/verificar` fechou verde.
+
+**Decisões:** a parte do design que não tem dado na API (seletor de unidade, alertas, ocupação por sala) ficou de fora para não mostrar número inventado. A demo pública vai por Quick Tunnel da Cloudflare apontando para a produção local, porque um subdomínio do UPick exporia os cookies do domínio pai daquele produto. O túnel com nome criado no caminho foi apagado com as credenciais.
+
+**Erros do agente e ajuste:**
+* `pkill -f` com o padrão na própria linha de comando matou o shell do agente duas vezes. Virou regra: `pgrep -f "padrã[o]"`.
+* A guarda bloqueou comandos com push e `main` juntos (por exemplo, `git log origin/main` depois do push). Ajuste: push sempre num comando separado.
+* O build da API no Docker travou no `dependency:go-offline` por mais de uma hora e o agente demorou a perceber, porque o build rodava com `-q`. Ajuste: build longo com `--progress plain` e checagem do processo antes de esperar; saída usada foi compilar o jar no host.
+* O merge pelo `gh` continua negado pela permissão do Claude Code; o dono faz os merges.
+
+**O que aprendi:** conferir as capturas antes do PR pegou dois defeitos que os testes não pegam (lista vazia e menu curto). Vale manter a conferência visual no fim de toda mudança de interface.
+
