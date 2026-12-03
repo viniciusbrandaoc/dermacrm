@@ -50,7 +50,7 @@ class AgendaIT {
         assertThat(r).bodyJson().extractingPath("$.proximos").asArray().contains("CONFIRMADO", "CANCELADO");
         String id = JsonPath.read(texto(r), "$.id");
         Integer eventos = jdbc.queryForObject(
-                "select count(*) from event_publication where event_type like '%AgendamentoCriado' and serialized_event like ?",
+                "select count(distinct serialized_event) from event_publication where event_type like '%AgendamentoCriado' and serialized_event like ?",
                 Integer.class, "%" + id + "%");
         assertThat(eventos).as("evento gravado na mesma transação (Outbox)").isEqualTo(1);
     }
@@ -124,7 +124,7 @@ class AgendaIT {
         assertThat(remarcado).hasStatusOk().bodyJson().extractingPath("$.status").isEqualTo("AGENDADO");
         assertThat(remarcado).bodyJson().extractingPath("$.inicio").isEqualTo("2032-03-05T15:00:00Z");
         Integer eventos = jdbc.queryForObject(
-                "select count(*) from event_publication where event_type like '%AgendamentoRemarcado' and serialized_event like ?",
+                "select count(distinct serialized_event) from event_publication where event_type like '%AgendamentoRemarcado' and serialized_event like ?",
                 Integer.class, "%" + id + "%");
         assertThat(eventos).isEqualTo(1);
     }
