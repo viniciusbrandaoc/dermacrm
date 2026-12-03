@@ -60,9 +60,9 @@ public class PacotesController {
 
     @PostMapping("/pacotes/{id}/cancelamento")
     @PreAuthorize("hasAuthority('PACOTE_VENDER')")
-    @Operation(summary = "Cancela o pacote (o registro fica, com situação CANCELADO)")
-    public PacoteDto cancelarPacote(@PathVariable UUID id) {
-        return dtos(List.of(pacotes.cancelar(id))).getFirst();
+    @Operation(summary = "Cancela o pacote com motivo (o registro fica, com situação CANCELADO)")
+    public PacoteDto cancelarPacote(@PathVariable UUID id, @Valid @RequestBody CancelamentoDePacoteRequest r) {
+        return dtos(List.of(pacotes.cancelar(id, UsuarioAtual.obrigatorio().id(), r.motivo()))).getFirst();
     }
 
     @GetMapping("/pacientes/{pacienteId}/produtos-aplicados")
@@ -89,7 +89,7 @@ public class PacotesController {
         return lista.stream().map(p -> new PacoteDto(p.getId(), p.getPacienteId(), p.getProcedimentoId(), nomes.get(p
                 .getProcedimentoId()), p.getQuantidade(), p.getSessoesUsadas(), p.saldo(), p.getValorTotal(), p
                         .getValidade(),
-                p.status(hoje), p.getPagoEm(), p.getCriadoEm())).toList();
+                p.status(hoje), p.getPagoEm(), p.getMotivoCancelamento(), p.getCriadoEm())).toList();
     }
 
     private List<AplicacaoProdutoDto> aplicacoesDto(List<AplicacaoProduto> lista) {

@@ -42,9 +42,12 @@ public final class ProcedimentosDtos {
             @NotNull LocalDate validade) {
     }
 
+    public record CancelamentoDePacoteRequest(@NotBlank @Size(max = 500) String motivo) {
+    }
+
     public record PacoteDto(UUID id, UUID pacienteId, UUID procedimentoId, String procedimentoNome, int quantidade,
             int sessoesUsadas, int saldo, BigDecimal valorTotal, LocalDate validade, StatusPacote status,
-            Instant pagoEm, Instant criadoEm) {
+            Instant pagoEm, String motivoCancelamento, Instant criadoEm) {
     }
 
     public record AplicacaoProdutoRequest(@NotNull UUID produtoId, @NotBlank @Size(max = 60) String lote,

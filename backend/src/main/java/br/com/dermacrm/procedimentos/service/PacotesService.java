@@ -100,12 +100,12 @@ public class PacotesService implements ProcedimentosApi {
         return pacotes.save(new Pacote(pacienteId, procedimentoId, quantidade, valorTotal, validade));
     }
 
-    public Pacote cancelar(UUID id) {
+    public Pacote cancelar(UUID id, UUID por, String motivo) {
         Pacote p = pacotes.findById(id).orElseThrow(() -> new Erros.NaoEncontrado("Pacote"));
         if (p.getCanceladoEm() != null) {
             throw new Erros.RegraViolada("pacote-cancelado", "O pacote já está cancelado.");
         }
-        p.cancelar();
+        p.cancelar(por, motivo);
         return p;
     }
 
@@ -114,6 +114,19 @@ public class PacotesService implements ProcedimentosApi {
     public void exigirProcedimentoAtivo(UUID procedimentoId) {
         procedimentos.findById(procedimentoId).filter(p -> p.isAtivo()).orElseThrow(() -> new Erros.RegraViolada(
                 "procedimento-inexistente", "Procedimento não encontrado ou desativado."));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void exigirPacoteValidoEm(UUID pacoteId, Instant inicio) {
+        Pacote p = pacotes.findById(pacoteId).orElseThrow(() -> new Erros.RegraViolada("pacote-inexistente",
+                "Pacote não encontrado."));
+        switch (p.status(inicio.atZone(FUSO).toLocalDate())) {
+            case CANCELADO -> throw new Erros.RegraViolada("pacote-cancelado", "O pacote está cancelado.");
+            case VENCIDO -> throw new Erros.RegraViolada("pacote-vencido", "O pacote vence antes deste atendimento.");
+            default -> {
+            }
+        }
     }
 
     @Override

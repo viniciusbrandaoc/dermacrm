@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { simularApi } from '@/test/apiFalsa';
 import { logarComo } from '@/test/fabricas';
 import { renderizar } from '@/test/utils';
@@ -153,7 +153,6 @@ describe('procedimentos, produtos e modelos de termo', () => {
 
 describe('pacotes e termos do paciente', () => {
   let restaurar = () => {};
-  beforeEach(() => vi.spyOn(window, 'confirm').mockReturnValue(true));
   afterEach(() => {
     restaurar();
     vi.restoreAllMocks();
@@ -181,8 +180,13 @@ describe('pacotes e termos do paciente', () => {
 
     const u = userEvent.setup();
     await u.click(screen.getByRole('button', { name: /Cancelar pacote de Peeling/ }));
+    await u.click(screen.getByRole('button', { name: 'Confirmar cancelamento' }));
+    expect(await screen.findByText('Informe o motivo')).toBeInTheDocument();
+    await u.type(screen.getByLabelText('Motivo do cancelamento'), 'Desistência');
+    await u.click(screen.getByRole('button', { name: 'Confirmar cancelamento' }));
     await waitFor(() => expect(chamadas).toHaveLength(1));
     expect(chamadas[0]?.url).toBe('/api/v1/pacotes/pc1/cancelamento');
+    expect(chamadas[0]?.corpo).toEqual({ motivo: 'Desistência' });
 
     await u.click(screen.getByRole('button', { name: 'Vender pacote' }));
     await u.click(screen.getByRole('button', { name: 'Vender' }));
@@ -221,8 +225,21 @@ describe('pacotes e termos do paciente', () => {
     expect(screen.queryByText('Produtos aplicados')).not.toBeInTheDocument();
   });
 
-  it('colhe a assinatura exigindo nome e aceite, e mostra o termo assinado', async () => {
+  it('recepção só colhe assinatura: não pede nem mostra os termos assinados', async () => {
     logarComo(['TERMO_ASSINAR'], ['RECEPCAO']);
+    const urls: string[] = [];
+    restaurar = simularApi((c) => {
+      urls.push(c.url ?? '');
+      return { status: 200, data: [] };
+    });
+    renderizar(<TermosDoPaciente pacienteId="p1" />);
+    expect(await screen.findByRole('button', { name: 'Colher assinatura' })).toBeInTheDocument();
+    expect(screen.getByText(/não aparecem para o seu perfil/)).toBeInTheDocument();
+    expect(urls.some((u) => u.endsWith('/termos'))).toBe(false);
+  });
+
+  it('colhe a assinatura exigindo nome e aceite, e mostra o termo assinado', async () => {
+    logarComo(['TERMO_ASSINAR', 'TERMO_LER'], ['DERMATOLOGISTA']);
     const chamadas: Chamada[] = [];
     restaurar = api(
       {

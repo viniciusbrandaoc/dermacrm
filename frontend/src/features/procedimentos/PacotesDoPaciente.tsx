@@ -58,17 +58,9 @@ type DadosAplicacao = z.infer<typeof esquemaAplicacao>;
 export function PacotesDoPaciente({ pacienteId }: { pacienteId: string }) {
   const podeVender = useSessao((s) => s.pode('PACOTE_VENDER'));
   const podeRegistrar = useSessao((s) => s.pode('PROCEDIMENTO_REGISTRAR'));
-  const queryClient = useQueryClient();
   const consulta = useQuery(listarPacotesOptions({ path: { pacienteId } }));
   const [vendendo, setVendendo] = useState(false);
-  const cancelar = useMutation({
-    ...cancelarPacoteMutation(),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ predicate: dosPacotes });
-      toast.success('Pacote cancelado');
-    },
-    onError: (e) => toast.error(mensagemDeErro(e)),
-  });
+  const [cancelando, setCancelando] = useState<{ id: string; nome: string } | null>(null);
   return (
     <div className="space-y-8">
       <div>
@@ -111,12 +103,8 @@ export function PacotesDoPaciente({ pacienteId }: { pacienteId: string }) {
                         <Button
                           variant="ghost"
                           size="sm"
-                          disabled={cancelar.isPending}
                           aria-label={`Cancelar pacote de ${p.procedimentoNome}`}
-                          onClick={() => {
-                            if (window.confirm('Cancelar este pacote? O registro permanece no histórico.'))
-                              cancelar.mutate({ path: { id: p.id ?? '' } });
-                          }}
+                          onClick={() => setCancelando({ id: p.id ?? '', nome: p.procedimentoNome ?? '' })}
                         >
                           Cancelar
                         </Button>
@@ -130,6 +118,14 @@ export function PacotesDoPaciente({ pacienteId }: { pacienteId: string }) {
         </ListaComEstados>
       </div>
       {podeRegistrar && <ProdutosAplicados pacienteId={pacienteId} />}
+      <Dialog open={cancelando !== null} onOpenChange={(aberto) => !aberto && setCancelando(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancelar pacote de {cancelando?.nome}</DialogTitle>
+          </DialogHeader>
+          {cancelando && <FormularioCancelamento id={cancelando.id} aoSalvar={() => setCancelando(null)} />}
+        </DialogContent>
+      </Dialog>
       <Dialog open={vendendo} onOpenChange={setVendendo}>
         <DialogContent>
           <DialogHeader>
@@ -139,6 +135,45 @@ export function PacotesDoPaciente({ pacienteId }: { pacienteId: string }) {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function FormularioCancelamento({ id, aoSalvar }: { id: string; aoSalvar: () => void }) {
+  const queryClient = useQueryClient();
+  const form = useForm<{ motivo: string }>({
+    resolver: zodResolver(z.object({ motivo: z.string().trim().min(3, 'Informe o motivo').max(500) })),
+    defaultValues: { motivo: '' },
+  });
+  const cancelar = useMutation({
+    ...cancelarPacoteMutation(),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ predicate: dosPacotes });
+      toast.success('Pacote cancelado');
+      aoSalvar();
+    },
+  });
+  return (
+    <form
+      noValidate
+      className="space-y-3"
+      onSubmit={form.handleSubmit((d) => cancelar.mutate({ path: { id }, body: d }))}
+    >
+      <p className="text-muted-foreground text-sm">O registro permanece no histórico, com o motivo.</p>
+      {cancelar.error && (
+        <p role="alert" className="text-destructive text-sm">
+          {mensagemDeErro(cancelar.error)}
+        </p>
+      )}
+      <CampoTexto
+        id="motivoCancelamento"
+        rotulo="Motivo do cancelamento"
+        erro={form.formState.errors.motivo?.message}
+        {...form.register('motivo')}
+      />
+      <Button type="submit" className="w-full" disabled={cancelar.isPending}>
+        Confirmar cancelamento
+      </Button>
+    </form>
   );
 }
 

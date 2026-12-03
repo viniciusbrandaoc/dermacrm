@@ -115,6 +115,9 @@ public class AgendaService {
         exigirHorarioLivre(id, d);
         boolean remarcou = regra(() -> a.alterar(d.profissionalId(), d.salaId(), d.equipamentoId(), d.tipo(), d
                 .inicio(), d.fim(), d.observacoes()));
+        if (remarcou && a.getPacoteId() != null) {
+            procedimentos.exigirPacoteValidoEm(a.getPacoteId(), a.getInicio());
+        }
         gravar(a);
         if (remarcou) {
             eventos.publishEvent(new AgendamentoRemarcado(a.getId(), a.getClinicaId(), a.getPacienteId(), a

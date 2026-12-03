@@ -30,6 +30,10 @@ public class Pacote extends EntidadeDaClinica {
     private Instant canceladoEm;
     @Column(name = "pago_em")
     private Instant pagoEm;
+    @Column(name = "cancelado_por")
+    private UUID canceladoPor;
+    @Column(name = "motivo_cancelamento")
+    private String motivoCancelamento;
 
     protected Pacote() {
     }
@@ -71,9 +75,11 @@ public class Pacote extends EntidadeDaClinica {
         sessoesUsadas--;
     }
 
-    public void cancelar() {
+    public void cancelar(UUID por, String motivo) {
         if (canceladoEm == null) {
             canceladoEm = Instant.now();
+            canceladoPor = por;
+            motivoCancelamento = motivo.trim();
         }
     }
 
@@ -109,6 +115,12 @@ public class Pacote extends EntidadeDaClinica {
     }
     public LocalDate getValidade() {
         return validade;
+    }
+    public String getMotivoCancelamento() {
+        return motivoCancelamento;
+    }
+    public UUID getCanceladoPor() {
+        return canceladoPor;
     }
     public Instant getCanceladoEm() {
         return canceladoEm;

@@ -124,9 +124,11 @@ class IsolamentoEntreClinicasIT {
         assertThat(get("/api/v1/modelos-termo", b.token(RECEPCAO))).bodyText().doesNotContain(a.modeloTermoId()
                 .toString());
         assertThat(get("/api/v1/pacientes/" + a.pacienteId() + "/pacotes", b.token(RECEPCAO))).hasStatus(404);
-        assertThat(get("/api/v1/pacientes/" + a.pacienteId() + "/termos", b.token(RECEPCAO))).hasStatus(404);
+        assertThat(get("/api/v1/pacientes/" + a.pacienteId() + "/termos", b.token(Perfil.DERMATOLOGISTA)))
+                .hasStatus(404);
         assertThat(mvc.post().uri("/api/v1/pacotes/" + a.pacoteId() + "/cancelamento").header("Authorization",
-                "Bearer " + b.token(RECEPCAO))).hasStatus(404);
+                "Bearer " + b.token(RECEPCAO)).contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\"x\"}"))
+                .hasStatus(404);
         assertThat(mvc.put().uri("/api/v1/procedimentos/" + procedimentoDeA).header("Authorization", "Bearer " + b
                 .token(Perfil.DERMATOLOGISTA)).contentType(MediaType.APPLICATION_JSON).content(
                         "{\"nome\":\"Invadido\",\"categoria\":\"CLINICO\",\"duracaoMinutos\":10,\"preco\":1}"))

@@ -57,8 +57,8 @@ public class TermosController {
     }
 
     @GetMapping("/pacientes/{pacienteId}/termos")
-    @PreAuthorize("hasAuthority('TERMO_ASSINAR')")
-    @Operation(summary = "Termos assinados pelo paciente (grava log de acesso)")
+    @PreAuthorize("hasAuthority('TERMO_LER')")
+    @Operation(summary = "Termos assinados pelo paciente, com o texto (grava log de acesso)")
     public List<TermoAssinadoDto> listarTermos(@PathVariable UUID pacienteId) {
         return termos.doPaciente(pacienteId).stream().map(TermosController::dto).toList();
     }
