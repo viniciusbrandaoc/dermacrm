@@ -45,6 +45,7 @@ describe('campanhas de retorno', () => {
 
     const u = userEvent.setup();
     await u.click(screen.getByRole('button', { name: 'Nova regra' }));
+    expect(screen.getByText('Não escreva informação clínica.')).toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(await screen.findByText('Escolha o procedimento')).toBeInTheDocument();
     expect(screen.getByText('Escreva a mensagem')).toBeInTheDocument();

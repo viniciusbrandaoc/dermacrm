@@ -255,9 +255,12 @@ function FormularioRegra({ regra, aoSalvar }: { regra?: RegraDeRetornoDto; aoSal
           rows={3}
           className={classeTextarea}
           aria-invalid={!!er.mensagem}
-          aria-describedby={er.mensagem ? 'mensagem-erro' : undefined}
+          aria-describedby={er.mensagem ? 'mensagem-erro mensagem-ajuda' : 'mensagem-ajuda'}
           {...form.register('mensagem')}
         />
+        <p id="mensagem-ajuda" className="text-muted-foreground text-xs">
+          Não escreva informação clínica.
+        </p>
       </Campo>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" {...form.register('ativa')} />
