@@ -14,6 +14,8 @@ Uma linha por fase, preenchida durante o trabalho (comando `/registrar`). Tempos
 | 4 Procedimentos, pacotes e termos (PR #9) | n/d | 0,3 h (08:58 a 09:17) | 1 de 5 | 1 | 5 | n/d | n/d | n/d | n/d | 0 alto; 3 médios e 2 baixos corrigidos | n/a | verde | n/d |
 | 5 a 7 CRM, financeiro e painel (PR #11) | n/d | 0,5 h (09:16 a 09:47) | 3 de 5 | 1 | 7 | n/d | n/d | n/d | n/d | fase 6: 1 alto corrigido; fase 5: achados corrigidos (6 itens no commit) | n/a | pendente | n/d |
 | 9 Hospedagem e operação (PR #10) | n/d | 1 h (08:48 a 09:59) | 1 de 5 | 1 | 4 | n/d | n/d | 1 (Trivy) | n/d | 1 alto e 1 médio corrigidos, baixos de HSTS e CSP | n/a | pendente | n/d |
+| 8 e 10 LGPD, documentação e pendências (PR #12) | n/d | 1,5 h | 2 de 5 | 1 | 6 | n/d | n/d | 2 (push forçado; push e main no mesmo comando) | n/d | 2 altos corrigidos (exportação pelo administrador; anonimização de lead perdido) | n/a | verde | n/d |
+| Fechamento: Resilience4j, demo, revisores, design e capturas (PRs #13 a #18) | n/d | 4 h | 1 com 3 agentes | 6 | 4 | n/d | n/d | 1 (push e main no mesmo comando) | 2 (build Docker travado; push grande com HTTP 408) | aprovado com ressalvas, corrigidas no #16 | aprovado com ressalvas, ADR 013 | verde (1 falha de rede do Maven, reexecutada) | n/d |
 
 ## Fase 0: o que cada sensor pegou
 
@@ -122,3 +124,16 @@ Cinco implementadores trabalharam em worktrees separadas no mesmo dia, por pedid
 | 10 | Prettier no CI | Arquivo de cabeçalhos do nginx fora do padrão | Formatado |
 
 Testes ao fim do dia: 719 execuções no backend (`./mvnw verify` na integração das fases 5 a 7) e 118 no frontend.
+
+## Fechamento da entrega: o que cada sensor pegou
+
+| # | Sensor | O que pegou | Correção |
+|---|---|---|---|
+| 1 | `revisor-seguranca` na `main` final | Administrador criava cobrança e editava orçamento; webhook sem limite próprio | Permissões do financeiro só no perfil Financeiro; limite de 30 por minuto por IP no webhook (#16) |
+| 2 | Log de integração | `evento_processado` gravado com `clinica_id` nulo: `LeadCriado` publicado antes do flush | `saveAndFlush` no lead e no termo; teste em `RelacionamentoIT` (#16) |
+| 3 | `revisor-arquitetura` | Divergências do documento espalhadas (cache, DLQ, Outbox) | ADR 013 reúne todas (#16) |
+| 4 | e2e local | 429 no login com dois sistemas logando ao mesmo tempo | Rodar o e2e sozinho com `LIMITE_LOGIN=60` |
+| 5 | Prettier | Formatou o `seguranca.inc` do nginx e quebrou a CSP | Arquivo restaurado e no `.prettierignore` |
+| 6 | Conferência visual das capturas | Lista de pacientes capturada carregando; coluna do menu curta nas páginas longas | Captura espera a tabela; coluna do menu com altura total (#18) |
+
+Testes no fim do dia (`/verificar` na `main`): 834 no backend com 93% de cobertura, 126 no frontend com 83%, e2e com axe 18 de 18.
