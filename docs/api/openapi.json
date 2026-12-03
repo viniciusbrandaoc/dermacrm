@@ -984,6 +984,9 @@
       },
       "InfoSistema" : {
         "properties" : {
+          "demonstracao" : {
+            "type" : "boolean"
+          },
           "nome" : {
             "type" : "string"
           },

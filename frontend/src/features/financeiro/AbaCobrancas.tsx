@@ -12,6 +12,7 @@ import {
   listarCobrancasOptions,
   listarPacientesParaFinanceiroOptions,
   listarProcedimentosOptions,
+  infoOptions,
   listarProfissionaisParaFinanceiroOptions,
 } from '@/api/gerado/@tanstack/react-query.gen';
 import type { CobrancaDto, OrcamentoDto } from '@/api/gerado/types.gen';
@@ -48,6 +49,8 @@ export function AbaCobrancas() {
   const podeDecidir = useSessao((s) => s.pode('FINANCEIRO_EDITAR'));
   const queryClient = useQueryClient();
   const consulta = useQuery(listarCobrancasOptions());
+  // A simulação só existe nos perfis demo e local: a API diz em qual ambiente está.
+  const demonstracao = useQuery(infoOptions()).data?.demonstracao === true;
   const [criando, setCriando] = useState(false);
   const cancelar = useMutation({
     ...cancelarCobrancaMutation(),
@@ -74,7 +77,12 @@ export function AbaCobrancas() {
         acao={podeCriar && <Button onClick={() => setCriando(true)}>Nova cobrança</Button>}
       />
       <ListaComEstados consulta={consulta} vazio="Nenhuma cobrança cadastrada">
-        {(lista) => <TabelaDeCobrancas lista={lista} acoes={{ podeDecidir, cancelar, simular }} />}
+        {(lista) => (
+          <TabelaDeCobrancas
+            lista={lista}
+            acoes={{ podeDecidir, podeSimular: podeDecidir && demonstracao, cancelar, simular }}
+          />
+        )}
       </ListaComEstados>
       <Dialog open={criando} onOpenChange={setCriando}>
         <DialogContent>
@@ -90,6 +98,7 @@ export function AbaCobrancas() {
 
 type Acoes = {
   podeDecidir: boolean;
+  podeSimular: boolean;
   cancelar: { isPending: boolean; mutate: (v: { path: { id: string } }) => void };
   simular: { isPending: boolean; mutate: (id: string) => void };
 };
@@ -134,15 +143,17 @@ function TabelaDeCobrancas({ lista, acoes }: { lista: CobrancaDto[]; acoes?: Aco
               <TableCell className="space-x-1 text-right">
                 {c.status === 'PENDENTE' && acoes.podeDecidir && (
                   <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={acoes.simular.isPending}
-                      aria-label={`Simular pagamento de ${c.descricao}`}
-                      onClick={() => acoes.simular.mutate(c.id ?? '')}
-                    >
-                      Simular pagamento
-                    </Button>
+                    {acoes.podeSimular && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={acoes.simular.isPending}
+                        aria-label={`Simular pagamento de ${c.descricao}`}
+                        onClick={() => acoes.simular.mutate(c.id ?? '')}
+                      >
+                        Simular pagamento
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       size="sm"

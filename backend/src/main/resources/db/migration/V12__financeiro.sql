@@ -69,6 +69,9 @@ CREATE TABLE cobranca
     CONSTRAINT ck_cobranca_status CHECK (status IN ('PENDENTE', 'PAGO', 'CANCELADO', 'ESTORNADO'))
 );
 CREATE UNIQUE INDEX uk_cobranca_id_externo ON cobranca (id_externo);
+-- Uma cobrança viva (pendente ou paga) por orçamento: a segunda quitaria o mesmo orçamento de novo.
+CREATE UNIQUE INDEX uk_cobranca_orcamento_viva ON cobranca (orcamento_id)
+    WHERE orcamento_id IS NOT NULL AND status IN ('PENDENTE', 'PAGO');
 CREATE INDEX ix_cobranca_paciente ON cobranca (clinica_id, paciente_id, criado_em);
 CREATE INDEX ix_cobranca_pagamento ON cobranca (clinica_id, status, pago_em);
 

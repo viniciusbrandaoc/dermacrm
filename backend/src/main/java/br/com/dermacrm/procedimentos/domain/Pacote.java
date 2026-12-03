@@ -84,6 +84,10 @@ public class Pacote extends EntidadeDaClinica {
         }
     }
 
+    public void desmarcarPago() {
+        pagoEm = null;
+    }
+
     public void paraClinica(UUID clinicaId) {
         definirClinica(clinicaId);
     }

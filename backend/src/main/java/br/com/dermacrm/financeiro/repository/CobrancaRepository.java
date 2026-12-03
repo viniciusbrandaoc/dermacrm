@@ -18,6 +18,9 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
     @Query("select c from Cobranca c where c.pacienteId = :pacienteId order by c.criadoEm desc")
     List<Cobranca> doPaciente(UUID pacienteId);
 
+    @Query("select count(c) > 0 from Cobranca c where c.orcamentoId = :orcamentoId and c.status in :status")
+    boolean existeDoOrcamento(UUID orcamentoId, java.util.Collection<StatusCobranca> status);
+
     /** Busca pelo identificador do gateway. No webhook roda com acesso de sistema, sem clínica. */
     Optional<Cobranca> findByIdExterno(String idExterno);
 
