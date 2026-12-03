@@ -37,6 +37,9 @@ public interface PacientesApi {
 
     Optional<Contato> contato(UUID id);
 
+    /** Paciente ativo na clínica atual e com consentimento LGPD: só então a clínica pode mandar mensagem. */
+    boolean aceitaContato(UUID id);
+
     /** Pacientes ativos da clínica atual que fazem aniversário no mês (1 a 12), por dia. */
     List<Aniversariante> aniversariantes(int mes);
 

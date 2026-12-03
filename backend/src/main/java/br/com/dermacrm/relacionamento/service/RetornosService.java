@@ -2,6 +2,7 @@ package br.com.dermacrm.relacionamento.service;
 
 import br.com.dermacrm.administracao.AdministracaoApi;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
+import br.com.dermacrm.pacientes.PacientesApi;
 import br.com.dermacrm.procedimentos.ProcedimentoRealizado;
 import br.com.dermacrm.relacionamento.RetornoDevido;
 import br.com.dermacrm.relacionamento.domain.RegraDeRetorno;
@@ -20,7 +21,7 @@ import org.springframework.stereotype.Service;
 /**
  * Ciclo do retorno: um procedimento realizado programa um contato por regra ativa (idempotente: o
  * mesmo evento entregue de novo não duplica) e, na data prevista, a tarefa diária publica
- * {@link RetornoDevido} e marca o retorno como enviado. Roda sem usuário, com o tenant da clínica.
+ * {@link RetornoDevido} e marca o retorno como enviado. Paciente inativo ou sem consentimento LGPD não recebe: o retorno é cancelado com motivo. Roda sem usuário, com o tenant da clínica.
  */
 @Service
 public class RetornosService {
@@ -33,14 +34,16 @@ public class RetornosService {
     private final RetornoProgramadoRepository retornos;
     private final AdministracaoApi administracao;
     private final ApplicationEventPublisher eventos;
+    private final PacientesApi pacientes;
 
     RetornosService(OperacaoDeSistema sistema, RegraDeRetornoRepository regras, RetornoProgramadoRepository retornos,
-            AdministracaoApi administracao, ApplicationEventPublisher eventos) {
+            AdministracaoApi administracao, ApplicationEventPublisher eventos, PacientesApi pacientes) {
         this.sistema = sistema;
         this.regras = regras;
         this.retornos = retornos;
         this.administracao = administracao;
         this.eventos = eventos;
+        this.pacientes = pacientes;
     }
 
     /** Programa um retorno por regra ativa do procedimento. Devolve quantos criou. */
@@ -82,7 +85,11 @@ public class RetornosService {
             boolean regraVigente = regras.findById(r.getRegraId()).map(g -> g.isAtiva() && g.getExcluidaEm() == null)
                     .orElse(false);
             if (!regraVigente) {
-                r.cancelar();
+                r.cancelar("Regra de retorno desativada ou excluída");
+                continue;
+            }
+            if (!pacientes.aceitaContato(r.getPacienteId())) {
+                r.cancelar("Paciente inativo ou sem consentimento de contato");
                 continue;
             }
             eventos.publishEvent(new RetornoDevido(r.getId(), r.getClinicaId(), r.getPacienteId()));

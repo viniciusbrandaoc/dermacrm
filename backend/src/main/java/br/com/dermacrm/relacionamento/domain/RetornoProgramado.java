@@ -32,6 +32,8 @@ public class RetornoProgramado extends EntidadeDaClinica {
     private StatusRetorno status = StatusRetorno.PROGRAMADO;
     @Column(name = "enviado_em")
     private Instant enviadoEm;
+    @Column(name = "motivo_cancelamento")
+    private String motivoCancelamento;
 
     protected RetornoProgramado() {
     }
@@ -54,8 +56,9 @@ public class RetornoProgramado extends EntidadeDaClinica {
         enviadoEm = quando;
     }
 
-    public void cancelar() {
+    public void cancelar(String motivo) {
         status = StatusRetorno.CANCELADO;
+        motivoCancelamento = motivo;
     }
 
     public UUID getRegraId() {
@@ -81,5 +84,8 @@ public class RetornoProgramado extends EntidadeDaClinica {
     }
     public Instant getEnviadoEm() {
         return enviadoEm;
+    }
+    public String getMotivoCancelamento() {
+        return motivoCancelamento;
     }
 }

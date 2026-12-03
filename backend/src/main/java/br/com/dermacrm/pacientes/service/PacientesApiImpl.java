@@ -32,6 +32,11 @@ class PacientesApiImpl implements PacientesApi {
     }
 
     @Override
+    public boolean aceitaContato(UUID id) {
+        return pacientes.findById(id).map(p -> p.isAtivo() && p.isConsentimentoLgpd()).orElse(false);
+    }
+
+    @Override
     public Optional<Contato> contato(UUID id) {
         return pacientes.findById(id).map(p -> new Contato(p.getId(), p.getNomeSocial() != null
                 ? p.getNomeSocial()

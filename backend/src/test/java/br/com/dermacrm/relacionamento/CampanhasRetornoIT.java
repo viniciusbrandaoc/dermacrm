@@ -84,6 +84,32 @@ class CampanhasRetornoIT {
     }
 
     @Test
+    void pacienteInativoOuSemConsentimentoNaoRecebeERetornoViraCancelado() throws Exception {
+        criarRegra(c.procedimentoId().toString(), 3, true);
+        retornos.aoRealizarProcedimento(evento(Instant.now().minus(365, ChronoUnit.DAYS)));
+        jdbc.update("update paciente set consentimento_lgpd = false where id = ?", c.pacienteId());
+
+        assertThat(retornos.emitirDevidos(Instant.now())).isZero();
+
+        assertThat(contarRetornos("CANCELADO")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select motivo_cancelamento from retorno_programado where clinica_id = ?",
+                String.class, c.id())).contains("consentimento");
+        assertThat(jdbc.queryForObject("select count(*) from mensagem_enviada where clinica_id = ? and tipo ="
+                + " 'RETORNO'", Integer.class, c.id())).isZero();
+    }
+
+    @Test
+    void pacienteInativoNaoRecebeRetorno() throws Exception {
+        criarRegra(c.procedimentoId().toString(), 3, true);
+        retornos.aoRealizarProcedimento(evento(Instant.now().minus(365, ChronoUnit.DAYS)));
+        jdbc.update("update paciente set ativo = false where id = ?", c.pacienteId());
+
+        assertThat(retornos.emitirDevidos(Instant.now())).isZero();
+
+        assertThat(contarRetornos("CANCELADO")).isEqualTo(1);
+    }
+
+    @Test
     void regraDeOutraClinicaNaoApareceNemMudaPelaAPI() throws Exception {
         String id = criarRegra(c.procedimentoId().toString(), 3, true);
         var outra = cenario.novaClinica();
