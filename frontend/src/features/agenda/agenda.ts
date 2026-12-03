@@ -44,7 +44,24 @@ export function descreverHorario(inicio?: string, fim?: string) {
   return `${formatoDia.format(i)}, das ${formatoHora.format(i)} às ${formatoHora.format(new Date(fim))}`;
 }
 
-/** Casa com qualquer consulta da lista de agendamentos, de qualquer período e filtro. */
+const CONSULTAS_DA_AGENDA = ['listarAgendamentos', 'listarListaDeEspera', 'candidatosDoHorario'];
+
+/**
+ * Casa com as consultas que mudam quando a agenda muda: a lista de agendamentos (qualquer período e
+ * filtro), a lista de espera e os candidatos a um horário.
+ */
 export function ehListaDaAgenda(q: { queryKey: readonly unknown[] }) {
-  return (q.queryKey[0] as { _id?: string } | undefined)?._id === 'listarAgendamentos';
+  const id = (q.queryKey[0] as { _id?: string } | undefined)?._id;
+  return id !== undefined && CONSULTAS_DA_AGENDA.includes(id);
+}
+
+export const PERIODOS = { MANHA: 'Manhã', TARDE: 'Tarde', QUALQUER: 'Qualquer horário' } as const;
+
+const formatoData = new Intl.DateTimeFormat('pt-BR');
+
+/** "2032-05-01" como data local, sem o deslocamento de fuso que `new Date(texto)` causaria. */
+export function dataDoDia(dia?: string) {
+  if (!dia) return '';
+  const [ano, mes, dd] = dia.split('-').map(Number);
+  return formatoData.format(new Date(ano ?? 0, (mes ?? 1) - 1, dd ?? 1));
 }

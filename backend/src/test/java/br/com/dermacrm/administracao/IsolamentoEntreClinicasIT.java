@@ -1,6 +1,7 @@
 package br.com.dermacrm.administracao;
 
 import static br.com.dermacrm.compartilhado.seguranca.Perfil.ADMINISTRADOR;
+import static br.com.dermacrm.compartilhado.seguranca.Perfil.RECEPCAO;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import br.com.dermacrm.Cenario;
@@ -86,6 +87,28 @@ class IsolamentoEntreClinicasIT {
     void cadaUmVeASuaPropriaClinica() {
         assertThat(get("/api/v1/clinica", b.token(Perfil.RECEPCAO))).bodyJson().extractingPath("$.id").isEqualTo(b
                 .id().toString());
+    }
+
+    @Test
+    void listaDeEsperaEHistoricoDaAgendaNaoCruzamClinicas() {
+        String entradaDeA = a.listaEsperaId().toString();
+        assertThat(get("/api/v1/lista-espera", a.token(RECEPCAO))).bodyText().contains(entradaDeA);
+        assertThat(get("/api/v1/lista-espera", b.token(RECEPCAO))).bodyText().doesNotContain(entradaDeA);
+        assertThat(mvc.post().uri("/api/v1/lista-espera/" + entradaDeA + "/remocao").header("Authorization",
+                "Bearer " + b.token(RECEPCAO))).hasStatus(404);
+        assertThat(get("/api/v1/lista-espera", a.token(RECEPCAO))).as("a entrada de A segue ativa").bodyText()
+                .contains(entradaDeA);
+        assertThat(get("/api/v1/agendamentos/" + a.agendamentoId() + "/candidatos", b.token(RECEPCAO))).hasStatus(404);
+        assertThat(get("/api/v1/pacientes/" + a.pacienteId() + "/historico-agenda", b.token(RECEPCAO))).hasStatus(
+                404);
+        assertThat(get("/api/v1/pacientes/" + a.pacienteId() + "/historico-agenda", a.token(RECEPCAO))).bodyText()
+                .contains(a.agendamentoId().toString());
+        assertThat(mvc.post().uri("/api/v1/lista-espera").header("Authorization", "Bearer " + b.token(RECEPCAO))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"pacienteId\":\"" + a.pacienteId()
+                        + "\",\"periodo\":\"QUALQUER\",\"aPartirDe\":\"2040-01-01\"}"))
+                .as(
+                        "paciente de outra clínica")
+                .hasStatus(422);
     }
 
     private org.springframework.test.web.servlet.assertj.MvcTestResult get(String uri, String token) {

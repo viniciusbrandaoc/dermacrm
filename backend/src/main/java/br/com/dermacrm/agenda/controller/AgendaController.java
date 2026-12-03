@@ -83,6 +83,19 @@ public class AgendaController {
         return dtos(List.of(agenda.mudarStatus(id, r.status(), r.motivo()))).getFirst();
     }
 
+    @GetMapping("/pacientes/{pacienteId}/historico-agenda")
+    @PreAuthorize("hasAuthority('AGENDA_LER')")
+    @Operation(summary = "Atendimentos, faltas e cancelamentos do paciente, do mais recente ao mais antigo")
+    public List<HistoricoAgendaItemDto> historicoDeAgendaDoPaciente(@PathVariable UUID pacienteId) {
+        Map<UUID, String> profs = administracao.profissionais().stream().collect(Collectors.toMap(
+                AdministracaoApi.Profissional::id, AdministracaoApi.Profissional::nome));
+        return agenda.historicoDoPaciente(pacienteId).stream().map(a -> new HistoricoAgendaItemDto(a.getId(), a
+                .getTipo(), a.getStatus(), a.getInicio(), a.getFim(), a.getProfissionalId(),
+                profs.get(a
+                        .getProfissionalId()),
+                a.getMotivoCancelamento())).toList();
+    }
+
     @GetMapping("/agenda/recursos")
     @PreAuthorize("hasAuthority('AGENDA_LER')")
     @Operation(summary = "Profissionais, salas e equipamentos ativos para a agenda")

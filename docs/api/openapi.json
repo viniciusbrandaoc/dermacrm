@@ -389,6 +389,51 @@
         },
         "type" : "object"
       },
+      "EntradaListaEsperaDto" : {
+        "properties" : {
+          "aPartirDe" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "observacao" : {
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pacienteNome" : {
+            "type" : "string"
+          },
+          "pacienteTelefone" : {
+            "type" : "string"
+          },
+          "periodo" : {
+            "enum" : [ "MANHA", "TARDE", "QUALQUER" ],
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalNome" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ATIVA", "ATENDIDA", "REMOVIDA" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "EquipamentoDto" : {
         "properties" : {
           "ativo" : {
@@ -557,6 +602,28 @@
         },
         "type" : "object"
       },
+      "EvolucaoResumoDto" : {
+        "properties" : {
+          "assinadaEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "hipoteseCid" : {
+            "type" : "string"
+          },
+          "hipoteseDescricao" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalNome" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "FotoDto" : {
         "properties" : {
           "altura" : {
@@ -594,6 +661,41 @@
             "type" : "string"
           },
           "urlMiniatura" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "HistoricoAgendaItemDto" : {
+        "properties" : {
+          "agendamentoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fim" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "inicio" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motivoCancelamento" : {
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "profissionalNome" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "AGENDADO", "CONFIRMADO", "EM_ATENDIMENTO", "REALIZADO", "FALTOU", "CANCELADO" ],
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTA", "RETORNO", "PROCEDIMENTO" ],
             "type" : "string"
           }
         },
@@ -738,6 +840,33 @@
           }
         },
         "required" : [ "status" ],
+        "type" : "object"
+      },
+      "NovaEntradaListaEsperaRequest" : {
+        "properties" : {
+          "aPartirDe" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "observacao" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pacienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "periodo" : {
+            "enum" : [ "MANHA", "TARDE", "QUALQUER" ],
+            "type" : "string"
+          },
+          "profissionalId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "aPartirDe", "pacienteId", "periodo" ],
         "type" : "object"
       },
       "NovaLesaoRequest" : {
@@ -1694,6 +1823,37 @@
         "tags" : [ "Agenda" ]
       }
     },
+    "/api/v1/agendamentos/{id}/candidatos" : {
+      "get" : {
+        "operationId" : "candidatosDoHorario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EntradaListaEsperaDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Quem da lista de espera pode ocupar o horário deste agendamento",
+        "tags" : [ "Lista de espera" ]
+      }
+    },
     "/api/v1/agendamentos/{id}/status" : {
       "post" : {
         "operationId" : "mudarStatusAgendamento",
@@ -2416,6 +2576,93 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/lista-espera" : {
+      "get" : {
+        "operationId" : "listarListaDeEspera",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "default" : "ATIVA",
+            "enum" : [ "ATIVA", "ATENDIDA", "REMOVIDA" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EntradaListaEsperaDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Entradas da lista de espera (ativas, por padrão)",
+        "tags" : [ "Lista de espera" ]
+      },
+      "post" : {
+        "operationId" : "incluirNaListaDeEspera",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NovaEntradaListaEsperaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntradaListaEsperaDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Inclui um paciente ativo na lista de espera",
+        "tags" : [ "Lista de espera" ]
+      }
+    },
+    "/api/v1/lista-espera/{id}/remocao" : {
+      "post" : {
+        "operationId" : "removerDaListaDeEspera",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntradaListaEsperaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remove a entrada da lista de espera (a entrada fica registrada como removida)",
+        "tags" : [ "Lista de espera" ]
+      }
+    },
     "/api/v1/pacientes" : {
       "get" : {
         "operationId" : "buscarPacientes",
@@ -2636,6 +2883,37 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/pacientes/{pacienteId}/historico-agenda" : {
+      "get" : {
+        "operationId" : "historicoDeAgendaDoPaciente",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/HistoricoAgendaItemDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atendimentos, faltas e cancelamentos do paciente, do mais recente ao mais antigo",
+        "tags" : [ "Agenda" ]
+      }
+    },
     "/api/v1/pacientes/{pacienteId}/lesoes" : {
       "post" : {
         "operationId" : "marcarLesao",
@@ -2699,6 +2977,37 @@
           }
         },
         "summary" : "Prontuário do paciente (anamnese e evoluções só na leitura completa)",
+        "tags" : [ "Prontuário" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/prontuario/evolucoes-resumo" : {
+      "get" : {
+        "operationId" : "evolucoesResumo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EvolucaoResumoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Evoluções assinadas (data, profissional e hipótese) para a linha do tempo",
         "tags" : [ "Prontuário" ]
       }
     },

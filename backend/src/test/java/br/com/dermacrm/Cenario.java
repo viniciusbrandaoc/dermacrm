@@ -14,8 +14,11 @@ import br.com.dermacrm.administracao.repository.SalaRepository;
 import br.com.dermacrm.administracao.repository.UnidadeRepository;
 import br.com.dermacrm.administracao.repository.UsuarioRepository;
 import br.com.dermacrm.agenda.domain.Agendamento;
+import br.com.dermacrm.agenda.domain.ListaEspera;
+import br.com.dermacrm.agenda.domain.PeriodoPreferido;
 import br.com.dermacrm.agenda.domain.TipoAgendamento;
 import br.com.dermacrm.agenda.repository.AgendamentoRepository;
+import br.com.dermacrm.agenda.repository.ListaEsperaRepository;
 import br.com.dermacrm.compartilhado.seguranca.Cifrador;
 import br.com.dermacrm.compartilhado.seguranca.EmissorDeToken;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
@@ -49,7 +52,7 @@ public class Cenario {
     }
 
     public record ClinicaDeTeste(UUID id, UUID unidadeId, UUID salaId, UUID equipamentoId, UUID pacienteId,
-            UUID agendamentoId, UUID lesaoId, UUID evolucaoId, Usuarios alvo,
+            UUID agendamentoId, UUID lesaoId, UUID evolucaoId, UUID listaEsperaId, UUID outroPacienteId, Usuarios alvo,
             Map<Perfil, Usuarios> usuarios) {
         public String token(Perfil p) {
             return usuarios.get(p).token();
@@ -68,6 +71,7 @@ public class Cenario {
     private final EquipamentoRepository equipamentos;
     private final PacienteRepository pacientes;
     private final AgendamentoRepository agendamentos;
+    private final ListaEsperaRepository listaEspera;
     private final LesaoRepository lesoes;
     private final EvolucaoRepository evolucoes;
     private final EmissorDeToken emissor;
@@ -76,7 +80,8 @@ public class Cenario {
 
     Cenario(OperacaoDeSistema sistema, ClinicaRepository clinicas, UnidadeRepository unidades, SalaRepository salas,
             UsuarioRepository usuarios, EquipamentoRepository equipamentos, PacienteRepository pacientes,
-            AgendamentoRepository agendamentos, LesaoRepository lesoes, EvolucaoRepository evolucoes,
+            AgendamentoRepository agendamentos, ListaEsperaRepository listaEspera, LesaoRepository lesoes,
+            EvolucaoRepository evolucoes,
             EmissorDeToken emissor,
             PasswordEncoder senhas, Cifrador cifrador) {
         this.sistema = sistema;
@@ -87,6 +92,7 @@ public class Cenario {
         this.equipamentos = equipamentos;
         this.pacientes = pacientes;
         this.agendamentos = agendamentos;
+        this.listaEspera = listaEspera;
         this.lesoes = lesoes;
         this.evolucoes = evolucoes;
         this.emissor = emissor;
@@ -150,8 +156,21 @@ public class Cenario {
                     new Evolucao.Conteudo("Queixa de teste", null, "L70.0", "Acne vulgar", null, null));
             evolucao.paraClinica(clinicaId);
             evolucoes.save(evolucao);
+            // Segundo paciente, sem agendamento: serve de histórico vazio e dono da entrada da lista de espera.
+            Paciente outro = new Paciente(new Paciente.Dados("Outro Paciente Fictício " + curto(), null,
+                    java.time.LocalDate.of(1985, 3, 2), Sexo.MASCULINO, "(61) 98888-0000", null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, true, false, true), null, null,
+                    java.time.Instant
+                            .now());
+            outro.paraClinica(clinicaId);
+            pacientes.save(outro);
+            // Data distante: nenhum teste agenda tão longe, então a entrada segue ativa para quem a usa.
+            ListaEspera espera = new ListaEspera(outro.getId(), mapa.get(Perfil.DERMATOLOGISTA).id(),
+                    PeriodoPreferido.QUALQUER, java.time.LocalDate.of(2040, 1, 1), null);
+            espera.paraClinica(clinicaId);
+            listaEspera.save(espera);
             return new ClinicaDeTeste(clinicaId, u.getId(), s.getId(), e.getId(), paciente.getId(), ag.getId(),
-                    lesao.getId(), evolucao.getId(),
+                    lesao.getId(), evolucao.getId(), espera.getId(), outro.getId(),
                     new Usuarios(alvo.getId(), emailAlvo,
                             null),
                     mapa);

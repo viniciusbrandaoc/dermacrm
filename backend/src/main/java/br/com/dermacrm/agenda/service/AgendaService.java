@@ -17,6 +17,7 @@ import java.util.Objects;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,17 +35,20 @@ public class AgendaService {
     }
 
     private static final Duration JANELA_MAXIMA = Duration.ofDays(62);
+    private static final int LIMITE_DO_HISTORICO = 200;
 
     private final AgendamentoRepository agendamentos;
     private final AdministracaoApi administracao;
     private final PacientesApi pacientes;
+    private final ListaEsperaService listaDeEspera;
     private final ApplicationEventPublisher eventos;
 
     AgendaService(AgendamentoRepository agendamentos, AdministracaoApi administracao, PacientesApi pacientes,
-            ApplicationEventPublisher eventos) {
+            ListaEsperaService listaDeEspera, ApplicationEventPublisher eventos) {
         this.agendamentos = agendamentos;
         this.administracao = administracao;
         this.pacientes = pacientes;
+        this.listaDeEspera = listaDeEspera;
         this.eventos = eventos;
     }
 
@@ -62,6 +66,13 @@ public class AgendaService {
         return agendamentos.findById(id).orElseThrow(() -> new Erros.NaoEncontrado("Agendamento"));
     }
 
+    /** Histórico do paciente, do mais recente ao mais antigo, de qualquer status. */
+    @Transactional(readOnly = true)
+    public List<Agendamento> historicoDoPaciente(UUID pacienteId) {
+        pacientes.resumo(pacienteId).orElseThrow(() -> new Erros.NaoEncontrado("Paciente"));
+        return agendamentos.doPaciente(pacienteId, PageRequest.ofSize(LIMITE_DO_HISTORICO));
+    }
+
     public Agendamento agendar(UUID pacienteId, Dados d) {
         pacientes.resumo(pacienteId).filter(PacientesApi.PacienteResumo::ativo).orElseThrow(
                 () -> new Erros.RegraViolada("paciente-inexistente", "Paciente não encontrado ou inativo."));
@@ -70,6 +81,7 @@ public class AgendaService {
         Agendamento a = regra(() -> new Agendamento(pacienteId, d.profissionalId(), d.salaId(), d.equipamentoId(), d
                 .tipo(), d.inicio(), d.fim(), d.observacoes()));
         gravar(a);
+        listaDeEspera.atenderAoAgendar(pacienteId, d.profissionalId(), d.inicio());
         eventos.publishEvent(new AgendamentoCriado(a.getId(), a.getClinicaId(), a.getPacienteId(), a
                 .getProfissionalId(), a.getInicio(), a.getFim()));
         return a;
