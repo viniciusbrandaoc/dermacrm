@@ -21,7 +21,7 @@ Cada tecnologia, a versão e por que foi escolhida. Versões lidas de `backend/p
 | metadata-extractor | 2.19.0 | Lê só a orientação do EXIF antes de recodificar a foto sem metadados |
 | OpenPDF | 2.2.2 | Receita, atestado e laudo em PDF sem licença comercial |
 | Micrometer e Prometheus | da BOM do Boot | Métricas em `/actuator/prometheus`, na porta de gestão 9090 |
-| Adaptadores com timeout curto | sem biblioteca | `ViaCep` (2 s de conexão, 3 s de leitura) e o gateway ficam atrás de interface; o documento pedia Resilience4j, que não foi adicionado nesta entrega |
+| Resiliência dos adaptadores | Resilience4j 2.3.0 (`circuitbreaker` e `retry`, sem starter) | Não há starter para o Spring Boot 4 (o `resilience4j-spring-boot3` é do Boot 3), então as bibliotecas entram direto e `compartilhado.resiliencia` monta, por integração, retentativa (3 tentativas, espera exponencial) por fora do circuit breaker. O timeout fica no cliente HTTP ou SMTP de cada tentativa, no lugar do `TimeLimiter`. Aplicado em `ViaCep`, `GatewayAsaas` e `EnviadorDeEmailSmtp`; política em `dermacrm.resiliencia.integracoes.<nome>` |
 
 Qualidade do backend:
 

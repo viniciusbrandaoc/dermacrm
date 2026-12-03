@@ -65,6 +65,13 @@ public final class Erros {
         }
     }
 
+    /** 503. Integração externa fora do ar ou com o circuito aberto; nada foi criado do nosso lado. */
+    public static class ServicoIndisponivel extends ErroDeNegocio {
+        public ServicoIndisponivel(String codigo, String mensagem) {
+            super(HttpStatus.SERVICE_UNAVAILABLE, codigo, mensagem);
+        }
+    }
+
     /** 429. Limite de requisições excedido. */
     public static class LimiteExcedido extends ErroDeNegocio {
         public LimiteExcedido() {
