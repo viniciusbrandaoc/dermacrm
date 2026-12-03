@@ -9,7 +9,8 @@ COPY formatador-eclipse.properties dependency-check-suppressions.xml ./
 RUN ./mvnw -q -B package -DskipTests -Djacoco.skip=true && mv target/dermacrm-api-*.jar /app.jar
 
 FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -S app && adduser -S app -G app
+# Pacotes do Alpine com correção de segurança publicada depois da imagem base (Trivy no CI).
+RUN apk upgrade --no-cache && addgroup -S app && adduser -S app -G app
 USER app
 COPY --from=build /app.jar /app/app.jar
 EXPOSE 8080 9090

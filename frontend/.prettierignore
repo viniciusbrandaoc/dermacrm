@@ -4,3 +4,5 @@ playwright-report
 test-results
 src/api/gerado
 package-lock.json
+# include do nginx: o Prettier não conhece o formato e quebra a string da CSP
+seguranca.inc
