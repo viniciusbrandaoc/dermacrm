@@ -15,6 +15,9 @@ public interface MensagemRepository extends JpaRepository<MensagemEnviada, UUID>
     @Query("select m from MensagemEnviada m where :status is null or m.status = :status order by m.criadoEm desc")
     List<MensagemEnviada> recentes(MensagemEnviada.Status status, Pageable limite);
 
+    @Query("select m from MensagemEnviada m where m.pacienteId = :pacienteId order by m.criadoEm desc")
+    List<MensagemEnviada> doPaciente(UUID pacienteId);
+
     @Query("select count(m) from MensagemEnviada m where m.agendamentoId = :agendamentoId and m.tipo = :tipo")
     long contarDoAgendamento(UUID agendamentoId, MensagemEnviada.Tipo tipo);
 

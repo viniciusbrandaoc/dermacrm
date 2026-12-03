@@ -3,6 +3,7 @@ package br.com.dermacrm.agenda;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -35,4 +36,10 @@ public interface AgendaApi {
     }
 
     Indicadores indicadores(Instant de, Instant ate, Set<UUID> salaIds, ZoneId fuso);
+
+    /**
+     * Exportação dos dados do titular (LGPD art. 18): seções nomeadas com as linhas do paciente na clínica atual,
+     * sem arquivos binários.
+     */
+    Map<String, List<Map<String, Object>>> dadosDoTitular(UUID pacienteId);
 }
