@@ -1,6 +1,11 @@
 package br.com.dermacrm.procedimentos;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -28,4 +33,20 @@ public interface ProcedimentosApi {
 
     /** Atendimento realizado: baixa a sessão de vez (se houver) e publica {@link ProcedimentoRealizado}. */
     void registrarRealizacao(Realizacao realizacao);
+
+    /** Procedimento do catálogo como o financeiro enxerga: nome e preço de tabela. */
+    record ProcedimentoResumo(UUID id, String nome, BigDecimal preco, boolean ativo) {
+    }
+
+    /** Procedimentos ativos da clínica atual, em ordem de nome (seed e listas curtas). */
+    List<ProcedimentoResumo> ativos();
+
+    /** Procedimentos pelos ids, inclusive desativados (histórico). Ids de outra clínica não aparecem. */
+    Map<UUID, ProcedimentoResumo> resumos(Collection<UUID> ids);
+
+    /** Vende um pacote ao paciente (mesmas regras da venda pela tela). Devolve o id do pacote. */
+    UUID venderPacote(UUID pacienteId, UUID procedimentoId, int quantidade, BigDecimal valorTotal, LocalDate validade);
+
+    /** Marca os pacotes como pagos. Idempotente: pacote já pago ou de outra clínica é ignorado. */
+    void marcarPacotesPagos(Collection<UUID> pacoteIds, Instant pagoEm);
 }

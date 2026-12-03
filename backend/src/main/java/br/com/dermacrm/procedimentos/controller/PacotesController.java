@@ -89,7 +89,7 @@ public class PacotesController {
         return lista.stream().map(p -> new PacoteDto(p.getId(), p.getPacienteId(), p.getProcedimentoId(), nomes.get(p
                 .getProcedimentoId()), p.getQuantidade(), p.getSessoesUsadas(), p.saldo(), p.getValorTotal(), p
                         .getValidade(),
-                p.status(hoje), p.getCriadoEm())).toList();
+                p.status(hoje), p.getPagoEm(), p.getCriadoEm())).toList();
     }
 
     private List<AplicacaoProdutoDto> aplicacoesDto(List<AplicacaoProduto> lista) {
