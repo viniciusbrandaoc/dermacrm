@@ -9,5 +9,6 @@ RUN sed -i 's#\.\./docs/api/openapi.json#/docs/api/openapi.json#' openapi-ts.con
 
 FROM nginx:1.29-alpine
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+COPY frontend/seguranca.inc /etc/nginx/conf.d/seguranca.inc
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

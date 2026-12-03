@@ -1,0 +1,13 @@
+# Prometheus local do DermaCRM. Raspa a porta de gestão da API (9090 dentro da rede do compose).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alertas.yml
+
+scrape_configs:
+  - job_name: dermacrm-api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api:9090"]
