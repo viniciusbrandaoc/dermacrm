@@ -195,3 +195,12 @@
     outline-offset: 2px;
   }
 }
+
+/* agenda: dia de hoje destacado e eventos com contorno interno do status */
+.fc .fc-day-today {
+  background-color: var(--accent) !important;
+}
+.fc .fc-event {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+}
