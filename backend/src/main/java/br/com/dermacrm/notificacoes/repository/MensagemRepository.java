@@ -22,6 +22,16 @@ public interface MensagemRepository extends JpaRepository<MensagemEnviada, UUID>
     long contarDoAgendamento(UUID agendamentoId, MensagemEnviada.Tipo tipo);
 
     /**
+     * LGPD: avisos de lead antigos (de antes do aviso sem nome) podem ter o nome do lead no texto. Troca o
+     * conteúdo dos criados antes do limite pelo texto neutro. Devolve quantos mudou.
+     */
+    @Modifying
+    @Query("update MensagemEnviada m set m.conteudo = 'Aviso de lead anonimizado' where m.tipo = "
+            + "br.com.dermacrm.notificacoes.domain.MensagemEnviada.Tipo.AVISO_LEAD and m.criadoEm < :limite "
+            + "and m.conteudo <> 'Aviso de lead anonimizado'")
+    int anonimizarAvisosDeLead(Instant limite);
+
+    /**
      * Marca o evento como processado. Devolve 1 se foi este chamador e 0 se já estava marcado: só quem
      * recebe 1 gera mensagens, então entrega repetida do mesmo evento não duplica nada.
      */

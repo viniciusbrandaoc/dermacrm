@@ -88,7 +88,8 @@ public class Lead extends EntidadeDaClinica {
         this.telefone = "anonimizado";
         this.email = null;
         this.interesse = null;
-        // O check ck_lead_perdido_com_motivo exige motivo em lead PERDIDO; o texto livre original é descartado.
+        // O check ck_lead_perdido_com_motivo exige motivo em lead PERDIDO; o texto livre original é
+        // descartado.
         this.motivoPerda = status == StatusLead.PERDIDO ? "anonimizado" : null;
         this.anonimizadoEm = quando;
     }

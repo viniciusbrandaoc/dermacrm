@@ -81,7 +81,7 @@ public class NotificacoesService {
     public void aoCriarLead(LeadCriado e) {
         processar("lead-criado:" + e.leadId(), e.clinicaId(), () -> relacionamento.lead(e.leadId()).ifPresent(
                 l -> mensagens.save(new MensagemEnviada(Canal.SISTEMA, Tipo.AVISO_LEAD, "Recepção",
-                        "Novo lead: " + l.nome() + " (origem " + l.origem() + ")" + ". Entre em contato.",
+                        "Novo lead recebido (origem " + l.origem() + "). Entre em contato.",
                         null, null, 1,
                         null))));
     }
