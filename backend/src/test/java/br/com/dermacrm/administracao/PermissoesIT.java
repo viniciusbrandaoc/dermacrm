@@ -67,6 +67,10 @@ class PermissoesIT {
     static final Set<Perfil> EDITA_PRONTUARIO = EnumSet.of(DERMATOLOGISTA);
     /** Corpo especial: o caso manda uma foto em multipart em vez de JSON. */
     static final String FOTO = "<foto>";
+    /** Corpo especial: o caso manda um laudo PDF em multipart. */
+    static final String LAUDO = "<laudo>";
+    static final String RECEITA = "{\"itens\":[{\"medicamento\":\"Protetor solar\",\"posologia\":\"Aplicar de manhã\",\"quantidade\":\"1 frasco\",\"uso\":\"TOPICO\"}]}";
+    static final String ATESTADO = "{\"diasAfastamento\":1,\"data\":\"2031-01-06\"}";
     static final String AGENDAMENTO = "{\"pacienteId\":\"{paciente}\",\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2032-02-02T13:00:00Z\",\"fim\":\"2032-02-02T13:30:00Z\"}";
     static final String ALTERAR_AGENDAMENTO = "{\"versao\":0,\"profissionalId\":\"{profissional}\",\"salaId\":\"{sala}\",\"tipo\":\"CONSULTA\",\"inicio\":\"2031-01-06T13:00:00Z\",\"fim\":\"2031-01-06T13:30:00Z\"}";
     static final String ENTRADA_LISTA_ESPERA = "{\"pacienteId\":\"{paciente}\",\"periodo\":\"QUALQUER\",\"aPartirDe\":\"2040-01-01\"}";
@@ -140,7 +144,16 @@ class PermissoesIT {
                 new Caso(HttpMethod.PUT, "/api/v1/lesoes/{lesao}",
                         "{\"versao\":0,\"regiao\":\"Face\",\"situacao\":\"RESOLVIDA\"}", EDITA_PRONTUARIO),
                 new Caso(HttpMethod.GET, "/api/v1/lesoes/{lesao}/fotos", null, LE_PRONTUARIO),
-                new Caso(HttpMethod.POST, "/api/v1/lesoes/{lesao}/fotos", FOTO, LE_PRONTUARIO));
+                new Caso(HttpMethod.POST, "/api/v1/lesoes/{lesao}/fotos", FOTO, LE_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/receitas", null, EDITA_PRONTUARIO),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/receitas", RECEITA, EDITA_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/receitas/{receita}/pdf", null, EDITA_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/atestados", null, EDITA_PRONTUARIO),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/atestados", ATESTADO, EDITA_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/atestados/{atestado}/pdf", null, EDITA_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/pacientes/{paciente}/laudos", null, LE_PRONTUARIO),
+                new Caso(HttpMethod.POST, "/api/v1/pacientes/{paciente}/laudos", LAUDO, EDITA_PRONTUARIO),
+                new Caso(HttpMethod.GET, "/api/v1/laudos/{laudo}/url", null, LE_PRONTUARIO));
     }
 
     /** Endpoints abertos de propósito (sem token). */
@@ -159,10 +172,33 @@ class PermissoesIT {
     RequestMappingHandlerMapping mapeamentos;
 
     ClinicaDeTeste clinica;
+    String receitaId;
+    String atestadoId;
+    String laudoId;
 
     @BeforeAll
-    void preparar() {
+    void preparar() throws Exception {
         clinica = cenario.novaClinica();
+        String base = "/api/v1/pacientes/" + clinica.pacienteId();
+        receitaId = criar(base + "/receitas", RECEITA);
+        atestadoId = criar(base + "/atestados", ATESTADO);
+        laudoId = com.jayway.jsonpath.JsonPath.read(mvc.post().uri(base + "/laudos").multipart().file(
+                new org.springframework.mock.web.MockMultipartFile("arquivo", "l.pdf", "application/pdf",
+                        "%PDF-1.4 teste".getBytes()))
+                .param("titulo", "Laudo de teste").header("Authorization", "Bearer " + clinica.token(
+                        DERMATOLOGISTA))
+                .exchange().getResponse().getContentAsString(), "$.id");
+    }
+
+    private String criar(String uri, String corpo) throws Exception {
+        return com.jayway.jsonpath.JsonPath.read(mvc.post().uri(uri).header("Authorization", "Bearer " + clinica
+                .token(DERMATOLOGISTA)).contentType(MediaType.APPLICATION_JSON).content(corpo).exchange()
+                .getResponse().getContentAsString(), "$.id");
+    }
+
+    private String uri(Caso c) {
+        return c.uri(clinica).replace("{receita}", receitaId).replace("{atestado}", atestadoId).replace("{laudo}",
+                laudoId);
     }
 
     static Stream<Arguments> perfilPorCaso() {
@@ -218,6 +254,14 @@ class PermissoesIT {
     }
 
     private int chamar(Caso c, String token) {
+        if (c.corpo() == LAUDO) {
+            var laudo = mvc.post().uri(uri(c)).multipart().file(new org.springframework.mock.web.MockMultipartFile(
+                    "arquivo", "l.pdf", "application/pdf", "%PDF-1.4 teste".getBytes())).param("titulo", "Laudo");
+            if (token != null) {
+                laudo = laudo.header("Authorization", "Bearer " + token);
+            }
+            return laudo.exchange().getResponse().getStatus();
+        }
         if (c.corpo() == FOTO) {
             var foto = mvc.post().uri(c.uri(clinica)).multipart()
                     .file(new org.springframework.mock.web.MockMultipartFile(
@@ -238,7 +282,7 @@ class PermissoesIT {
         if (corpo != null) {
             corpo = c.preencher(corpo, clinica);
         }
-        var req = mvc.method(c.metodo()).uri(c.uri(clinica));
+        var req = mvc.method(c.metodo()).uri(uri(c));
         if (token != null) {
             req = req.header("Authorization", "Bearer " + token);
         }

@@ -88,7 +88,7 @@ public class DocumentosController {
     @Operation(summary = "Emite um atestado; o CID só entra se o paciente autorizou")
     public AtestadoDto emitirAtestado(@PathVariable UUID pacienteId, @Valid @RequestBody EmitirAtestadoRequest r) {
         return atestado(documentos.emitirAtestado(pacienteId, r.diasAfastamento(), r.data(), r.cid(), r
-                .cidAutorizado(), r.observacao()));
+                .cidAutorizado() != null && r.cidAutorizado(), r.observacao()));
     }
 
     @GetMapping(path = "/atestados/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)

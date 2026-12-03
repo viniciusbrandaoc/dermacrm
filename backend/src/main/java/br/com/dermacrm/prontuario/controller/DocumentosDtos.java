@@ -34,7 +34,7 @@ public final class DocumentosDtos {
 
     public record EmitirAtestadoRequest(@NotNull @Min(0) @Max(365) Integer diasAfastamento, @NotNull LocalDate data,
             @Pattern(regexp = "^[A-Z][0-9]{2}(\\.[0-9])?$", message = "CID inválido") String cid,
-            boolean cidAutorizado, @Size(max = 500) String observacao) {
+            Boolean cidAutorizado, @Size(max = 500) String observacao) {
     }
 
     public record AtestadoDto(UUID id, int diasAfastamento, LocalDate data, String cid, boolean cidAutorizado,

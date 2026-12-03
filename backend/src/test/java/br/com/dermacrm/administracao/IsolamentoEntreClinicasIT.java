@@ -84,6 +84,23 @@ class IsolamentoEntreClinicasIT {
     }
 
     @Test
+    void documentosDoProntuarioDeOutraClinicaDevolvem404() throws Exception {
+        String base = "/api/v1/pacientes/" + b.pacienteId();
+        String tokenB = b.token(Perfil.DERMATOLOGISTA);
+        var receita = mvc.post().uri(base + "/receitas").header("Authorization", "Bearer " + tokenB)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"itens\":[{\"medicamento\":\"X\","
+                        + "\"posologia\":\"Y\",\"quantidade\":\"1\",\"uso\":\"ORAL\"}]}")
+                .exchange();
+        String id = com.jayway.jsonpath.JsonPath.read(receita.getResponse().getContentAsString(
+                java.nio.charset.StandardCharsets.UTF_8), "$.id");
+        String tokenA = a.token(Perfil.DERMATOLOGISTA);
+        assertThat(get("/api/v1/receitas/" + id + "/pdf", tokenB)).hasStatus(200);
+        assertThat(get("/api/v1/receitas/" + id + "/pdf", tokenA)).hasStatus(404);
+        assertThat(get(base + "/receitas", tokenA)).hasStatus(404);
+        assertThat(get(base + "/laudos", tokenA)).hasStatus(404);
+    }
+
+    @Test
     void cadaUmVeASuaPropriaClinica() {
         assertThat(get("/api/v1/clinica", b.token(Perfil.RECEPCAO))).bodyJson().extractingPath("$.id").isEqualTo(b
                 .id().toString());
