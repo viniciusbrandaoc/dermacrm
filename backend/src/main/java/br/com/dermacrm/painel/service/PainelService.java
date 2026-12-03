@@ -11,7 +11,7 @@ import br.com.dermacrm.agenda.AgendaApi;
 import br.com.dermacrm.compartilhado.seguranca.Permissao;
 import br.com.dermacrm.compartilhado.web.Erros;
 import br.com.dermacrm.financeiro.FinanceiroApi;
-import br.com.dermacrm.painel.controller.PainelDtos.*;
+import br.com.dermacrm.painel.PainelDtos.*;
 import br.com.dermacrm.relacionamento.RelacionamentoApi;
 import java.time.LocalDate;
 import java.time.ZoneId;

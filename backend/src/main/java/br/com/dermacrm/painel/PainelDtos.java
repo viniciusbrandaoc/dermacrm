@@ -1,4 +1,4 @@
-package br.com.dermacrm.painel.controller;
+package br.com.dermacrm.painel;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

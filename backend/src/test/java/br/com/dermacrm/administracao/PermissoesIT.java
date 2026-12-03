@@ -200,6 +200,8 @@ class PermissoesIT {
                 new Caso(HttpMethod.GET, "/api/v1/relatorios/receita-por-procedimento", null, DECIDE_FINANCEIRO),
                 new Caso(HttpMethod.PUT, "/api/v1/profissionais/{profissional}/percentual-repasse",
                         "{\"percentual\":40}", DECIDE_FINANCEIRO),
+                // Os cinco perfis entram; o que cada um enxerga dentro do painel é conferido no PainelIT.
+                new Caso(HttpMethod.GET, "/api/v1/painel", null, TODOS),
                 new Caso(HttpMethod.GET, "/api/v1/leads", null, CRM),
                 new Caso(HttpMethod.GET, "/api/v1/leads/{lead}", null, CRM),
                 new Caso(HttpMethod.POST, "/api/v1/leads", LEAD, CRM),

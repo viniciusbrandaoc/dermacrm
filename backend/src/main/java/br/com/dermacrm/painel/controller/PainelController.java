@@ -1,7 +1,7 @@
 package br.com.dermacrm.painel.controller;
 
 import br.com.dermacrm.compartilhado.seguranca.UsuarioAtual;
-import br.com.dermacrm.painel.controller.PainelDtos.PainelDto;
+import br.com.dermacrm.painel.PainelDtos.PainelDto;
 import br.com.dermacrm.painel.service.PainelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
