@@ -4,12 +4,16 @@ export type Status = NonNullable<AgendamentoDto['status']>;
 export type Tipo = NonNullable<AgendamentoDto['tipo']>;
 
 export const STATUS: Record<Status, { rotulo: string; cor: string; acao: string }> = {
-  AGENDADO: { rotulo: 'Agendado', cor: '#1d4ed8', acao: 'Voltar para agendado' },
-  CONFIRMADO: { rotulo: 'Confirmado', cor: '#047857', acao: 'Confirmar presença' },
-  EM_ATENDIMENTO: { rotulo: 'Em atendimento', cor: '#6d28d9', acao: 'Iniciar atendimento' },
-  REALIZADO: { rotulo: 'Realizado', cor: '#475569', acao: 'Concluir atendimento' },
-  FALTOU: { rotulo: 'Faltou', cor: '#b45309', acao: 'Marcar falta' },
-  CANCELADO: { rotulo: 'Cancelado', cor: '#6b7280', acao: 'Cancelar agendamento' },
+  AGENDADO: { rotulo: 'Agendado', cor: 'var(--status-agendado)', acao: 'Voltar para agendado' },
+  CONFIRMADO: { rotulo: 'Confirmado', cor: 'var(--status-confirmado)', acao: 'Confirmar presença' },
+  EM_ATENDIMENTO: {
+    rotulo: 'Em atendimento',
+    cor: 'var(--status-em-atendimento)',
+    acao: 'Iniciar atendimento',
+  },
+  REALIZADO: { rotulo: 'Realizado', cor: 'var(--status-realizado)', acao: 'Concluir atendimento' },
+  FALTOU: { rotulo: 'Faltou', cor: 'var(--status-faltou)', acao: 'Marcar falta' },
+  CANCELADO: { rotulo: 'Cancelado', cor: 'var(--status-cancelado)', acao: 'Cancelar agendamento' },
 };
 
 export const TIPOS: Record<Tipo, string> = {

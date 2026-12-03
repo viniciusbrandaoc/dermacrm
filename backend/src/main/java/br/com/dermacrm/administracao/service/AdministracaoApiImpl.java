@@ -54,6 +54,16 @@ class AdministracaoApiImpl implements AdministracaoApi {
     }
 
     @Override
+    public Optional<CabecalhoDeDocumento> cabecalhoDeDocumento(UUID profissionalId) {
+        return usuarios.findById(profissionalId).flatMap(u -> clinicas.findById(u.getClinicaId()).map(c -> {
+            var dados = u.getProfissional();
+            return new CabecalhoDeDocumento(c.getNome(), c.getCnpj(), c.getTelefone(), u.getNome(), dados == null
+                    ? null
+                    : dados.crm(), dados == null ? null : dados.crmUf());
+        }));
+    }
+
+    @Override
     public List<Recurso> salas() {
         return salas.findAllByOrderByNome().stream().map(AdministracaoApiImpl::recurso).toList();
     }

@@ -148,7 +148,7 @@ describe('prontuário', () => {
     restaurar = api([], { ...PRONTUARIO, limitado: true, anamnese: undefined, evolucoes: undefined });
     tela();
     expect(await screen.findByText(/Leitura limitada/)).toBeInTheDocument();
-    expect(screen.getAllByRole('tab')).toHaveLength(1);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Mapa e fotos (1)', 'Documentos']);
     expect(screen.queryByRole('tab', { name: /Evoluções/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Editar lesão' })).not.toBeInTheDocument();
     expect(await screen.findByRole('form', { name: 'Enviar foto' })).toBeInTheDocument();

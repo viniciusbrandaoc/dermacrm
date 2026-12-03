@@ -370,6 +370,50 @@
         "required" : [ "modeloId", "nomeAssinante" ],
         "type" : "object"
       },
+      "AtestadoDto" : {
+        "properties" : {
+          "cid" : {
+            "type" : "string"
+          },
+          "cidAutorizado" : {
+            "type" : "boolean"
+          },
+          "data" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "diasAfastamento" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "emitidoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "observacao" : {
+            "type" : "string"
+          },
+          "profissional" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CancelamentoDePacoteRequest" : {
+        "properties" : {
+          "motivo" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "motivo" ],
+        "type" : "object"
+      },
       "ClinicaDto" : {
         "properties" : {
           "cnpj" : {
@@ -575,6 +619,53 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "EmitirAtestadoRequest" : {
+        "properties" : {
+          "cid" : {
+            "pattern" : "^[A-Z][0-9]{2}(\\.[0-9])?$",
+            "type" : "string"
+          },
+          "cidAutorizado" : {
+            "type" : "boolean"
+          },
+          "data" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "diasAfastamento" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "observacao" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "data", "diasAfastamento" ],
+        "type" : "object"
+      },
+      "EmitirReceitaRequest" : {
+        "properties" : {
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemDeReceitaDto"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "observacao" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "itens" ],
         "type" : "object"
       },
       "EnderecoCepDto" : {
@@ -1007,6 +1098,31 @@
         "required" : [ "motivo" ],
         "type" : "object"
       },
+      "ItemDeReceitaDto" : {
+        "properties" : {
+          "medicamento" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "posologia" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "quantidade" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "uso" : {
+            "enum" : [ "TOPICO", "ORAL" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "medicamento", "posologia", "quantidade", "uso" ],
+        "type" : "object"
+      },
       "ItemDto" : {
         "properties" : {
           "detalhe" : {
@@ -1070,6 +1186,29 @@
           }
         },
         "required" : [ "procedimentoId", "quantidade" ],
+        "type" : "object"
+      },
+      "LaudoDto" : {
+        "properties" : {
+          "enviadoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "enviadoPor" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tamanhoBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "titulo" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "LeadDto" : {
@@ -1962,6 +2101,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "motivoCancelamento" : {
+            "type" : "string"
+          },
           "pacienteId" : {
             "format" : "uuid",
             "type" : "string"
@@ -2135,7 +2277,7 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA" ],
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2304,6 +2446,31 @@
           "versaoAnamnese" : {
             "format" : "int64",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ReceitaDto" : {
+        "properties" : {
+          "emitidaEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemDeReceitaDto"
+            },
+            "type" : "array"
+          },
+          "observacao" : {
+            "type" : "string"
+          },
+          "profissional" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -2573,6 +2740,14 @@
         "required" : [ "nome" ],
         "type" : "object"
       },
+      "UrlTemporariaDto" : {
+        "properties" : {
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "UsuarioDto" : {
         "properties" : {
           "ativo" : {
@@ -2637,7 +2812,7 @@
           },
           "permissoes" : {
             "items" : {
-              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA" ],
+              "enum" : [ "CLINICA_LER", "CLINICA_EDITAR", "ESTRUTURA_LER", "ESTRUTURA_EDITAR", "USUARIO_LER", "USUARIO_EDITAR", "PARAMETRO_LER", "PARAMETRO_EDITAR", "AUDITORIA_LER", "RELATORIO_GERENCIAL", "PACIENTE_LER", "PACIENTE_EDITAR", "AGENDA_LER", "AGENDA_EDITAR", "PRONTUARIO_LER", "PRONTUARIO_LER_LIMITADO", "PRONTUARIO_EDITAR", "PROCEDIMENTO_REGISTRAR", "PACOTE_LER", "PACOTE_VENDER", "CATALOGO_LER", "CATALOGO_EDITAR", "TERMO_MODELO_EDITAR", "TERMO_ASSINAR", "TERMO_LER", "LEAD_LER", "LEAD_EDITAR", "CAMPANHA_EDITAR", "FINANCEIRO_LER", "FINANCEIRO_EDITAR", "ORCAMENTO_LER", "ORCAMENTO_EDITAR", "COBRANCA_LER", "COBRANCA_CRIAR", "PAINEL_AGENDA", "PAINEL_FALTAS", "PAINEL_RETENCAO", "PAINEL_CONVERSAO", "PAINEL_RECEITA" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2989,6 +3164,35 @@
         },
         "summary" : "Pacientes ativos que fazem aniversário no mês (padrão: o mês atual)",
         "tags" : [ "Relacionamento" ]
+      }
+    },
+    "/api/v1/atestados/{id}/pdf" : {
+      "get" : {
+        "operationId" : "baixarAtestado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Baixa o atestado em PDF, gerado na hora",
+        "tags" : [ "Documentos do prontuário" ]
       }
     },
     "/api/v1/auditoria/acessos" : {
@@ -3705,6 +3909,34 @@
         },
         "summary" : "Profissionais (só id e nome) para ligar a cobrança ao repasse",
         "tags" : [ "Cobranças" ]
+      }
+    },
+    "/api/v1/laudos/{id}/url" : {
+      "get" : {
+        "operationId" : "urlDoLaudo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UrlTemporariaDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "URL assinada de 5 minutos para baixar o laudo",
+        "tags" : [ "Documentos do prontuário" ]
       }
     },
     "/api/v1/leads" : {
@@ -4780,6 +5012,73 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/pacientes/{pacienteId}/atestados" : {
+      "get" : {
+        "operationId" : "listarAtestados",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AtestadoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atestados emitidos para o paciente",
+        "tags" : [ "Documentos do prontuário" ]
+      },
+      "post" : {
+        "operationId" : "emitirAtestado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmitirAtestadoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtestadoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Emite um atestado; o CID só entra se o paciente autorizou",
+        "tags" : [ "Documentos do prontuário" ]
+      }
+    },
     "/api/v1/pacientes/{pacienteId}/evolucoes" : {
       "post" : {
         "operationId" : "registrarEvolucao",
@@ -4847,6 +5146,82 @@
         },
         "summary" : "Atendimentos, faltas e cancelamentos do paciente, do mais recente ao mais antigo",
         "tags" : [ "Agenda" ]
+      }
+    },
+    "/api/v1/pacientes/{pacienteId}/laudos" : {
+      "get" : {
+        "operationId" : "listarLaudos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LaudoDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Laudos em PDF do paciente",
+        "tags" : [ "Documentos do prontuário" ]
+      },
+      "post" : {
+        "operationId" : "enviarLaudo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "arquivo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  },
+                  "titulo" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "arquivo", "titulo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LaudoDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Envia um laudo em PDF (até 10 MB, conferido pelo cabeçalho do arquivo)",
+        "tags" : [ "Documentos do prontuário" ]
       }
     },
     "/api/v1/pacientes/{pacienteId}/lesoes" : {
@@ -5080,6 +5455,73 @@
         "tags" : [ "Prontuário" ]
       }
     },
+    "/api/v1/pacientes/{pacienteId}/receitas" : {
+      "get" : {
+        "operationId" : "listarReceitas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReceitaDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Receitas emitidas para o paciente",
+        "tags" : [ "Documentos do prontuário" ]
+      },
+      "post" : {
+        "operationId" : "emitirReceita",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pacienteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmitirReceitaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReceitaDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Emite uma receita (imutável depois de emitida)",
+        "tags" : [ "Documentos do prontuário" ]
+      }
+    },
     "/api/v1/pacientes/{pacienteId}/termos" : {
       "get" : {
         "operationId" : "listarTermos",
@@ -5107,7 +5549,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Termos assinados pelo paciente (grava log de acesso)",
+        "summary" : "Termos assinados pelo paciente, com o texto (grava log de acesso)",
         "tags" : [ "Termos de consentimento" ]
       },
       "post" : {
@@ -5159,6 +5601,16 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelamentoDePacoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -5171,7 +5623,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Cancela o pacote (o registro fica, com situação CANCELADO)",
+        "summary" : "Cancela o pacote com motivo (o registro fica, com situação CANCELADO)",
         "tags" : [ "Pacotes" ]
       }
     },
@@ -5528,6 +5980,35 @@
         },
         "summary" : "Define o percentual de repasse do profissional (padrão 40%)",
         "tags" : [ "Relatórios financeiros" ]
+      }
+    },
+    "/api/v1/receitas/{id}/pdf" : {
+      "get" : {
+        "operationId" : "baixarReceita",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Baixa a receita em PDF, gerada na hora",
+        "tags" : [ "Documentos do prontuário" ]
       }
     },
     "/api/v1/relatorios/faturamento" : {

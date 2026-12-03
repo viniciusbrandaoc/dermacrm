@@ -62,7 +62,8 @@ test('enfermagem tem leitura limitada e recepção não abre o prontuário', asy
   await entrar(page, USUARIOS.enfermagem);
   const url = await abrirPrimeiroProntuario(page);
   await expect(page.getByText(/Leitura limitada/)).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveCount(1);
+  // Mapa e fotos, mais Documentos só com os laudos (ADR 009).
+  await expect(page.getByRole('tab')).toHaveCount(2);
   await expect(page.getByRole('form', { name: 'Enviar foto' })).toBeVisible();
   await semViolacoesWcag(page);
 
