@@ -24,8 +24,21 @@ class SeedDemoSenhaIT {
     MockMvcTester mvc;
 
     private MvcTestResult login(String senha) {
+        return login("admin@demo.dermacrm.local", senha);
+    }
+
+    private MvcTestResult login(String email, String senha) {
         return mvc.post().uri("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"admin@demo.dermacrm.local\",\"senha\":\"%s\"}".formatted(senha)).exchange();
+                .content("{\"email\":\"%s\",\"senha\":\"%s\"}".formatted(email, senha)).exchange();
+    }
+
+    @Test
+    void contaDeAvaliacaoTemOsCincoPerfisEOAdministradorContinuaRestrito() {
+        var avaliador = login(SeedDemoAdministracao.AVALIADOR, "Outra-Senha-Da-Demo-9");
+        assertThat(avaliador).hasStatusOk().bodyJson().extractingPath("$.usuario.perfis").asArray()
+                .containsExactlyInAnyOrder("ADMINISTRADOR", "DERMATOLOGISTA", "ENFERMAGEM", "RECEPCAO", "FINANCEIRO");
+        assertThat(login("Outra-Senha-Da-Demo-9")).hasStatusOk().bodyJson().extractingPath("$.usuario.perfis")
+                .asArray().containsExactly("ADMINISTRADOR");
     }
 
     @Test

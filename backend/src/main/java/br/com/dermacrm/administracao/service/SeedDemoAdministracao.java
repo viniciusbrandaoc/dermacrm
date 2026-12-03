@@ -17,6 +17,7 @@ import br.com.dermacrm.administracao.repository.UsuarioRepository;
 import br.com.dermacrm.compartilhado.seguranca.Cifrador;
 import br.com.dermacrm.compartilhado.seguranca.OperacaoDeSistema;
 import br.com.dermacrm.compartilhado.seguranca.Perfil;
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -45,6 +46,9 @@ class SeedDemoAdministracao implements ApplicationRunner {
     static final String SENHA_PADRAO = "DermaDemo2026";
     /** Segredo TOTP só da demo, para cadastrar no app autenticador (README). */
     static final String TOTP_DEMO = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+
+    /** Conta de avaliação com os cinco perfis, só no perfil demo (README). */
+    static final String AVALIADOR = "avaliador@demo.dermacrm.local";
 
     private final OperacaoDeSistema sistema;
     private final ClinicaRepository clinicas;
@@ -80,6 +84,7 @@ class SeedDemoAdministracao implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (sistema.comoSistema(() -> clinicas.existsById(CLINICA_DEMO))) {
+            garantirAvaliador();
             return;
         }
         String hash = senhas.encode(senhaDemo);
@@ -124,7 +129,24 @@ class SeedDemoAdministracao implements ApplicationRunner {
             usuario("Otávio Admin Vizinho", "admin@vizinha.dermacrm.local", Perfil.ADMINISTRADOR, null, hash, true);
             return null;
         });
+        garantirAvaliador();
         log.info("Seed de demonstração da administração criado");
+    }
+
+    /**
+     * Conta de avaliação só da demo: acumula os cinco perfis para testar tudo com um login, sem dar ao
+     * perfil Administrador permissões clínicas ou de cobrança. Idempotente, inclusive em banco já semeado.
+     */
+    private void garantirAvaliador() {
+        sistema.comoClinica(CLINICA_DEMO, () -> {
+            if (usuarios.findByEmailIgnoreCase(AVALIADOR).isEmpty()) {
+                usuario("Avaliador da Demo", AVALIADOR, EnumSet.allOf(Perfil.class),
+                        new DadosProfissionais("000003", "DF", "00003", "Dermatologia"), senhas.encode(senhaDemo),
+                        true);
+                log.info("Conta de avaliação da demo criada");
+            }
+            return null;
+        });
     }
 
     private Unidade unidade(String nome, String cep, String cidade) {
@@ -142,7 +164,12 @@ class SeedDemoAdministracao implements ApplicationRunner {
 
     private void usuario(String nome, String email, Perfil perfil, DadosProfissionais dados, String hash,
             boolean totp) {
-        Usuario u = new Usuario(nome, email, Set.of(perfil), dados);
+        usuario(nome, email, Set.of(perfil), dados, hash, totp);
+    }
+
+    private void usuario(String nome, String email, Set<Perfil> perfis, DadosProfissionais dados, String hash,
+            boolean totp) {
+        Usuario u = new Usuario(nome, email, perfis, dados);
         u.paraClinica(clinicaAtual());
         u.definirSenha(hash);
         if (totp) {
